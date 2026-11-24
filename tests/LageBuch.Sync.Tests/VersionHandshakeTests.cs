@@ -449,7 +449,16 @@ public class VersionHandshakeTests
     {
         // 48 lets a client send placeCommandNode and moveCommandNodeLabel (#966), which a host at 47
         // does not know: a 47 and a 48 must not connect.
-        Assert.Equal(48, SyncProtocol.ProtocolVersion);
-        Assert.Equal(48, SyncProtocol.MinimumProtocolVersion);
+        Assert.InRange(SyncProtocol.ProtocolVersion, 48, int.MaxValue);
+        Assert.InRange(SyncProtocol.MinimumProtocolVersion, 48, int.MaxValue);
+    }
+
+    [Fact]
+    public void Editing_von_and_an_raises_the_protocol_and_the_floor_to_forty_nine()
+    {
+        // 49's editJournalEntry carries the entry's Von and An; a client at 48 would send none,
+        // which a host at 49 reads as cleared: a 48 and a 49 must not connect.
+        Assert.Equal(49, SyncProtocol.ProtocolVersion);
+        Assert.Equal(49, SyncProtocol.MinimumProtocolVersion);
     }
 }
