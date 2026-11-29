@@ -1,0 +1,1 @@
+Building the full solution no longer compiles App.Shared, AppLogic, Domain, Sync and Persistence a second time from the Android head's per-ABI step, which on Linux could delete the App.Shared reference assembly while a test project was compiling against it.
