@@ -1188,7 +1188,7 @@ public sealed partial class ScbaViewModel : ObservableObject, INarrowAware, IEnt
             .Select(name => new TruppTypeChoice(
                 name,
                 string.Equals(name, trupp.Designation, StringComparison.Ordinal),
-                chosen => ChangeTruppType(trupp.Id, chosen)))
+                chosen => ChangeTruppTypeAsync(trupp.Id, chosen)))
             .ToList();
 
     /// <summary>The flyout entries for one row: "— kein —", then every other Trupp still
@@ -1273,9 +1273,10 @@ public sealed partial class ScbaViewModel : ObservableObject, INarrowAware, IEnt
     /// Gives a Trupp another Trupp-Art (#835) and writes the ETB line. The new Trupp-Art's
     /// Einsatzzeit and the Abfrage-Intervall derived from it are read off today's Stammdaten the
     /// way the registration form reads them; the domain takes them over only while the Trupp still
-    /// waits, so the line names the Einsatzzeit only when it really changed.
+    /// waits, so the line names the Einsatzzeit only when it really changed. On a joined device the
+    /// line waits for the host's answer: a change it refused gets none (#968).
     /// </summary>
-    private void ChangeTruppType(Guid truppId, string designation)
+    private async Task ChangeTruppTypeAsync(Guid truppId, string designation)
     {
         // Inert rather than throwing, as AssignSafetyTrupp is: a programmatic Execute bypasses the
         // hidden button, and re-choosing the Trupp-Art in force writes no line. A flyout opened
@@ -1303,7 +1304,16 @@ public sealed partial class ScbaViewModel : ObservableObject, INarrowAware, IEnt
         }
 
         var callSign = trupp.CallSign;
-        _session.ChangeScbaTruppType(truppId, designation, maxDuration, interval);
+        var accepted = await _session.ChangeScbaTruppTypeAsync(truppId, designation, maxDuration, interval);
+
+        // A lost answer is no refusal: if the Stand shows the new Trupp-Art, the host made the change.
+        // The refusal itself is already the workspace banner.
+        if (!accepted
+            && !string.Equals(_session.Incident.FindScbaTruppOrDefault(truppId)?.Designation, designation, StringComparison.Ordinal))
+        {
+            return;
+        }
+
         _session.AddJournalEntry(EtbDirection.System, text, from: callSign);
         _onChanged();
     }

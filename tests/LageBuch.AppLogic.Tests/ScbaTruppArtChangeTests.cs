@@ -164,7 +164,7 @@ public class ScbaTruppArtChangeTests
     public void The_flyout_leaves_out_the_trupp_art_another_trupp_of_the_same_fahrzeug_already_has()
     {
         var clock = new FixedClock(T0);
-        var vm = Vm(clock, NewSession(clock));
+        using var vm = Vm(clock, NewSession(clock));
         var angriff = Register(vm, "Angriffstrupp", "HLF 1");
         var sicherheit = Register(vm, "Sicherheitstrupp", "HLF 1");
         var other = Register(vm, "Sicherheitstrupp", "LF 2");
@@ -178,7 +178,7 @@ public class ScbaTruppArtChangeTests
     public void An_abgenommen_trupp_frees_its_trupp_art_for_the_flyout()
     {
         var clock = new FixedClock(T0);
-        var vm = Vm(clock, NewSession(clock));
+        using var vm = Vm(clock, NewSession(clock));
         var angriff = Register(vm, "Angriffstrupp", "HLF 1");
         var sicherheit = Register(vm, "Sicherheitstrupp", "HLF 1");
         angriff.StartCommand.Execute(null);
@@ -197,7 +197,7 @@ public class ScbaTruppArtChangeTests
     {
         var clock = new FixedClock(T0);
         var session = NewSession(clock);
-        var vm = Vm(clock, session);
+        using var vm = Vm(clock, session);
         var sicherheit = Register(vm, "Sicherheitstrupp", "HLF 1");
         var stale = Row(vm, sicherheit.Id).TruppTypeChoices.Single(c => c.Name == "Angriffstrupp");
         Register(vm, "Angriffstrupp", "HLF 1");
@@ -258,5 +258,52 @@ public class ScbaTruppArtChangeTests
 
         Assert.Equal("Sicherheitstrupp", Trupp(session, row.Id).Designation);
         Assert.Equal(before, session.Incident.Journal.Count);
+    }
+
+    /// <summary>A joined device: the view model's session round-trips every change through the
+    /// host's snapshot, the way <see cref="ScbaJoinedRegistrationTests"/> does.</summary>
+    private static (LocalIncidentSession Host, SnapshotRoundTrippingSession Joined, ScbaViewModel Vm) Joined(FixedClock clock)
+    {
+        var host = NewSession(clock);
+        var joined = new SnapshotRoundTrippingSession(host);
+        return (host, joined, new ScbaViewModel(joined, Md(), clock, new FakeTicker(), new FakeAlarmService(), () => { }));
+    }
+
+    private static string[] TruppArtLines(LocalIncidentSession host) =>
+        host.Incident.Journal.Where(e => e.Text.StartsWith("Trupp-Art von", StringComparison.Ordinal)).Select(e => e.Text).ToArray();
+
+    // CodeRabbit on #986: the host can still refuse what the flyout offered, when another device took
+    // the name between the two. The ETB is what the Einsatzbericht reads, so no line for a change the
+    // host never made; the refusal itself reaches the Lagebuchführer as the workspace banner.
+    [Fact]
+    public void A_trupp_art_change_the_host_refuses_writes_no_etb_line()
+    {
+        var clock = new FixedClock(T0);
+        var (host, joined, vm) = Joined(clock);
+        using var ownedVm = vm;
+        var sicherheit = Register(vm, "Sicherheitstrupp", "HLF 1");
+        joined.RefuseNextTruppTypeChange = true;
+
+        Change(vm, sicherheit.Id, "Angriffstrupp");
+
+        Assert.Equal("Sicherheitstrupp", Trupp(host, sicherheit.Id).Designation);
+        Assert.Empty(TruppArtLines(host));
+    }
+
+    [Fact]
+    public void A_trupp_art_change_the_host_took_is_logged_although_its_answer_was_lost()
+    {
+        var clock = new FixedClock(T0);
+        var (host, joined, vm) = Joined(clock);
+        using var ownedVm = vm;
+        var sicherheit = Register(vm, "Sicherheitstrupp", "HLF 1");
+        joined.LoseNextTruppTypeChangeAnswer = true;
+
+        Change(vm, sicherheit.Id, "Angriffstrupp");
+
+        Assert.Equal("Angriffstrupp", Trupp(host, sicherheit.Id).Designation);
+        Assert.Equal(
+            "Trupp-Art von HLF 1 · Sicherheitstrupp gewechselt: jetzt Angriffstrupp",
+            Assert.Single(TruppArtLines(host)));
     }
 }

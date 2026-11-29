@@ -347,7 +347,7 @@ public class IncidentHostTests
             SyncJson.Serialize<SyncCommand>(new ChangeScbaTruppTypeCommand(sicherheit.Id, "Angriffstrupp", 30, 10)),
             Encoding.UTF8,
             "application/json");
-        var response = await http.PostAsync(new Uri(SyncProtocol.CommandPath, UriKind.RelativeOrAbsolute), content);
+        using var response = await http.PostAsync(new Uri(SyncProtocol.CommandPath, UriKind.RelativeOrAbsolute), content);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(

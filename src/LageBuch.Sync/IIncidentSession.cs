@@ -286,9 +286,23 @@ public interface IIncidentSession
     /// with a null <paramref name="safetyTruppId"/>.</summary>
     void SetScbaSafetyTrupp(Guid truppId, Guid? safetyTruppId);
 
-    /// <summary>Gives a Trupp another Trupp-Art (#835). The Einsatzzeit and Abfrage-Intervall
-    /// apply only while the Trupp still waits.</summary>
-    void ChangeScbaTruppType(Guid truppId, string designation, int maxDurationMinutes, int pressureControlIntervalMinutes);
+    /// <summary>
+    /// Gives a Trupp another Trupp-Art (#835). The Einsatzzeit and Abfrage-Intervall apply only while
+    /// the Trupp still waits. Awaited, like <see cref="AddScbaTruppAsync"/>, because the host can
+    /// refuse a name a peer took a moment earlier (#968), and the caller writes the ETB line only for
+    /// a change the host made.
+    /// </summary>
+    /// <returns>
+    /// Whether the change was made. False only on a joined device whose host refused it or never
+    /// answered; that is already reported on <c>CommandRejected</c>, so the caller only has to leave
+    /// its own follow-up out. A domain guard on a local session throws, as every other mutation does.
+    /// </returns>
+    Task<bool> ChangeScbaTruppTypeAsync(
+        Guid truppId,
+        string designation,
+        int maxDurationMinutes,
+        int pressureControlIntervalMinutes,
+        CancellationToken cancellationToken = default);
 
     void SetIncidentNumber(IncidentNumber? number);
 
