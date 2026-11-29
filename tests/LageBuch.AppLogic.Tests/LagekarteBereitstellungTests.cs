@@ -1,16 +1,30 @@
+using LageBuch.AppLogic.Services.Map;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
 using LageBuch.Domain.Leadership;
 using LageBuch.Domain.ValueObjects;
+using LageBuch.Persistence.Tests;
 
 namespace LageBuch.AppLogic.Tests;
 
 /// <summary>The Bereitstellungsräume of the Organisation on the Lagekarte (#966).</summary>
-public class LagekarteBereitstellungTests
+public sealed class LagekarteBereitstellungTests : IDisposable
 {
     private static readonly DateTimeOffset T0 = new(2026, 11, 19, 14, 0, 0, TimeSpan.FromHours(1));
     private static readonly GeoPoint Parkplatz = new(48.1785, 11.2555);
     private static readonly GeoPoint Festwiese = new(48.17633, 11.25881);
+
+    // Open() hands out view models that most tests never name; each subscribes to the session
+    // until disposed, so the test class owns them and disposes them even when an assertion fails.
+    private readonly List<LagekarteViewModel> _opened = new();
+
+    public void Dispose()
+    {
+        foreach (var vm in _opened)
+        {
+            vm.Dispose();
+        }
+    }
 
     [Fact]
     public void The_live_Bereitstellungsraeume_of_the_Organisation_are_listed_and_nothing_else()
@@ -267,12 +281,47 @@ public class LagekarteBereitstellungTests
         Assert.Empty(edited);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_placed_Bereitstellungsraum_keeps_the_first_pack_from_recentering_the_map(bool placed)
+    {
+        var folder = Directory.CreateTempSubdirectory("lagebuch-test-").FullName;
+        try
+        {
+            // A real archive: only a pack with tile bounds can pull the view onto itself.
+            File.WriteAllBytes(Path.Join(folder, InstalledRegionPack.VectorTilesFileName), VectorTileFixtures.Archive([(11, 1086, 709, [0x1A, 0x00])]));
+            var (session, _, _, _) = Open();
+            session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Nord");
+            if (placed)
+            {
+                session.PlaceCommandNode(NodeId(session, "BR Nord"), Festwiese);
+            }
+
+            var library = new FakeRegionPackLibrary();
+            using var vm = new LagekarteViewModel(session, () => { }, library);
+            vm.Map.ChangeViewCommand.Execute(new MapViewChange(Festwiese, 17));
+
+            library.Preinstall(new InstalledRegionPack(FakeRegionPackLibrary.Pack("ffb", "Landkreis Fürstenfeldbruck"), folder));
+            vm.ReloadPacks();
+
+            // Without a mark the first pack opens on itself; with one, the view stays on the mark.
+            Assert.False(vm.HasNoMap);
+            Assert.Equal(placed, vm.Map.Center == Festwiese);
+            Assert.Equal(placed ? 17 : 12, vm.Map.Zoom);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     private static GeoPoint ToGeo(double x, double y) => new(y, x);
 
     private static Guid NodeId(LocalIncidentSession session, string name) =>
         session.Incident.CommandNodes.Single(n => n.Name == name).Id;
 
-    private static (LocalIncidentSession Session, LagekarteViewModel Vm, Func<int> Changes, List<Guid> Edited) Open(
+    private (LocalIncidentSession Session, LagekarteViewModel Vm, Func<int> Changes, List<Guid> Edited) Open(
         Action<string, string, Action>? requestConfirm = null)
     {
         var session = TestSession.StartNew(
@@ -286,6 +335,7 @@ public class LagekarteBereitstellungTests
         var edited = new List<Guid>();
         var vm = new LagekarteViewModel(
             session, () => changes++, requestConfirm: requestConfirm ?? ((_, _, confirmed) => confirmed()), editCommandNode: edited.Add);
+        _opened.Add(vm);
         return (session, vm, () => changes, edited);
     }
 }

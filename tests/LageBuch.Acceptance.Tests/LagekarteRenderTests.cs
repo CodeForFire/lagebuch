@@ -609,7 +609,7 @@ public sealed class LagekarteRenderTests : IDisposable
             b => b.Name == "PlaceBereitstellungButton" && Avalonia.Automation.AutomationProperties.GetName(b) == "BR Süd auf Karte setzen");
 
         // The PR screenshot.
-        using (var frame = window.CaptureRenderedFrame()!)
+        using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame."))
         {
             frame.SavePng(Path.Join(Shots(), "lagekarte-bereitstellungsraum.png"));
         }
@@ -618,6 +618,32 @@ public sealed class LagekarteRenderTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("BR Sportplatz", view.GetVisualDescendants().OfType<TacticalSignControl>().Single(s => s.IsBereitstellungsraum).Title);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Many_Bereitstellungsraeume_scroll_and_leave_the_unit_list_its_room(bool narrow)
+    {
+        var (window, view, _, session) = Show(narrow: narrow);
+        for (var i = 1; i <= 10; i++)
+        {
+            session.AddCommandNode(Domain.Leadership.CommandNodeKind.Bereitstellung, $"BR {i}", standort: $"Parkplatz {i}");
+        }
+
+        Dispatcher.UIThread.RunJobs();
+
+        // The PR screenshot.
+        using (var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame."))
+        {
+            frame.SavePng(Path.Join(Shots(), narrow ? "lagekarte-bereitstellungsraeume-schmal.png" : "lagekarte-bereitstellungsraeume-viele.png"));
+        }
+
+        var units = view.GetVisualDescendants().OfType<ItemsControl>().Single(i => i.Name == "UnitList");
+        var unitScroll = units.FindAncestorOfType<ScrollViewer>() ?? throw new InvalidOperationException("No unit scroll.");
+        Assert.True(unitScroll.Bounds.Height >= 40, $"unit list {unitScroll.Bounds.Height} px tall");
+        var scroll = view.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "BereitstellungScroll");
+        Assert.True(scroll.Extent.Height > scroll.Viewport.Height + 1, $"extent {scroll.Extent.Height}, viewport {scroll.Viewport.Height}");
     }
 
     [AvaloniaFact]

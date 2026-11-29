@@ -26,7 +26,7 @@ public class TacticalSignControlRenderTests
     {
         var window = Show(new TacticalSignControl { IsBereitstellungsraum = true });
 
-        using var frame = window.CaptureRenderedFrame()!;
+        using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame.");
 
         // Above the vehicle's outline, inside the circle.
         AssertNear(Yellow, PixelAt(frame, At(128, 83)));
@@ -51,7 +51,7 @@ public class TacticalSignControlRenderTests
     {
         var window = Show(new TacticalSignControl { IsBereitstellungsraum = true, Title = "BR Nord" });
 
-        using var frame = window.CaptureRenderedFrame()!;
+        using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame.");
 
         // The name stands right of the circle, dark on its white backing.
         var right = (int)Math.Ceiling(Left + TacticalSignControl.SymbolCenter.X + Radius) + 6;

@@ -1671,7 +1671,9 @@ public sealed class Incident
 
     /// <summary>
     /// Moves a Bereitstellungsraum's sign relative to its pin, or back to the default place with
-    /// null. Only the picture changes, so like a unit's sign it writes nothing to the ETB.
+    /// null. Only the picture changes, so like a unit's sign it writes nothing to the ETB. Refused
+    /// for one that is off the map: a drag a peer sent before another took the mark off would
+    /// otherwise leave an offset for the next placement to start from.
     /// </summary>
     public CommandNode MoveCommandNodeLabel(IClock clock, SessionOperator op, Guid nodeId, LabelOffset? offset)
     {
@@ -1680,6 +1682,11 @@ public sealed class Incident
         ArgumentNullException.ThrowIfNull(op);
 
         var index = FindCommandNodeIndex(nodeId);
+        if (offset is not null && _commandNodes[index].Position is null)
+        {
+            throw new InvalidOperationException("Bereitstellungsraum steht nicht auf der Lagekarte.");
+        }
+
         var updated = _commandNodes[index].WithLabelOffset(offset);
         _commandNodes[index] = updated;
         return updated;

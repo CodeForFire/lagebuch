@@ -1023,7 +1023,9 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     }
 
     private GeoPoint? FirstMark() =>
-        _session.Incident.Location ?? _session.Incident.Forces.Select(u => u.Position).FirstOrDefault(p => p is not null);
+        _session.Incident.Location
+        ?? _session.Incident.Forces.Select(u => u.Position).FirstOrDefault(p => p is not null)
+        ?? _session.Incident.CommandNodes.Where(n => n.IsLive).Select(n => n.Position).FirstOrDefault(p => p is not null);
 
     // Every installed pack is one map: a Landkreis border is a seam, and an Einsatz across it, or
     // a unit sent to the neighbours, stays on the map.

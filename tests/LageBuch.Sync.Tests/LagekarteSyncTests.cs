@@ -264,7 +264,8 @@ public class LagekarteSyncTests
         var (incident, clock) = NewIncident();
         incident.AddCommandNode(clock, new SessionOperator("Host", "FFB 1"), CommandNodeKind.Bereitstellung, "BR Nord");
         var snapshot = SnapshotMapper.ToSnapshot(incident);
-        var dto = snapshot.CommandNodes![0] with { PositionLatitude = 95, PositionLongitude = 11.2, LabelDx = double.NaN, LabelDy = 4 };
+        Assert.NotNull(snapshot.CommandNodes);
+        var dto = snapshot.CommandNodes[0] with { PositionLatitude = 95, PositionLongitude = 11.2, LabelDx = double.NaN, LabelDy = 4 };
         snapshot = snapshot with { CommandNodes = [dto] };
 
         var copy = SnapshotMapper.FromSnapshot(snapshot).CommandNodes.Single();

@@ -102,6 +102,33 @@ public class BereitstellungsraumLagekarteTests
         Assert.Equal(count, incident.Journal.Count);
     }
 
+    [Fact]
+    public void A_sign_offset_for_a_Bereitstellungsraum_off_the_map_is_refused()
+    {
+        // A label drag that a peer sends after another peer took the mark off would otherwise
+        // park an offset on the node, and the next placement would start from it.
+        var (incident, clock, op) = NewIncident();
+        var node = incident.AddCommandNode(clock, op, CommandNodeKind.Bereitstellung, "BR Nord");
+
+        var ex = Assert.Throws<InvalidOperationException>(
+            () => incident.MoveCommandNodeLabel(clock, op, node.Id, new LabelOffset(40, -30)));
+
+        Assert.Equal("Bereitstellungsraum steht nicht auf der Lagekarte.", ex.Message);
+        Assert.Null(incident.FindCommandNode(node.Id)?.LabelOffset);
+    }
+
+    [Fact]
+    public void Resetting_the_sign_of_a_Bereitstellungsraum_off_the_map_is_harmless()
+    {
+        var (incident, clock, op) = NewIncident();
+        var node = incident.AddCommandNode(clock, op, CommandNodeKind.Bereitstellung, "BR Nord");
+
+        var reset = incident.MoveCommandNodeLabel(clock, op, node.Id, null);
+
+        Assert.Null(reset.LabelOffset);
+        Assert.Null(reset.Position);
+    }
+
     [Theory]
     [InlineData(CommandNodeKind.Abschnitt)]
     [InlineData(CommandNodeKind.Partner)]
