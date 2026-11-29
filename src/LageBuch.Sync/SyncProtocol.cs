@@ -277,15 +277,21 @@ public static class SyncProtocol
     /// and <c>moveCommandNodeLabel</c>, which a host at 47 does not know, so the floor rises to 48.
     /// The snapshot's command nodes carry an optional position and sign offset.
     /// </para>
+    /// <para>
+    /// 49: an ETB entry's Von and An can be edited. <c>editJournalEntry</c> carries <c>from</c> and
+    /// <c>to</c> (null: unchanged, blank: cleared), and the snapshot's edits carry
+    /// <c>previousFrom</c> and <c>previousTo</c>. A host at 48 would drop the new fields and save
+    /// a Von or An correction as a text edit without saying so. The floor rises to 49.
+    /// </para>
     /// </summary>
-    public const int ProtocolVersion = 48;
+    public const int ProtocolVersion = 49;
 
     /// <summary>
     /// The oldest contract this build still speaks. A peer below it is refused with a message naming
     /// which end to update; a peer at or above it is served. See <see cref="ProtocolVersion"/> for
     /// when to raise this.
     /// </summary>
-    public const int MinimumProtocolVersion = 48;
+    public const int MinimumProtocolVersion = 49;
 
     /// <summary>
     /// What an absent or zero protocol number on the wire means: the contract as it stood at v0.6.1,
