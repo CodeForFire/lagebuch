@@ -31,7 +31,7 @@ public class EtbEditPanelRenderTests
             Array.Empty<(string, bool)>());
         session.AddCommandNode(CommandNodeKind.Abschnitt, "Nord");
         session.AddJournalEntry(EtbDirection.Incoming, "Lage: Rauch aus dem 1. OG", "Florian Musterstadt 1/44/1", "ELW 1");
-        var vm = new IncidentWorkspaceViewModel(
+        using var vm = new IncidentWorkspaceViewModel(
             session,
             clock,
             new ManualTicker(),

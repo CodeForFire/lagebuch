@@ -296,7 +296,7 @@ public class WorkspaceAcceptanceTests
     [AvaloniaFact]
     public void The_edit_panel_opens_with_the_entrys_von_and_an_and_saves_a_corrected_von()
     {
-        var vm = BuildWorkspace(out var session);
+        using var vm = BuildWorkspace(out var session);
         session.AddJournalEntry(EtbDirection.Incoming, "Lagemeldung erhalten", from: "Florian 1/44", to: "ELW 1");
         var view = new EtbView { DataContext = vm.Etb };
         var window = new Window { Content = view, Width = 1000, Height = 700 };

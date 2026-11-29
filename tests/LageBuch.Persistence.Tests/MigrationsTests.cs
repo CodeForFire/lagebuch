@@ -743,6 +743,45 @@ public class MigrationsTests : IDisposable
         Assert.Equal("ELW 1", to);
     }
 
+    [Fact]
+    public void A_file_whose_etb_entries_lack_von_and_an_still_opens_and_is_repaired()
+    {
+        // A foreign build left etb_entries without from_party/to_party. SchemaGuard repairs them,
+        // so the V48 backfill must not read them first and fail the open.
+        using (var cn = SqliteConnectionFactory.OpenReadWrite(_path))
+        {
+            Migrations.Migrate(cn);
+            using var cmd = cn.CreateCommand();
+            cmd.CommandText = """
+                INSERT INTO etb_entries (id, ordinal, timestamp, direction, from_party, to_party, text, entered_by)
+                    VALUES ('e', 0, '2026-06-22T09:00:00+02:00', 1, 'Florian 1/44', 'ELW 1', 'Lage korrigiert', 'Muster');
+                INSERT INTO etb_entry_edits (id, entry_id, ordinal, previous_text, edited_by, edited_at)
+                    VALUES ('x', 'e', 0, 'Lage', 'Muster', '2026-06-22T09:05:00+02:00');
+                ALTER TABLE etb_entry_edits DROP COLUMN previous_from;
+                ALTER TABLE etb_entry_edits DROP COLUMN previous_to;
+                ALTER TABLE etb_entries DROP COLUMN from_party;
+                ALTER TABLE etb_entries DROP COLUMN to_party;
+                DELETE FROM schema_version; INSERT INTO schema_version (version) VALUES (47);
+                """;
+            cmd.ExecuteNonQuery();
+        }
+
+        SqliteConnection.ClearAllPools();
+
+        using var cn2 = SqliteConnectionFactory.OpenReadWrite(_path);
+        Migrations.Migrate(cn2);
+        Assert.Equal(Migrations.CurrentVersion, Migrations.GetVersion(cn2));
+
+        using var check = cn2.CreateCommand();
+        check.CommandText = """
+            SELECT d.previous_from, d.previous_to, e.from_party, e.to_party
+            FROM etb_entry_edits d JOIN etb_entries e ON e.id = d.entry_id WHERE d.id = 'x';
+            """;
+        using var r = check.ExecuteReader();
+        Assert.True(r.Read());
+        Assert.True(r.IsDBNull(0) && r.IsDBNull(1) && r.IsDBNull(2) && r.IsDBNull(3));
+    }
+
     // Drops previous_to, and previous_from too unless keepPreviousFrom, which instead gives it a
     // value of its own the migration must not overwrite.
     private void SeedEditedEntryWithoutPriorParties(int stampedVersion, bool keepPreviousFrom)

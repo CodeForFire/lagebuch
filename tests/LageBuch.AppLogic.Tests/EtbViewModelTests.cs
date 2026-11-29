@@ -393,7 +393,7 @@ public class EtbViewModelTests
     [Fact]
     public void BeginEdit_populates_EditFrom_and_EditTo_with_the_entrys_von_and_an()
     {
-        var vm = NewVm();
+        using var vm = NewVm();
         vm.NewFrom = "Florian 1/44";
         vm.NewTo = "ELW 1";
         vm.NewText = "Lagemeldung";
@@ -408,7 +408,7 @@ public class EtbViewModelTests
     [Fact]
     public void SaveEdit_writes_the_edited_von_and_an_onto_the_same_row()
     {
-        var vm = NewVm();
+        using var vm = NewVm();
         vm.NewFrom = "Florian 1/44";
         vm.NewTo = "ELW 1";
         vm.NewText = "Lagemeldung";
@@ -439,7 +439,7 @@ public class EtbViewModelTests
     public void Saving_an_entry_with_nothing_changed_still_closes_the_panel()
     {
         // An unchanged save writes no edit, so no Sync closes the panel for it: SaveEdit has to.
-        var vm = NewVm();
+        using var vm = NewVm();
         vm.NewFrom = "Florian 1/44";
         vm.NewText = "Lagemeldung";
         vm.AddEntryCommand.Execute(null);
@@ -458,7 +458,7 @@ public class EtbViewModelTests
     {
         var clock = new FixedClock(T0);
         var session = NewSession(clock);
-        var vm = new EtbViewModel(session, clock, MasterDataSet.Empty, () => { })
+        using var vm = new EtbViewModel(session, clock, MasterDataSet.Empty, () => { })
         {
             NewFrom = "Florian 1/44",
             NewText = "Lage",
@@ -893,7 +893,7 @@ public class EtbViewModelTests
     {
         var clock = new FixedClock(T0);
         var session = NewSession(clock);
-        var vm = new EtbViewModel(session, clock, MasterDataSet.Empty, () => { }) { NewFrom = "Florian 1/44", NewText = "Lage" };
+        using var vm = new EtbViewModel(session, clock, MasterDataSet.Empty, () => { }) { NewFrom = "Florian 1/44", NewText = "Lage" };
         vm.AddEntryCommand.Execute(null);
         var row = vm.Entries[0];
         row.BeginEditCommand.Execute(null);
@@ -914,7 +914,7 @@ public class EtbViewModelTests
     {
         var clock = new FixedClock(T0);
         var session = NewSession(clock);
-        var vm = new EtbViewModel(session, clock, MasterDataSet.Empty, () => { }) { NewFrom = "Florian 1/44", NewText = "Lage" };
+        using var vm = new EtbViewModel(session, clock, MasterDataSet.Empty, () => { }) { NewFrom = "Florian 1/44", NewText = "Lage" };
         vm.AddEntryCommand.Execute(null);
         vm.Entries[0].BeginEditCommand.Execute(null);
 

@@ -1435,6 +1435,8 @@ public static class Migrations
     // An are the entry's own: the backfill is exact, not a guess.
     // Each column is backfilled only when it is added here: one that already exists holds prior
     // values a build at 49 wrote, and those must not be overwritten.
+    // A foreign file can lack the entry's own from_party/to_party: SchemaGuard adds them after this
+    // step, so the backfill skips a missing source and the prior value stays NULL.
     private static void ApplyV49(SqliteConnection cn, SqliteTransaction tx)
     {
         if (!SchemaHelpers.TableExists(cn, tx, "etb_entry_edits") || !SchemaHelpers.TableExists(cn, tx, "etb_entries"))
@@ -1445,19 +1447,25 @@ public static class Migrations
         if (!SchemaHelpers.ColumnExists(cn, tx, "etb_entry_edits", "previous_from"))
         {
             SchemaHelpers.AddColumnIfMissing(cn, tx, "etb_entry_edits", "previous_from", "TEXT");
-            Exec(cn, tx, """
-                UPDATE etb_entry_edits SET
-                    previous_from = (SELECT from_party FROM etb_entries WHERE etb_entries.id = etb_entry_edits.entry_id);
-                """);
+            if (SchemaHelpers.ColumnExists(cn, tx, "etb_entries", "from_party"))
+            {
+                Exec(cn, tx, """
+                    UPDATE etb_entry_edits SET
+                        previous_from = (SELECT from_party FROM etb_entries WHERE etb_entries.id = etb_entry_edits.entry_id);
+                    """);
+            }
         }
 
         if (!SchemaHelpers.ColumnExists(cn, tx, "etb_entry_edits", "previous_to"))
         {
             SchemaHelpers.AddColumnIfMissing(cn, tx, "etb_entry_edits", "previous_to", "TEXT");
-            Exec(cn, tx, """
-                UPDATE etb_entry_edits SET
-                    previous_to = (SELECT to_party FROM etb_entries WHERE etb_entries.id = etb_entry_edits.entry_id);
-                """);
+            if (SchemaHelpers.ColumnExists(cn, tx, "etb_entries", "to_party"))
+            {
+                Exec(cn, tx, """
+                    UPDATE etb_entry_edits SET
+                        previous_to = (SELECT to_party FROM etb_entries WHERE etb_entries.id = etb_entry_edits.entry_id);
+                    """);
+            }
         }
     }
 
