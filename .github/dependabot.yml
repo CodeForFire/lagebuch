@@ -89,6 +89,12 @@ updates:
       avalonia:
         patterns:
           - "Avalonia*"
+    # This Directory.Packages.props imports the root one and sees SkiaSharp
+    # through App.Shared, so without its own copy of the root entry's ignore
+    # this job proposes the 4.x bump against the root file (#1020).
+    ignore:
+      - dependency-name: "SkiaSharp"
+        update-types: ["version-update:semver-major"]
 
   # The acceptance test project has its own Directory.Packages.props and is
   # not covered by the root entry above.
@@ -109,4 +115,8 @@ updates:
     # Avalonia ships a compatible package.
     ignore:
       - dependency-name: "xunit.v3"
+        update-types: ["version-update:semver-major"]
+      # Same reason as the Android entry: this props file imports the root one
+      # and sees SkiaSharp through App.Shared. This entry opened #1020.
+      - dependency-name: "SkiaSharp"
         update-types: ["version-update:semver-major"]
