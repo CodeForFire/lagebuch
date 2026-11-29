@@ -61,6 +61,22 @@
     <PackageReference Include="Xamarin.AndroidX.Activity" />
   </ItemGroup>
 
+  <!-- In Release the Android SDK re-enters this project once per RuntimeIdentifier
+       (_ComputeFilesToPublishForRuntimeIdentifiers in Microsoft.Android.Sdk.AssemblyResolution.targets)
+       with extra global properties, and that inner build resolves project references again. The SDK
+       strips only RuntimeIdentifier and SelfContained from them, so the rest made App.Shared, AppLogic,
+       Domain, Sync and Persistence build a second time as separate instances into the same obj/. When
+       that second App.Shared ran its compile step, CopyRefAssembly replaced ref/LageBuch.App.Shared.dll,
+       which on Linux is unlink-then-create, while LageBuch.App.Tests was compiling against it in
+       parallel: CS0006 on #1021, AVLN9999 on #624. Removing the inner build's own properties makes the
+       reference the instance the solution already built, so MSBuild reuses its results. Scoped to the
+       inner build, which never runs at design time, so an IDE's DesignTimeBuild=true is left alone. -->
+  <ItemDefinitionGroup Condition="'$(_ComputeFilesToPublishForRuntimeIdentifiers)' == 'true'">
+    <ProjectReference>
+      <GlobalPropertiesToRemove>%(GlobalPropertiesToRemove);_ComputeFilesToPublishForRuntimeIdentifiers;DesignTimeBuild;AppendRuntimeIdentifierToOutputPath;ResolveAssemblyReferencesFindRelatedSatellites;SkipCompilerExecution;_OuterIntermediateAssembly;_OuterIntermediateSatelliteAssembliesWithTargetPath;_OuterOutputPath;_OuterIntermediateOutputPath;_OuterCustomViewMapFile;_AndroidNdkDirectory</GlobalPropertiesToRemove>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\LageBuch.App.Shared\LageBuch.App.Shared.csproj" />
     <ProjectReference Include="..\LageBuch.AppLogic\LageBuch.AppLogic.csproj" />
