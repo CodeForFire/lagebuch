@@ -1493,8 +1493,35 @@ internal sealed class SnapshotRoundTrippingSession : IIncidentSession
     public void SetScbaSafetyTrupp(Guid truppId, Guid? safetyTruppId) =>
         _inner.SetScbaSafetyTrupp(truppId, safetyTruppId);
 
-    public void ChangeScbaTruppType(Guid truppId, string designation, int maxDurationMinutes, int pressureControlIntervalMinutes) =>
-        _inner.ChangeScbaTruppType(truppId, designation, maxDurationMinutes, pressureControlIntervalMinutes);
+    /// <summary>The next Trupp-Art change is not applied and answers false: the host refused it.</summary>
+    public bool RefuseNextTruppTypeChange { get; set; }
+
+    /// <summary>The next Trupp-Art change is applied but answers false: only its answer was lost.</summary>
+    public bool LoseNextTruppTypeChangeAnswer { get; set; }
+
+    public async Task<bool> ChangeScbaTruppTypeAsync(
+        Guid truppId,
+        string designation,
+        int maxDurationMinutes,
+        int pressureControlIntervalMinutes,
+        CancellationToken cancellationToken = default)
+    {
+        if (RefuseNextTruppTypeChange)
+        {
+            RefuseNextTruppTypeChange = false;
+            return false;
+        }
+
+        var accepted = await _inner.ChangeScbaTruppTypeAsync(
+            truppId, designation, maxDurationMinutes, pressureControlIntervalMinutes, cancellationToken);
+        if (LoseNextTruppTypeChangeAnswer)
+        {
+            LoseNextTruppTypeChangeAnswer = false;
+            return false;
+        }
+
+        return accepted;
+    }
 
     public void SetIncidentNumber(IncidentNumber? number) => _inner.SetIncidentNumber(number);
 

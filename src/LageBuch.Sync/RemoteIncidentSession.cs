@@ -154,7 +154,8 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
 
     /// <summary>
     /// Raised when the host refused one of the fire-and-forget mutations, carrying its own reason. The
-    /// workspace shows it as a banner. Only the <c>void</c> mutations report here; the awaited ones
+    /// workspace shows it as a banner. The <c>void</c> mutations report here, and so does
+    /// <see cref="ChangeScbaTruppTypeAsync"/>, which only answers false; the other awaited ones
     /// (<see cref="AddFileAsync"/>, <see cref="RemoveFileAsync"/>) throw
     /// <see cref="CommandRejectedException"/> to their caller instead, so nothing is reported twice.
     /// </summary>
@@ -693,8 +694,17 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
     public void SetScbaSafetyTrupp(Guid truppId, Guid? safetyTruppId) =>
         Send(new SetScbaSafetyTruppCommand(truppId, safetyTruppId));
 
-    public void ChangeScbaTruppType(Guid truppId, string designation, int maxDurationMinutes, int pressureControlIntervalMinutes) =>
-        Send(new ChangeScbaTruppTypeCommand(truppId, designation, maxDurationMinutes, pressureControlIntervalMinutes));
+    // Awaited so the caller can leave out the ETB line for a change the host refused, yet reported on
+    // CommandRejected like a void mutation: the Atemschutz row has no field of its own to show it in.
+    public Task<bool> ChangeScbaTruppTypeAsync(
+        Guid truppId,
+        string designation,
+        int maxDurationMinutes,
+        int pressureControlIntervalMinutes,
+        CancellationToken cancellationToken = default) =>
+        SendAndReportAsync(
+            new ChangeScbaTruppTypeCommand(truppId, designation, maxDurationMinutes, pressureControlIntervalMinutes),
+            cancellationToken);
 
     public void SetIncidentNumber(IncidentNumber? number) => Send(new SetIncidentNumberCommand(number?.Value));
 
@@ -1024,20 +1034,27 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
     /// dropping it with the task. Kept separate from <see cref="SendAsync"/> so the awaited callers keep
     /// getting an exception and the operator is never told the same thing twice.
     /// </summary>
+    /// <returns>
+    /// Whether the host applied the command, for <see cref="ChangeScbaTruppTypeAsync"/>; <see cref="Send"/>
+    /// discards it.
+    /// </returns>
     [SuppressMessage(
         "Design",
         "CA1031",
         Justification = "This is the end of a fire-and-forget path: a refusal, any other HTTP error status and a command that got no answer surface on CommandRejected (a workspace banner); an unreadable success body surfaces on the reconcile poll, because the host's revision has moved. Rethrowing would fault a discarded task and take the process down mid-Einsatz.")]
-    private async Task SendAndReportAsync(SyncCommand command)
+    private async Task<bool> SendAndReportAsync(SyncCommand command, CancellationToken cancellationToken = default)
     {
         using var deadline = new CancellationTokenSource(SyncProtocol.CommandTimeout, _time);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token, cancellationToken);
         try
         {
-            await SendAsync(command, deadline.Token);
+            await SendAsync(command, linked.Token);
+            return true;
         }
         catch (CommandRejectedException ex)
         {
             _ui.Post(() => CommandRejected?.Invoke(ex.Message));
+            return false;
         }
         catch (HttpRequestException ex) when (ex.StatusCode is { } status)
         {
@@ -1045,20 +1062,23 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
             // limiter now refuses, an oversized body. The connection stays up and the revision does
             // not move, so nothing else would ever notice that this input was lost.
             _ui.Post(() => CommandRejected?.Invoke(DescribeRefusal(status)));
+            return false;
         }
         catch (Exception ex) when (ex is HttpRequestException
-                                       || (ex is OperationCanceledException && deadline.IsCancellationRequested))
+                                       || (ex is OperationCanceledException && linked.IsCancellationRequested))
         {
             // No answer at all: the link broke under the command, or went silent until the deadline.
             // Disconnected says that the connection is gone, but not that this input went with it, and
             // the reconcile poll afterwards restores a Stand that simply lacks it — so this is the only
             // place the Lagebuchführer can learn which entry to check.
             _ui.Post(() => CommandRejected?.Invoke(CommandLostReason));
+            return false;
         }
         catch (Exception)
         {
             // An unreadable success body: the host applied the command and its revision moved, so the
             // reconcile poll brings the result over. Teardown lands here too, with nobody left to tell.
+            return true;
         }
     }
 

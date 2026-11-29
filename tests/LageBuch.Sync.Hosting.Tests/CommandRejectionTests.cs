@@ -269,4 +269,57 @@ public class CommandRejectionTests
         Assert.Equal("Punkt A ist unbekannt.", await rejection);
         Assert.Equal(new[] { "Unverändert" }, SnapshotFixture.JournalOf(client));
     }
+
+    private static async Task<(LocalIncidentSession HostSession, Guid SicherheitId)> TwoTruppsOfOneFahrzeug(FixedClock clock)
+    {
+        var hostSession = HostSession(clock);
+        await hostSession.AddScbaTruppAsync("Angriffstrupp", Domain.Atemschutz.TruppMember.Crew("Müller", "Schmidt"), 300, callSign: "HLF 1");
+        await hostSession.AddScbaTruppAsync("Sicherheitstrupp", Domain.Atemschutz.TruppMember.Crew("Huber", "Maier"), 290, callSign: "HLF 1");
+        return (hostSession, hostSession.Incident.ScbaTrupps[^1].Id);
+    }
+
+    private static Task<RemoteIncidentSession> Join(int port) => RemoteIncidentSession.ConnectAsync(
+        "127.0.0.1",
+        new SessionOperator("Client", "RUF 1"),
+        "1.0.0",
+        new ImmediateUiDispatcher(),
+        new InMemoryTrustStore(),
+        "1234",
+        port,
+        reconcileInterval: Never);
+
+    // CodeRabbit on #986: the Trupp-Art change is awaited, so its caller writes the ETB line only for
+    // a change the host made -- yet it still reports a refusal on the banner, as a void mutation does,
+    // because the Atemschutz row has no field of its own to show it in.
+    [Fact]
+    public async Task A_refused_trupp_art_change_answers_false_and_reaches_the_operator()
+    {
+        var clock = new FixedClock();
+        var (hostSession, sicherheitId) = await TwoTruppsOfOneFahrzeug(clock);
+        await using var host = new IncidentHost(hostSession, clock, "1.0.0", new ImmediateUiDispatcher(), "1234");
+        var port = await TestHost.StartOnFreePortAsync(host);
+        await using var client = await Join(port);
+        var rejection = NextRejection(client);
+
+        var accepted = await client.ChangeScbaTruppTypeAsync(sicherheitId, "Angriffstrupp", 30, 10);
+
+        Assert.False(accepted);
+        Assert.Equal("„HLF 1 · Angriffstrupp“ ist bereits eingetragen.", await rejection);
+        Assert.Equal("Sicherheitstrupp", hostSession.Incident.ScbaTrupps.Single(t => t.Id == sicherheitId).Designation);
+    }
+
+    [Fact]
+    public async Task An_accepted_trupp_art_change_answers_true()
+    {
+        var clock = new FixedClock();
+        var (hostSession, sicherheitId) = await TwoTruppsOfOneFahrzeug(clock);
+        await using var host = new IncidentHost(hostSession, clock, "1.0.0", new ImmediateUiDispatcher(), "1234");
+        var port = await TestHost.StartOnFreePortAsync(host);
+        await using var client = await Join(port);
+
+        var accepted = await client.ChangeScbaTruppTypeAsync(sicherheitId, "CSA-Trupp", 20, 6);
+
+        Assert.True(accepted);
+        Assert.Equal("CSA-Trupp", client.Incident.ScbaTrupps.Single(t => t.Id == sicherheitId).Designation);
+    }
 }

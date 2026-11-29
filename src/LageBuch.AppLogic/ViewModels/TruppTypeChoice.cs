@@ -12,12 +12,12 @@ namespace LageBuch.AppLogic.ViewModels;
 /// </remarks>
 public sealed class TruppTypeChoice
 {
-    public TruppTypeChoice(string name, bool isCurrent, Action<string> onSelect)
+    public TruppTypeChoice(string name, bool isCurrent, Func<string, Task> onSelect)
     {
         ArgumentNullException.ThrowIfNull(onSelect);
         Name = name;
         IsCurrent = isCurrent;
-        SelectCommand = new RelayCommand(() => onSelect(name));
+        SelectCommand = new AsyncRelayCommand(() => onSelect(name));
     }
 
     /// <summary>The Trupp-Art, as the Stammdaten spell it.</summary>

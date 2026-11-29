@@ -363,8 +363,17 @@ public sealed class LocalIncidentSession : IIncidentSession
     public void SetScbaSafetyTrupp(Guid truppId, Guid? safetyTruppId) =>
         Mutate(() => Incident.SetScbaSafetyTrupp(truppId, safetyTruppId));
 
-    public void ChangeScbaTruppType(Guid truppId, string designation, int maxDurationMinutes, int pressureControlIntervalMinutes) =>
+    // Synchronous underneath, as AddScbaTruppAsync is: a domain guard throws before the caller's await.
+    public Task<bool> ChangeScbaTruppTypeAsync(
+        Guid truppId,
+        string designation,
+        int maxDurationMinutes,
+        int pressureControlIntervalMinutes,
+        CancellationToken cancellationToken = default)
+    {
         Mutate(() => Incident.ChangeScbaTruppType(truppId, designation, maxDurationMinutes, pressureControlIntervalMinutes));
+        return Task.FromResult(true);
+    }
 
     public void SetIncidentNumber(IncidentNumber? number) => Mutate(() => Incident.SetIncidentNumber(number));
 
