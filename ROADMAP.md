@@ -11,7 +11,7 @@ The one hard date below is not ours to move.
 
 ## Where we are
 
-Version 0.9.1, with a release every one to two weeks. The app is in real use,
+Version 0.10.0, with a release every one to two weeks. The app is in real use,
 but the `.lagebuch` file format can still change between versions. That caveat
 is what 1.0 removes.
 
@@ -129,7 +129,22 @@ a second maintainer exists, at which point the requirement goes to one. Force
 pushes, branch deletion and merging without green CI are already blocked, for
 administrators included.
 
-## v0.10 — New incident modules and Stammdaten
+## v0.10 — New incident modules and Stammdaten — **released**
+
+Shipped 2026-11-30. Most of what was asked for arrived, and more than was
+planned: who reports to whom (#703) became the Führungsorganisation as a board
+after FwDV 100, and an offline Lagekarte joined it. The address holds a
+Hausnummer, PLZ and Ort, the Gasmessung up to eight gases, Häuser
+come from the Stammdaten as Objekte, images paste from the clipboard, and
+Beteiligte record their Aufenthaltsort and Wohnung. Three did not make it:
+Einsatzpläne on Objekte (#427) moved to v0.11, and the Dekon-Platz (#429) and
+umluftabhängige Filtergeräte (#428) wait in the backlog until the concept is
+settled. Stripping GPS data from photos (#384) and an embedded browser for links
+(#423) were declined.
+
+See [CHANGELOG.md](CHANGELOG.md#0100---2026-11-30) for the full list.
+
+What was planned:
 
 The feature wishes that came back from the field, as opposed to the corrections:
 a Dekon-Platz with its Platzführung, up to six freely named gases instead of CO
