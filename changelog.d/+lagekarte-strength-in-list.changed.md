@@ -1,1 +1,0 @@
-The Lagekarte draws only the taktisches Zeichen and the Funkrufname for each unit, while the EINHEITEN list beside it shows every unit compactly with its Fahrzeugtyp, Stärke and Status and icon actions, and the Ebenen move to the foot of the panel, folded away until opened or a new one arrives.
