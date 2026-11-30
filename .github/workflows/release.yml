@@ -509,12 +509,20 @@ jobs:
       # In the Play API closed testing is the track named `alpha` (`beta` is *open* testing);
       # it is the track the 12-testers/14-days gate counts. Both as drafts: nothing reaches a
       # device until someone presses roll out in the Console.
+      # Until Play grants production access, the Environment variable PLAY_FINAL_TRACK sends a
+      # final tag elsewhere (`alpha`); Play answers a production upload with "Precondition check
+      # failed" before then. Unset, a final tag goes to production.
       - id: track
         name: Pick the track
         env:
           PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          FINAL_TRACK: ${{ vars.PLAY_FINAL_TRACK }}
         run: |
-          if [ "$PRERELEASE" = true ]; then track=alpha; else track=production; fi
+          if [ "$PRERELEASE" = true ]; then track=alpha; else track=${FINAL_TRACK:-production}; fi
+          case "$track" in
+            production|alpha|beta|internal) ;;
+            *) echo "::error::PLAY_FINAL_TRACK='$track' is not a Play track (production, alpha, beta, internal)"; exit 1 ;;
+          esac
           echo "track=$track" >> "$GITHUB_OUTPUT"
       - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
