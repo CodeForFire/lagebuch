@@ -517,12 +517,14 @@ steht in keiner Verbindung zu einer Behörde oder einer Integrierten Leitstelle.
   `java -jar bundletool.jar dump manifest --bundle <file>.aab | head -1`
   (bundletool ships with the workload, under
   `~/.dotnet/packs/Microsoft.Android.Sdk.Linux/*/tools/`).
-- The native libraries are still 16 KB-aligned, which Play requires of anything
-  targeting Android 15+. Today every one of them is, and the app ships only
-  64-bit ABIs:
+- The 64-bit native libraries are still 16 KB-aligned, which Play requires of
+  anything targeting Android 15+. Today every one of them is. The APK also
+  carries `armeabi-v7a` for devices with a 32-bit userland; those libraries are
+  4 KB-aligned, which is fine — 16 KB pages exist only on 64-bit devices — so
+  the check leaves them out:
   ```bash
   unzip -q -o -d /tmp/lb lagebuch-<version>.apk 'lib/*'
-  for f in /tmp/lb/lib/*/*.so; do
+  for f in /tmp/lb/lib/arm64-v8a/*.so /tmp/lb/lib/x86_64/*.so; do
     readelf -lW "$f" | awk -v f="$f" '$1=="LOAD" && $NF!="0x4000" { print "NOT 16K:", f }'
   done
   ```
