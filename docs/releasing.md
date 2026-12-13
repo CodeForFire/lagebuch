@@ -366,6 +366,20 @@ as a draft on closed testing (the API calls that track `alpha`). A final tag
 lands as a draft on production. In the Play Console, open the draft, add the
 German release notes and roll it out.
 
+Until Play grants production access (see *Which track takes what* below), a
+final tag cannot reach production: Play accepts the upload and then refuses the
+release with `Precondition check failed`. For that period the `google-play`
+Environment carries a variable that sends final tags to closed testing instead:
+
+```bash
+gh variable set PLAY_FINAL_TRACK --env google-play --body alpha
+```
+
+Once production access is granted, delete it (`gh variable delete
+PLAY_FINAL_TRACK --env google-play`) and promote the latest final release from
+closed testing to production in the Console. The job accepts `production`,
+`alpha`, `beta` and `internal`, and fails on anything else.
+
 The `versionCode` is **derived, not typed** —
 [`scripts/android-version-code.sh`](../scripts/android-version-code.sh) computes
 it in the release workflow's `version` job, and `make aab` calls the same script,
