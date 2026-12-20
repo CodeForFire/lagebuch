@@ -40,7 +40,7 @@ FÜR WEN
 FUNKTIONEN
 
 • Einsatzdaten — Stichwort, Einsatznummer, Adresse
-• ETB — Einsatztagebuch mit Richtung, Systemeinträgen und nachvollziehbarer Korrekturhistorie
+• ETB — Einsatztagebuch mit Von und An, Suche, Systemeinträgen und nachvollziehbarer Korrekturhistorie
 • Kräfte — Fahrzeuge, Stärke als ZF/GF/Mann, Zahl der Atemschutzgeräteträger, Status
 • Aufgaben — mit Wichtigkeit, Dringlichkeit, Zuständigem und Timer
 • Funktionen — Einsatzleitung, Abschnittsleitung und weitere Rollen mit Zeitraum und Übergabe
