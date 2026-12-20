@@ -139,7 +139,7 @@
       "lagebuch.domain": {
         "type": "Project",
         "dependencies": {
-          "libphonenumber-csharp": "[9.0.44, )"
+          "libphonenumber-csharp": "[9.0.45, )"
         }
       },
       "lagebuch.osm": {
@@ -157,9 +157,9 @@
       },
       "libphonenumber-csharp": {
         "type": "CentralTransitive",
-        "requested": "[9.0.44, )",
-        "resolved": "9.0.44",
-        "contentHash": "6qVWMfflr7qVRMydlxaJuTXzjPWtKBYQo/FOhIIbeKz7HZ0h12YBuBE1S2vdFq8WTOj2H8s1m7VSPjnqhQuRbw=="
+        "requested": "[9.0.45, )",
+        "resolved": "9.0.45",
+        "contentHash": "yN1v+qXJ414oJYnMgJZ3xrzPzj6FQ0Vbi8FxMZOrHhO8NJzH6nCc23miBkHN4QrX+ND6yADGkpLDWrLSmGZySg=="
       },
       "Microsoft.Data.Sqlite": {
         "type": "CentralTransitive",
