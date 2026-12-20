@@ -37,8 +37,9 @@ in front of the person who found the bug.
 
 Every PR that touches the UI includes a before/after screenshot pair in its
 body, rendered with the headless harness in `tests/LageBuch.Acceptance.Tests`.
-A feature PR never commits the README's screenshots, demo GIF or
-`docs/samples/` — those are refreshed once per milestone. **Before rendering or
+A feature PR never commits the README's screenshots, demo GIF or the
+generated `docs/samples/uebung.lagebuch` — those are refreshed once per
+milestone. **Before rendering or
 attaching screenshots, read
 [docs/agents/pull-request-screenshots.md](docs/agents/pull-request-screenshots.md)**:
 it has the harness settings, the `gh --attach` commands and the link wrapping
