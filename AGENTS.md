@@ -35,46 +35,15 @@ in front of the person who found the bug.
 
 ## Pull requests
 
-Every PR that touches the UI must include screenshots. The flow is:
-
-1. Render the affected view(s) to PNG using the headless Skia harness in
-   `tests/LageBuch.Acceptance.Tests` (see `WorkspaceRenderHelper` +
-   `Window.CaptureRenderedFrame()` — `UseHeadlessDrawing = false` so embedded
-   fonts rasterize).
-2. Attach the PNGs directly with `gh`'s `--attach` flag — no manual pasting
-   needed. It uploads to `github.com/user-attachments/assets` (the same
-   pipeline the web UI's drag-and-drop uses) and rewrites any
-   `![alt](./path.png)` reference in the body to point at the uploaded asset:
-   - New PR: `gh pr create --attach './before.png#Before' --attach './after.png#After'`
-   - Existing PR body: `gh pr edit <number> --attach './screenshot.png#Alt text'`
-   - PR comment: `gh pr comment <number> --attach './screenshot.png#Alt text'`
-3. Link each image to its own asset URL. GitHub renders a bare
-   `![alt](https://github.com/user-attachments/assets/<id>)` with a
-   click-through link to `private-user-images.githubusercontent.com` whose
-   token expires five minutes after the page loads, so opening a screenshot
-   full size later shows a 404. Wrapped as `[![alt](U)](U)`, the link stays on
-   `github.com/user-attachments/assets/<id>`, which signs a fresh URL on
-   every click:
-
-   ```bash
-   gh pr view <number> --json body --jq .body \
-     | perl -0pe 's{(?<!\[)!\[([^\]]*)\]\((https://github\.com/user-attachments/assets/[0-9a-f-]+)\)}{[![$1]($2)]($2)}g' \
-     > body.md && gh pr edit <number> --body-file body.md
-   ```
-
-For UI changes, provide a before/after pair. The render harness files are
-diagnostic-only and should not be committed unless they double as a real test.
-
-The README's screenshots and demo GIF come from one such test,
-`DemoFlowRenderTests`, via `make screenshots` and `make demo-gif`;
-`make samples` refreshes the fictional `docs/samples/uebung.lagebuch`.
-**A feature pull request does not commit them**, even when it changes a view
-they show: its before/after pair lives in the PR body. Parallel UI branches
-would otherwise all rewrite the same PNGs and GIF, and binaries cannot be
-merged. The committed media is refreshed in one docs-only pull request per
-milestone, and cutting a release re-renders all of it
-([docs/releasing.md](docs/releasing.md#cutting-a-release)), so a README image
-showing the old view is expected until the next tag, not a review finding.
+Every PR that touches the UI includes a before/after screenshot pair in its
+body, rendered with the headless harness in `tests/LageBuch.Acceptance.Tests`.
+A feature PR never commits the README's screenshots, demo GIF or the
+generated `docs/samples/uebung.lagebuch` — those are refreshed once per
+milestone. **Before rendering or
+attaching screenshots, read
+[docs/agents/pull-request-screenshots.md](docs/agents/pull-request-screenshots.md)**:
+it has the harness settings, the `gh --attach` commands and the link wrapping
+that keeps images from 404ing.
 
 ## Schema migrations
 
@@ -126,37 +95,19 @@ renders from the incident alone. Keep it that way.
 
 ## Sync protocol version
 
-[`docs/sync-architecture.md`](docs/sync-architecture.md) describes how the
-network sync works end to end; this section is the rule for changing its
-contract.
-
-Two devices are allowed to sync when their **wire contracts** overlap, never
-when their app versions match. `SyncProtocol.ProtocolVersion` and
-`SyncProtocol.MinimumProtocolVersion` in `src/LageBuch.Sync/SyncProtocol.cs` are
-that contract's own version and the oldest one this build still speaks; the app
-version travels alongside them only so a refusal can name the build a human has
-to update. Never gate on it — a fleet whose Android half waits on Play review is
-the normal case, not a fault.
+Two devices may sync when their **wire contracts** overlap
+(`SyncProtocol.ProtocolVersion` / `MinimumProtocolVersion` in
+`src/LageBuch.Sync/SyncProtocol.cs`), never when their app versions match.
+Never gate on the app version. There is deliberately no per-feature capability
+negotiation.
 
 Any change to what crosses the wire — the `SyncCommand` `[JsonDerivedType]`
-allowlist, `IncidentSnapshot`, the `/masterdata` payload — falls into one of two
-cases, and picking the right one is the whole mechanism. There is deliberately
-no per-feature capability negotiation:
-
-- **A peer at the floor can ignore it.** A new optional command field with a
-  defaulted constructor parameter (as `AddForceUnitCommand`'s `OfficerCount = 0`
-  does), a new snapshot property an older client drops. Raise
-  `ProtocolVersion` alone; old peers keep connecting.
-- **A peer at the floor cannot handle it.** A new command a client may send, a
-  renamed or removed field, a changed enum contract. Raise
-  `MinimumProtocolVersion` to match — and check
-  `LegacyProtocolVersion`, which encodes the claim that the pre-handshake v0.6.1
-  contract is protocol 1.
-
-The client does the two-sided overlap test, because it is the end that sees both
-ranges. The host's own gate is one-sided on purpose: it refuses a peer below its
-floor and lets a peer claiming something newer through, since that peer has
-already read `/version` and chosen to speak down.
+allowlist, `IncidentSnapshot`, the `/masterdata` payload — must raise
+`ProtocolVersion`, and `MinimumProtocolVersion` too when a peer at the floor
+cannot handle it. **Before making such a change, read
+[docs/sync-architecture.md § 14](docs/sync-architecture.md#14-protocol-versioning)**
+for which number to raise, the `LegacyProtocolVersion` claim, and why the
+host's gate is one-sided.
 
 ## Git commits
 
@@ -587,26 +538,11 @@ run takes about ten minutes; the bundle is cached under `~/.cache/lagebuch-codeq
 code under `obj/` before upload, because `paths-ignore` cannot. Generated code
 therefore never opens an alert and never needs an exclusion.
 
-When a new CodeQL alert appears, never leave it open and never dismiss it
-without a written reason:
-
-1. **Fix it in code** if it is real. This is the default.
-2. **If the query duplicates a rule the build already governs** — a CA or SA
-   rule the repository has deliberately configured — exclude it by id in
-   `.github/codeql/codeql-config.yml`, with a comment naming that rule and why
-   the build's handling is the finer-grained one. Never exclude a query
-   carrying a security severity.
-3. **Only for a site-specific false positive**, dismiss that single alert with
-   a comment explaining it. Prefer 1 and 2: a dismissal lives outside the
-   repository, so no reviewer and no future reader ever sees the reasoning.
-
-A `code_scanning` ruleset rule blocks a pull request that introduces a new
-alert, so this is enforced rather than advisory.
-
-Note that `paths` and `paths-ignore` do **not** work in the CodeQL config here:
-GitHub restricts them to interpreted languages or `build-mode: none`, and this
-is C# under `build-mode: manual`. Scope by rule id, or by the build target in
-`codeql.yml`.
+When a new CodeQL alert appears, never leave it open, never dismiss it without
+a written reason, and never exclude a query carrying a security severity. A
+`code_scanning` ruleset blocks the PR until it is handled. **Read
+[docs/agents/codeql-alerts.md](docs/agents/codeql-alerts.md) before excluding
+or dismissing one.**
 
 ## Repository hygiene
 
@@ -650,46 +586,15 @@ unique so two PRs citing the same ticket cannot collide.
 
 ## The website
 
-The user-facing website lives in a separate repository,
-[`CodeForFire/codeforfire.github.io`](https://github.com/CodeForFire/codeforfire.github.io)
-(Astro Starlight, served at <https://codeforfire.github.io/>). The site covers
-all CodeForFire apps; Lagebuch's pages live under
-<https://codeforfire.github.io/lagebuch/>. Two things follow for work in
-*this* repository.
-
-**Some of its content is built from here.** Its build copies
-`docs/datenschutz-und-sicherheit.md`, `docs/logo/`, `docs/demo/einsatz-flow.gif`
-and `docs/screenshots/*.png` straight out of this repo. Renaming or moving any
-of those breaks the site build — deliberately, so the page is never silently
-lost. If you move one, open a pull request there in the same breath. Content
-changes need nothing: the site rebuilds nightly.
-
-**Three things are maintained in both places and must be updated together**,
-in the same pull request pair:
-
-| Here | There |
-|---|---|
-| README's *Warum Lagebuch?* claims | `src/content/docs/lagebuch/index.mdx` |
-| README's *Lagebuch im Vergleich* table | `src/content/docs/lagebuch/vergleich.md` |
-| README's *Installation* and *Downloads prüfen* | `src/content/docs/lagebuch/download.md` |
-
-A price, a platform or a competitor claim that changes in one and not the other
-is the failure mode to avoid: the comparison table cites sources and is the
-first thing a Kommandant checks.
+The website ([`CodeForFire/codeforfire.github.io`](https://github.com/CodeForFire/codeforfire.github.io))
+builds from files in `docs/` and mirrors three README sections. **Before
+renaming or moving anything under `docs/`, or editing the README's *Warum
+Lagebuch?*, *Lagebuch im Vergleich*, *Installation* or *Downloads prüfen*,
+read [docs/agents/website.md](docs/agents/website.md).**
 
 ## Master-data example file
 
-`docs/master-data.example.json` is documented (README.md) as the full
-Stammdaten schema reference. Whenever `MasterDataSet` or `MasterDataJson`
-in `src/LageBuch.Persistence/MasterData/MasterDataSet.cs` gains, loses, or
-renames a top-level field, update `docs/master-data.example.json` in the
-same PR so it stays a complete, accurate example of every category.
-
-A new field also goes into `tests/Fixtures/stammdaten-vollstaendig.json`, with
-a value other than its default. That fictional file is what the import/export
-round-trip tests compare against byte for byte: the JSON, the store, the
-editor's view model and the rendered editor (#897). A field left at its
-default would let a leg that drops it pass, so a guard in
-`LageBuch.Persistence.Tests/MasterDataRoundTripTests` fails until the fixture
-covers it. Unlike `docs/master-data.example.json`, the fixture is written in
-exactly the form `MasterDataJson.Serialize` produces.
+A field added to, removed from or renamed in `MasterDataSet` / `MasterDataJson`
+also changes `docs/master-data.example.json` and
+`tests/Fixtures/stammdaten-vollstaendig.json` in the same PR. **Read
+[docs/agents/master-data-schema.md](docs/agents/master-data-schema.md) first.**
