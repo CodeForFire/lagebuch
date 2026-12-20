@@ -137,6 +137,6 @@ Open the generated PNGs and inspect the actual layout, text, contrast and crop.
 A file existing or a test passing is not a visual review. For the harness,
 before/after captures, diagnostic-only probes, attachment upload and clickable
 `[![alt](U)](U)` image wrapping, follow
-[AGENTS.md > Pull requests](../AGENTS.md#pull-requests) as the single source of
+[docs/agents/pull-request-screenshots.md](agents/pull-request-screenshots.md) as the single source of
 truth. Headless screenshots do not prove native platform behavior, Android
 gestures or screen-reader usability.
