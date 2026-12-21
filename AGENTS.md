@@ -311,6 +311,8 @@ memory. The rules below are the ones this app has learned the hard way.
     names stay `Operator`.
   - Keep wording short and imperative. It is read in a command vehicle during
     an operation.
+  - Button labels are upper case: `SPEICHERN`, `ABBRECHEN`, `+ HINZUFÜGEN`.
+    FwAssist follows the same rule, so the two apps read as one family.
 - **Accessibility:** every icon-only or otherwise text-less control gets an
   `AutomationProperties.Name`. `AutomationPropertiesTests` holds the line.
 - **Every new top-level `Window`** calls `WindowsTitleBar.ApplyDarkMode`.
