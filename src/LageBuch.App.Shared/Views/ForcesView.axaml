@@ -120,7 +120,7 @@
            Gesamt is bold+underlined by binding it as a separate TextBlock after the plain prefix
            (see ForcesViewModel.TotalStrengthPrefixText); no Run/Inlines idiom exists here to bold
            part of one TextBlock's text. -->
-      <Border Grid.Column="1" Background="#0F141D" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1"
+      <Border Grid.Column="1" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" Padding="18,8">
         <!-- A WrapPanel, not a StackPanel: the readout is ~380px wide and a phone's content column
              is 388, so on any smaller Stichwort or a landscape split it has to fall onto a second
@@ -167,7 +167,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddForceCommand}"
             b:EntryForm.FirstField="{Binding #VehicleBox}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- The duplicate-callsign hint used to sit at the end of the horizontal fields row below,
            where a narrower-than-test-harness window would clip it; it now gets its own full-width
@@ -318,7 +318,7 @@
     </Border>
 
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
-    <Border x:Name="ForcesGridPanel" Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+    <Border x:Name="ForcesGridPanel" Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <DataGrid x:Name="ForcesGrid" b:GridCopy.IsEnabled="True" Grid.IsSharedSizeScope="True" b:RowKeys.IsEnabled="True" b:SelectedRowTab.IsEnabled="True" b:GridCellFocus.IsEnabled="True" ItemsSource="{Binding Forces}" IsReadOnly="True" CanUserSortColumns="False">
         <DataGrid.Columns>
@@ -493,7 +493,7 @@
          what a Kommandant calls over the radio; Status and Bemerkung stay live controls, because
          both move while the Einsatz runs. -->
     <Border x:Name="ForcesCardPanel" Classes="narrow-only"
-            Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <ItemsControl x:Name="ForcesCards" b:RowKeys.IsEnabled="True" ItemsSource="{Binding Forces}" Margin="8">

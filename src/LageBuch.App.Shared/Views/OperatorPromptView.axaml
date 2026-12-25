@@ -11,7 +11,7 @@
        screen. Avalonia centres a Stretch element that MaxWidth has made narrower than its
        slot, so a wide window looks exactly as it did. The scrim inset drops 40 -> 16 for the
        same reason; on a desktop the card never comes near either. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{StaticResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CancelCommand}">
     <Border MaxWidth="400" VerticalAlignment="Center" HorizontalAlignment="Stretch"
             Background="{StaticResource SurfaceRaisedBrush}"
@@ -54,7 +54,7 @@
             </HeaderedContentControl>
             <!-- #182: a failed join stays on this dialog instead of closing it, reporting the
                  error here so Host/Name/Funkrufname aren't lost; only the PIN above is cleared. -->
-            <Border x:Name="PromptErrorBanner" Background="#241608"
+            <Border x:Name="PromptErrorBanner" Background="{StaticResource AmberWashBrush}"
                     BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
                     CornerRadius="{StaticResource RadiusSm}" Padding="10,8" Margin="0,8,0,0"
                     IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">

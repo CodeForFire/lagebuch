@@ -121,7 +121,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddCommand}"
             b:EntryForm.FirstField="{Binding #NewDeviceBox}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. Never scrolls on a wide window. -->
@@ -209,7 +209,7 @@
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0"
            IsVisible="{Binding Items.Count}">
       <Border x:Name="IssuedItemsPanel"
-              Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+              Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True"
               Grid.IsSharedSizeScope="True">
         <DockPanel>
@@ -337,7 +337,7 @@
       </Border>
       <!-- The phone: the same Geräte as cards, the fields stacked under their labels. -->
       <Border x:Name="IssuedItemsCardPanel" Classes="narrow-only"
-              Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+              Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
           <ItemsControl x:Name="IssuedItemsCards" ItemsSource="{Binding Items}" Margin="8"

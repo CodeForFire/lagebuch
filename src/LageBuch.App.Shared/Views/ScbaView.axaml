@@ -62,10 +62,10 @@
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="DataGrid#TruppGrid DataGridRow.alarm:pointerover /template/ Rectangle#BackgroundRectangle">
-      <Setter Property="Fill" Value="#3D1512" />
+      <Setter Property="Fill" Value="{StaticResource AlarmRowHoverBrush}" />
     </Style>
     <Style Selector="DataGrid#TruppGrid DataGridRow.alarm:selected /template/ Rectangle#BackgroundRectangle">
-      <Setter Property="Fill" Value="#47181A" />
+      <Setter Property="Fill" Value="{StaticResource AlarmRowSelectedBrush}" />
     </Style>
     <Style Selector="Border.row-card.alarm">
       <Setter Property="Background" Value="{StaticResource SignalWashBrush}" />
@@ -146,7 +146,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddTruppCommand}"
             b:EntryForm.FirstField="{Binding #CallSignBox}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. -->
@@ -262,7 +262,7 @@
     </Border>
 
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0">
-    <Border x:Name="ScbaGridPanel" Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+    <Border x:Name="ScbaGridPanel" Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <!-- Rows size to their content here, unlike the other grids. A Trupp is two people, or three
            where its Trupp-Typ calls for it, each on its own line, so the shared 40px RowHeight from
@@ -504,7 +504,7 @@
          whether the crew has to turn around now — and keeps the alarm colouring it has in the
          grid. Everything else follows in the order it gets read out over the radio. -->
     <Border x:Name="ScbaCardPanel" Classes="narrow-only"
-            Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <ItemsControl x:Name="ScbaCards" ItemsSource="{Binding Trupps}" Margin="8">

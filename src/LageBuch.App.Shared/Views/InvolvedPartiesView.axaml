@@ -172,7 +172,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddCommand}"
             b:EntryForm.FirstField="{Binding #NewNameBox}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. Never scrolls on a wide window. -->
@@ -228,7 +228,7 @@
     <!-- One card per person on every width: an address book is read entry by entry. Stretch,
          never a centred MaxWidth column, so the list cannot change width while it scrolls. -->
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1" x:Name="InvolvedPartiesPanel"
-            Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True"
             IsVisible="{Binding Parties.Count}">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">

@@ -46,7 +46,7 @@
   <!-- The Einsatzdaten dialog's shell (MaxWidth, not Width; 16px scrim inset), with the form in a
        ScrollViewer: its fields do not fit a landscape phone. Initial focus is left to the first tab
        stop, which is NAME, or STANDORT when the Einsatzleitung's post has no name. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{StaticResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CancelCommand}" b:Overlay.PrimaryCommand="{Binding SaveCommand}">
     <Border x:Name="CommandNodeDialogCard" MaxWidth="480" VerticalAlignment="Center" HorizontalAlignment="Stretch"
             Background="{StaticResource SurfaceRaisedBrush}"

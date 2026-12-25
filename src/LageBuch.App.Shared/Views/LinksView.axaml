@@ -61,7 +61,7 @@
     </Grid>
 
     <!-- Open failure banner: same shape as Files' ErrorBanner -->
-    <Border DockPanel.Dock="Top" x:Name="ErrorBanner" Background="#241608" Margin="0,0,0,14"
+    <Border DockPanel.Dock="Top" x:Name="ErrorBanner" Background="{StaticResource AmberWashBrush}" Margin="0,0,0,14"
             BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
             IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -78,7 +78,7 @@
                Foreground="{StaticResource TextMutedBrush}"
                IsVisible="{Binding !Links.Count}" />
 
-    <Border Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+    <Border Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True" Padding="14"
             IsVisible="{Binding Links.Count}">
       <ScrollViewer>

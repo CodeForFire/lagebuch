@@ -53,7 +53,6 @@ public sealed partial class DwellingCellViewModel : ObservableObject
         _keyNumber = dwelling.KeyNumber;
         _label = CoMeasurementLabels.ApartmentLabel(building, dwelling.FloorOrdinal, dwelling.ApartmentNumber);
         Readings = dwelling.Readings;
-        StatusBrush = GetStatusBrush(dwelling.Status);
     }
 
     public Guid Id { get; }
@@ -81,9 +80,6 @@ public sealed partial class DwellingCellViewModel : ObservableObject
 
     [ObservableProperty]
     private string? _keyNumber;
-
-    [ObservableProperty]
-    private string _statusBrush;
 
     /// <summary>#265: every unit's identity now lives on the tile itself, independent of every
     /// other floor's same-numbered unit -- edited in the editor sidebar and persisted, batched
@@ -183,7 +179,7 @@ public sealed partial class DwellingCellViewModel : ObservableObject
 
     // Mirrors the spray-marked "X-code" convention search teams already use on doors: a single
     // slash means the search is under way, a complete X means it's cleared, and a circled X flags
-    // a find. Shape carries the same meaning as StatusBrush's color, redundantly, on purpose.
+    // a find. Shape carries the same meaning as the tile's color, redundantly, on purpose.
     public string StatusGlyph => Status switch
     {
         DwellingStatus.NotSearched => "\u2571",
@@ -192,17 +188,16 @@ public sealed partial class DwellingCellViewModel : ObservableObject
         _ => "\u2571",
     };
 
-    private static string GetStatusBrush(DwellingStatus status) => status switch
-    {
-        DwellingStatus.NotSearched => "#FFC000",
-        DwellingStatus.Searched => "#92D050",
-        DwellingStatus.Affected => "#FF0000",
-        _ => "#FFC000",
-    };
+    /// <summary>Whether the tile shows the colour for "searched, nobody affected".</summary>
+    public bool IsSearched => Status == DwellingStatus.Searched;
+
+    /// <summary>Whether the tile shows the colour for "people affected".</summary>
+    public bool IsAffected => Status == DwellingStatus.Affected;
 
     partial void OnStatusChanged(DwellingStatus value)
     {
-        StatusBrush = GetStatusBrush(value);
+        OnPropertyChanged(nameof(IsSearched));
+        OnPropertyChanged(nameof(IsAffected));
         OnPropertyChanged(nameof(StatusGlyph));
         NotifyTooltip();
     }

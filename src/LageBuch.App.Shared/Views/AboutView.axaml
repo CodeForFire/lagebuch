@@ -9,7 +9,7 @@
        screen. Avalonia centres a Stretch element that MaxWidth has made narrower than its
        slot, so a wide window looks exactly as it did. The scrim inset drops 40 -> 16 for the
        same reason; on a desktop the card never comes near either. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{StaticResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CloseCommand}" b:Overlay.InitialFocus="{Binding #CloseButton}">
     <Border MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Stretch"
             Background="{StaticResource SurfaceRaisedBrush}"
@@ -118,7 +118,7 @@
             </StackPanel>
 
             <!-- Open failure banner: same shape as Links' ErrorBanner -->
-            <Border Background="#241608" Margin="0,4,0,0"
+            <Border Background="{StaticResource AmberWashBrush}" Margin="0,4,0,0"
                     BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
                     CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
                     IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">

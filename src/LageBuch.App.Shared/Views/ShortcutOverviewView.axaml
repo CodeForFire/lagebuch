@@ -7,7 +7,7 @@
   <!-- The shortcut overview (#544), on F1 or the command bar's TASTENKÜRZEL. Every row comes from
        ShortcutRegistry, the table the key handler dispatches on. Sized like the About card:
        MaxWidth and Stretch, so it shrinks on a phone instead of clipping. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{StaticResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CloseCommand}" b:Overlay.InitialFocus="{Binding #CloseButton}">
     <Border MaxWidth="460" VerticalAlignment="Center" HorizontalAlignment="Stretch"
             Background="{StaticResource SurfaceRaisedBrush}"

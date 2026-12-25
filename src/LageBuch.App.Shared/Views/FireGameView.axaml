@@ -54,7 +54,7 @@
 
   <!-- The easter egg behind the Über card's logo. Sized like the About card: MaxWidth and
        Stretch, so it shrinks on a phone instead of clipping. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{StaticResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CloseCommand}" b:Overlay.InitialFocus="{Binding #StartButton}">
     <Border MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Stretch"
             Background="{StaticResource SurfaceRaisedBrush}"

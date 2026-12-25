@@ -115,7 +115,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddRoleCommand}"
             b:EntryForm.FirstField="{Binding #RoleBox}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. -->
@@ -210,7 +210,7 @@
          while a handover is in progress (not inline DataGrid cell editing) — a transfer needs its
          own person/call sign/phone, not a single cell. Keyboard as EtbView's edit panel (#538). -->
     <Border KeyboardNavigation.TabIndex="2" DockPanel.Dock="Bottom" x:Name="TransferPanel" Margin="0,16,0,0" IsEnabled="{Binding !IsReadOnly}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14"
             IsVisible="{Binding IsTransferring}"
             b:Overlay.IsInline="True"
@@ -274,7 +274,7 @@
 
     <!-- #823: BEENDEN asks first, in the transfer panel's place: a Bis stamp cannot be taken back. -->
     <Border KeyboardNavigation.TabIndex="2" DockPanel.Dock="Bottom" x:Name="EndPanel" Margin="0,16,0,0" IsEnabled="{Binding !IsReadOnly}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14"
             IsVisible="{Binding IsEndConfirmOpen}"
             b:Overlay.IsInline="True"
@@ -292,7 +292,7 @@
     </Border>
 
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
-    <Border x:Name="RolesGridPanel" Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+    <Border x:Name="RolesGridPanel" Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <DataGrid x:Name="RolesGrid" b:GridCopy.IsEnabled="True" b:RowKeys.IsEnabled="True" b:SelectedRowTab.IsEnabled="True" ItemsSource="{Binding Roles}" IsReadOnly="True" CanUserSortColumns="False">
         <DataGrid.Columns>
@@ -370,7 +370,7 @@
          the Handynummer stays a live field for the same reason it is one in the grid, and
          ÜBERTRAGEN stays with the row it hands over. -->
     <Border x:Name="RolesCardPanel" Classes="narrow-only"
-            Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <ItemsControl x:Name="RolesCards" b:RowKeys.IsEnabled="True" ItemsSource="{Binding Roles}" Margin="8">

@@ -891,8 +891,8 @@
                  banner read as one consistent statement rather than two disagreeing ones. -->
             <StackPanel x:Name="NotSavedStatus" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
                         IsVisible="{Binding PersistenceError, Converter={x:Static ObjectConverters.IsNotNull}}">
-              <Ellipse Width="7" Height="7" Fill="#F87171" VerticalAlignment="Center" />
-              <TextBlock Classes="mono" FontSize="12" VerticalAlignment="Center" Foreground="#F87171"
+              <Ellipse Width="7" Height="7" Fill="{StaticResource ErrorBrush}" VerticalAlignment="Center" />
+              <TextBlock Classes="mono" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource ErrorBrush}"
                          Text="nicht gespeichert" />
             </StackPanel>
             <!-- Alarm cues muted in ÜBER (#699): amber, like an unconfirmed Stand, because nothing is

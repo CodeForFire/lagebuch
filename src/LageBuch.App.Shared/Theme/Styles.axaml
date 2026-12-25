@@ -41,7 +41,7 @@
   <!-- Selectable text is for the mouse and a finger: it is no Tab stop, or every value on a card
        would stand between the Lagebuchführer and the next field or button. -->
   <Style Selector="SelectableTextBlock">
-    <Setter Property="SelectionBrush" Value="#40FF3D2E" />
+    <Setter Property="SelectionBrush" Value="{StaticResource SelectionBrush}" />
     <Setter Property="IsTabStop" Value="False" />
   </Style>
 
@@ -123,11 +123,11 @@
     </Setter>
   </Style>
   <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#2C3848" />
+    <Setter Property="Background" Value="{StaticResource HoverBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
   </Style>
   <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#161D27" />
+    <Setter Property="Background" Value="{StaticResource PressedBrush}" />
   </Style>
   <Style Selector="Button:pressed">
     <Setter Property="RenderTransform" Value="scale(0.97)" />
@@ -140,7 +140,7 @@
   <Style Selector="Button.signal">
     <Setter Property="Background" Value="{StaticResource SignalGradientBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource SignalHotBrush}" />
-    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="{StaticResource OnSignalBrush}" />
   </Style>
   <Style Selector="Button.signal:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{StaticResource SignalHotBrush}" />
@@ -157,7 +157,7 @@
     <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
   </Style>
   <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#1C2531" />
+    <Setter Property="Background" Value="{StaticResource GhostHoverBrush}" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
 
@@ -200,11 +200,11 @@
     <Setter Property="HorizontalContentAlignment" Value="Left" />
   </Style>
   <Style Selector="Button.bar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#26FFFFFF" />
+    <Setter Property="Background" Value="{StaticResource BarHoverBrush}" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
   <Style Selector="Button.bar:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#3DFFFFFF" />
+    <Setter Property="Background" Value="{StaticResource BarPressedBrush}" />
   </Style>
   <!-- The default button's press shrinks itself by 3%, which on a full-width banner reads as the
        whole header twitching. The background wash above is the press feedback here. -->
@@ -243,7 +243,7 @@
     <Setter Property="MinHeight" Value="52" />
     <Setter Property="Background" Value="{StaticResource SignalGradientBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource SignalHotBrush}" />
-    <Setter Property="BoxShadow" Value="0 0 22 -2 #CCFF3D2E" />
+    <Setter Property="BoxShadow" Value="{StaticResource AlarmGlow}" />
   </Style>
 
   <!-- A row's jump fills the row, so the tile inside it reaches top to bottom. -->
@@ -299,10 +299,10 @@
     <Setter Property="Foreground" Value="{StaticResource ErrorInkBrush}" />
   </Style>
   <Style Selector="Border.meldung.alarm TextBlock.meldung-label">
-    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="{StaticResource OnSignalBrush}" />
   </Style>
   <Style Selector="Border.meldung.alarm PathIcon.meldung-icon">
-    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="{StaticResource OnSignalBrush}" />
   </Style>
 
   <Style Selector="TextBlock.meldung-text">
@@ -320,7 +320,7 @@
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
     <Setter Property="FontSize" Value="18" />
     <Setter Property="LetterSpacing" Value="0.5" />
-    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="{StaticResource OnSignalBrush}" />
   </Style>
 
   <!-- The chevron at a jump row's end: the row is the way to the thing it names (#422). -->
@@ -332,7 +332,7 @@
     <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
   </Style>
   <Style Selector="Border.meldung.alarm PathIcon.meldung-chevron">
-    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="{StaticResource OnSignalBrush}" />
   </Style>
 
   <Style Selector="StackPanel.meldung-actions">
@@ -353,16 +353,16 @@
        the spent button turns into a stamp reading QUITTIERT, so a silent red banner never reads
        as broken audio. A new Trupp in alarm lifts the class again. -->
   <Style Selector="Border.meldung.alarm.acknowledged">
-    <Setter Property="BoxShadow" Value="0 0 0 0 #00FF3D2E" />
+    <Setter Property="BoxShadow" Value="{StaticResource AlarmGlowOff}" />
   </Style>
   <Style Selector="Border.meldung.alarm.acknowledged StackPanel.meldung-actions > Button:disabled">
     <Setter Property="Opacity" Value="1" />
   </Style>
   <Style Selector="Border.meldung.alarm.acknowledged StackPanel.meldung-actions > Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{StaticResource OnSignalBrush}" />
     <Setter Property="BorderThickness" Value="2" />
-    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="{StaticResource OnSignalBrush}" />
   </Style>
 
   <!-- The quiet strip: countdowns that are running, not due. Readouts, not rows - no tile, no
@@ -428,7 +428,7 @@
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
   <Style Selector="Button.icon-btn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#1C2531" />
+    <Setter Property="Background" Value="{StaticResource GhostHoverBrush}" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
   <Style Selector="Button.icon-btn PathIcon">
@@ -448,10 +448,10 @@
     <Setter Property="FontSize" Value="14" />
     <Setter Property="MinHeight" Value="{StaticResource ControlHeight}" />
     <Setter Property="Padding" Value="11,7" />
-    <Setter Property="Background" Value="#0C1119" />
+    <Setter Property="Background" Value="{StaticResource FieldBrush}" />
     <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
     <Setter Property="CaretBrush" Value="{StaticResource SignalBrush}" />
-    <Setter Property="SelectionBrush" Value="#40FF3D2E" />
+    <Setter Property="SelectionBrush" Value="{StaticResource SelectionBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
@@ -472,7 +472,7 @@
   </Style>
   <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
     <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
-    <Setter Property="Background" Value="#0C1119" />
+    <Setter Property="Background" Value="{StaticResource FieldBrush}" />
   </Style>
   <!-- Text inputs show focus on their own edge, on any focus: a click into a field must show where
        the typing goes too. So they take the focus colour on :focus and no adorner (#541). -->
@@ -481,7 +481,7 @@
   </Style>
   <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
     <Setter Property="BorderBrush" Value="{StaticResource FocusBrush}" />
-    <Setter Property="Background" Value="#0C1119" />
+    <Setter Property="Background" Value="{StaticResource FieldBrush}" />
   </Style>
   <Style Selector="TextBox /template/ TextBlock#PART_Watermark, TextBox /template/ TextBlock#PART_FloatingWatermark">
     <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
@@ -510,7 +510,7 @@
     <Setter Property="FontSize" Value="14" />
     <Setter Property="MinHeight" Value="{StaticResource ControlHeight}" />
     <Setter Property="Padding" Value="11,5" />
-    <Setter Property="Background" Value="#0C1119" />
+    <Setter Property="Background" Value="{StaticResource FieldBrush}" />
     <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -519,11 +519,11 @@
   </Style>
   <Style Selector="ComboBox:pointerover /template/ Border#Background">
     <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
-    <Setter Property="Background" Value="#0C1119" />
+    <Setter Property="Background" Value="{StaticResource FieldBrush}" />
   </Style>
   <Style Selector="ComboBox:focus /template/ Border#Background">
     <Setter Property="BorderBrush" Value="{StaticResource FocusBrush}" />
-    <Setter Property="Background" Value="#0C1119" />
+    <Setter Property="Background" Value="{StaticResource FieldBrush}" />
   </Style>
   <Style Selector="ComboBoxItem">
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
@@ -543,7 +543,7 @@
        draws each item as a bordered card with a signal-red tick when selected, and Fluent's list
        adds a scroll viewer; each drew a box or a sliver of red between the segments. -->
   <Style Selector="ListBox.triage">
-    <Setter Property="Background" Value="#0C1119" />
+    <Setter Property="Background" Value="{StaticResource FieldBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
@@ -614,13 +614,13 @@
   </Style>
   <!-- Hover previews the colour a click would give. -->
   <Style Selector="ListBox.triage ListBoxItem:pointerover Border.seg.low">
-    <Setter Property="Background" Value="#14FFFFFF" />
+    <Setter Property="Background" Value="{StaticResource TriageLowHoverBrush}" />
   </Style>
   <Style Selector="ListBox.triage ListBoxItem:pointerover Border.seg.medium">
-    <Setter Property="Background" Value="#26FFB23E" />
+    <Setter Property="Background" Value="{StaticResource TriageMediumHoverBrush}" />
   </Style>
   <Style Selector="ListBox.triage ListBoxItem:pointerover Border.seg.high">
-    <Setter Property="Background" Value="#26FF3D2E" />
+    <Setter Property="Background" Value="{StaticResource TriageHighHoverBrush}" />
   </Style>
   <!-- Chosen: Niedrig stays quiet, as it is in the grid; Mittel and Hoch fill in amber and signal. -->
   <Style Selector="ListBox.triage ListBoxItem:selected Border.seg.low">
@@ -640,7 +640,7 @@
     <Setter Property="Background" Value="{StaticResource SignalBrush}" />
   </Style>
   <Style Selector="ListBox.triage ListBoxItem:selected Border.seg.high > TextBlock">
-    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="{StaticResource OnSignalBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="ListBox.triage:disabled">
@@ -660,7 +660,7 @@
     <Setter Property="FontSize" Value="14" />
     <Setter Property="MinHeight" Value="{StaticResource ControlHeight}" />
     <Setter Property="Padding" Value="11,7" />
-    <Setter Property="Background" Value="#0C1119" />
+    <Setter Property="Background" Value="{StaticResource FieldBrush}" />
     <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -684,7 +684,7 @@
     <Setter Property="FormatString" Value="0" />
     <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
     <Setter Property="MinHeight" Value="{StaticResource ControlHeight}" />
-    <Setter Property="Background" Value="#0C1119" />
+    <Setter Property="Background" Value="{StaticResource FieldBrush}" />
     <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -908,7 +908,7 @@
     <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
   </Style>
   <Style Selector="Border.meldung.alarm TextBlock.key-hint">
-    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="Foreground" Value="{StaticResource OnSignalBrush}" />
   </Style>
 
   <!-- In a ghost button (the command bar's shortcut entry) the key is the label, so it takes the
@@ -919,13 +919,13 @@
   </Style>
 
   <Style Selector="TabItem:pointerover /template/ Border#Root">
-    <Setter Property="Background" Value="#161E2A" />
+    <Setter Property="Background" Value="{StaticResource NavHoverBrush}" />
   </Style>
   <Style Selector="TabItem:selected">
     <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
   </Style>
   <Style Selector="TabItem:selected /template/ Border#Root">
-    <Setter Property="Background" Value="#1B2532" />
+    <Setter Property="Background" Value="{StaticResource NavSelectedBrush}" />
   </Style>
   <Style Selector="TabItem:selected /template/ Border#Rail">
     <Setter Property="Background" Value="{StaticResource SignalBrush}" />
@@ -966,7 +966,7 @@
     </Setter>
   </Style>
   <Style Selector="TabControl.module-tabs > TabItem:pointerover /template/ Border#TabRoot">
-    <Setter Property="Background" Value="#161E2A" />
+    <Setter Property="Background" Value="{StaticResource NavHoverBrush}" />
   </Style>
   <Style Selector="TabControl.module-tabs > TabItem:selected /template/ Border#Underline">
     <Setter Property="Background" Value="{StaticResource SignalBrush}" />
@@ -1030,14 +1030,14 @@
     <Setter Property="RenderTransform" Value="none" />
   </Style>
   <Style Selector="Button.navcell:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#161E2A" />
+    <Setter Property="Background" Value="{StaticResource NavHoverBrush}" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
   <Style Selector="Button.navcell.selected">
     <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
   </Style>
   <Style Selector="Button.navcell.selected /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="#1B2532" />
+    <Setter Property="Background" Value="{StaticResource NavSelectedBrush}" />
   </Style>
 
   <!-- The open entry's marker. Mirrors the rail's 3px left rail, moved to the top edge. -->
@@ -1077,7 +1077,7 @@
     <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-    <Setter Property="Background" Value="#0F141D" />
+    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="14,12" />
@@ -1154,7 +1154,7 @@
        the content starts where a list item's does; change both together. No hover, no tick: the
        row itself does nothing, only its buttons do. -->
   <Style Selector="Border.listRow">
-    <Setter Property="Background" Value="#0F141D" />
+    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="23,12,14,12" />
@@ -1189,7 +1189,7 @@
     <Setter Property="FontSize" Value="11" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-    <Setter Property="Background" Value="#0F141D" />
+    <Setter Property="Background" Value="{StaticResource PanelBrush}" />
     <Setter Property="Height" Value="38" />
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="SeparatorBrush" Value="{StaticResource HairlineBrush}" />
@@ -1209,7 +1209,7 @@
     <Setter Property="IsVisible" Value="True" />
   </Style>
   <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
-    <Setter Property="Fill" Value="#14202B" />
+    <Setter Property="Fill" Value="{StaticResource RowHoverBrush}" />
     <Setter Property="Opacity" Value="1" />
   </Style>
   <!-- #422: selection is an answer to a question now ("which Trupp is the banner talking about?"),
@@ -1218,7 +1218,7 @@
        Neutral blue-grey on purpose: the status column carries amber and red, and a highlight in
        either would read as a state the Trupp is in. -->
   <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
-    <Setter Property="Fill" Value="#2C4257" />
+    <Setter Property="Fill" Value="{StaticResource RowSelectedBrush}" />
     <Setter Property="Opacity" Value="1" />
   </Style>
 

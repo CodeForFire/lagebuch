@@ -64,7 +64,7 @@
     <!-- #221: the add-entry affordance lives at the lower-left on every tab, matching Kräfte/
          Atemschutz/Funktionen's input docks; this was the odd one out at the upper-right. -->
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2" x:Name="InputDock" DockPanel.Dock="Bottom" Margin="0,16,0,0" IsVisible="{Binding !IsReadOnly}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6" VerticalAlignment="Center">
         <Button x:Name="AddFileButton" Classes="signal" Content="DATEI HINZUFÜGEN"
@@ -79,7 +79,7 @@
     </Border>
 
     <!-- Upload/open failure banner: same shape as Home's OpenErrorBanner -->
-    <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0" DockPanel.Dock="Top" x:Name="ErrorBanner" Background="#241608" Margin="0,0,0,14"
+    <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0" DockPanel.Dock="Top" x:Name="ErrorBanner" Background="{StaticResource AmberWashBrush}" Margin="0,0,0,14"
             BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
             IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -105,7 +105,7 @@
                      Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
                      IsVisible="{Binding !IsReadOnly}" />
         </StackPanel>
-        <Border x:Name="FilesListFrame" Background="#0C1119" Padding="14" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}"
+        <Border x:Name="FilesListFrame" Background="{StaticResource FieldBrush}" Padding="14" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}"
                 IsVisible="{Binding Files.Count}">
           <StackPanel Grid.IsSharedSizeScope="True">
             <!-- Column headers: the rename box below has no other visible label (#137). Columns share

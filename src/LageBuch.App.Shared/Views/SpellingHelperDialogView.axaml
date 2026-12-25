@@ -9,7 +9,7 @@
        and Stretch so it shrinks on a phone instead of clipping. Enter and Escape both close it,
        since there is nothing to save. SCHLIESSEN sits below the helper so the word field is the
        first tab stop, which is where the overlay puts focus. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{StaticResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CloseCommand}" b:Overlay.PrimaryCommand="{Binding CloseCommand}">
     <Border x:Name="SpellingHelperCard" MaxWidth="520" MaxHeight="640"
             VerticalAlignment="Center" HorizontalAlignment="Stretch"

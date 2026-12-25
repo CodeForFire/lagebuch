@@ -8,7 +8,7 @@
              x:DataType="vm:LeadershipPersonDialogViewModel">
   <!-- The Abschnitt dialog's shell (CommandNodeDialogView): MaxWidth, a 16px scrim inset and a
        ScrollViewer, so it fits a phone. Initial focus is left to the first tab stop, FUNKTION. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{StaticResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CancelCommand}" b:Overlay.PrimaryCommand="{Binding SaveCommand}">
     <Border x:Name="PersonDialogCard" MaxWidth="480" VerticalAlignment="Center" HorizontalAlignment="Stretch"
             Background="{StaticResource SurfaceRaisedBrush}"

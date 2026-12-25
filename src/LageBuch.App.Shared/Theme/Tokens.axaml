@@ -67,6 +67,45 @@
   <Color x:Key="LinkInkColor">#E4D8FF</Color>
   <Color x:Key="LinkFadedColor">#00B794FF</Color>
 
+  <!-- The well of an input field or a grid. -->
+  <Color x:Key="FieldColor">#0C1119</Color>
+  <Color x:Key="HoverColor">#2C3848</Color>
+  <Color x:Key="PressedColor">#161D27</Color>
+  <Color x:Key="GhostHoverColor">#1C2531</Color>
+  <!-- Selected text. -->
+  <Color x:Key="SelectionColor">#40FF3D2E</Color>
+  <!-- The inset panel of a form, a list row or a grid header. -->
+  <Color x:Key="PanelColor">#0F141D</Color>
+  <!-- Dims the app behind an overlay card. -->
+  <Color x:Key="ScrimColor">#B3070A10</Color>
+  <!-- Text and icons on a signal-red fill. -->
+  <Color x:Key="OnSignalColor">#FFFFFF</Color>
+  <!-- Laid over a header Meldung while the pointer rests on it, whatever its colour. -->
+  <Color x:Key="BarHoverColor">#26FFFFFF</Color>
+  <Color x:Key="BarPressedColor">#3DFFFFFF</Color>
+  <!-- The three priorities of a triage picker under the pointer. -->
+  <Color x:Key="TriageLowHoverColor">#14FFFFFF</Color>
+  <Color x:Key="TriageMediumHoverColor">#26FFB23E</Color>
+  <Color x:Key="TriageHighHoverColor">#26FF3D2E</Color>
+  <!-- Navigation: the tab or cell under the pointer, and the current one. -->
+  <Color x:Key="NavHoverColor">#161E2A</Color>
+  <Color x:Key="NavSelectedColor">#1B2532</Color>
+  <!-- Grid rows. Selection is a neutral blue-grey, because amber and red are states. -->
+  <Color x:Key="RowHoverColor">#14202B</Color>
+  <Color x:Key="RowSelectedColor">#2C4257</Color>
+  <!-- The same two for a row in alarm, which stays in the signal hue. -->
+  <Color x:Key="AlarmRowHoverColor">#3D1512</Color>
+  <Color x:Key="AlarmRowSelectedColor">#47181A</Color>
+  <!-- Gasmessung: the state of a dwelling, in the colours the paper form and the PDF use. -->
+  <Color x:Key="DwellingOpenColor">#FFC000</Color>
+  <Color x:Key="DwellingSearchedColor">#92D050</Color>
+  <Color x:Key="DwellingAffectedColor">#FF0000</Color>
+  <!-- The rest of a building's progress bar. -->
+  <Color x:Key="DwellingTrackColor">#2A3444</Color>
+  <!-- The attribution on a map preview, which is always drawn on light paper. -->
+  <Color x:Key="MapPaperColor">#CCFFFFFF</Color>
+  <Color x:Key="MapPaperInkColor">#333333</Color>
+
   <!-- Brushes -->
 
   <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
@@ -98,6 +137,32 @@
   <SolidColorBrush x:Key="LinkWashBrush" Color="{StaticResource LinkWashColor}" />
   <SolidColorBrush x:Key="LinkInkBrush" Color="{StaticResource LinkInkColor}" />
   <SolidColorBrush x:Key="LinkFadedBrush" Color="{StaticResource LinkFadedColor}" />
+
+  <SolidColorBrush x:Key="FieldBrush" Color="{StaticResource FieldColor}" />
+  <SolidColorBrush x:Key="HoverBrush" Color="{StaticResource HoverColor}" />
+  <SolidColorBrush x:Key="PressedBrush" Color="{StaticResource PressedColor}" />
+  <SolidColorBrush x:Key="GhostHoverBrush" Color="{StaticResource GhostHoverColor}" />
+  <SolidColorBrush x:Key="SelectionBrush" Color="{StaticResource SelectionColor}" />
+  <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
+  <SolidColorBrush x:Key="ScrimBrush" Color="{StaticResource ScrimColor}" />
+  <SolidColorBrush x:Key="OnSignalBrush" Color="{StaticResource OnSignalColor}" />
+  <SolidColorBrush x:Key="BarHoverBrush" Color="{StaticResource BarHoverColor}" />
+  <SolidColorBrush x:Key="BarPressedBrush" Color="{StaticResource BarPressedColor}" />
+  <SolidColorBrush x:Key="TriageLowHoverBrush" Color="{StaticResource TriageLowHoverColor}" />
+  <SolidColorBrush x:Key="TriageMediumHoverBrush" Color="{StaticResource TriageMediumHoverColor}" />
+  <SolidColorBrush x:Key="TriageHighHoverBrush" Color="{StaticResource TriageHighHoverColor}" />
+  <SolidColorBrush x:Key="NavHoverBrush" Color="{StaticResource NavHoverColor}" />
+  <SolidColorBrush x:Key="NavSelectedBrush" Color="{StaticResource NavSelectedColor}" />
+  <SolidColorBrush x:Key="RowHoverBrush" Color="{StaticResource RowHoverColor}" />
+  <SolidColorBrush x:Key="RowSelectedBrush" Color="{StaticResource RowSelectedColor}" />
+  <SolidColorBrush x:Key="AlarmRowHoverBrush" Color="{StaticResource AlarmRowHoverColor}" />
+  <SolidColorBrush x:Key="AlarmRowSelectedBrush" Color="{StaticResource AlarmRowSelectedColor}" />
+  <SolidColorBrush x:Key="DwellingOpenBrush" Color="{StaticResource DwellingOpenColor}" />
+  <SolidColorBrush x:Key="DwellingSearchedBrush" Color="{StaticResource DwellingSearchedColor}" />
+  <SolidColorBrush x:Key="DwellingAffectedBrush" Color="{StaticResource DwellingAffectedColor}" />
+  <SolidColorBrush x:Key="DwellingTrackBrush" Color="{StaticResource DwellingTrackColor}" />
+  <SolidColorBrush x:Key="MapPaperBrush" Color="{StaticResource MapPaperColor}" />
+  <SolidColorBrush x:Key="MapPaperInkBrush" Color="{StaticResource MapPaperInkColor}" />
 
   <!-- Fluent draws its focus adorner on every control that is :focus-visible (keyboard focus,
        never a click or a touch): a 2px ring on the control's edge with a 1px line inside it.
@@ -147,6 +212,9 @@
        for it. -->
   <x:Double x:Key="ControlHeightTouch">48</x:Double>
 
+  <!-- AlarmGlowOff is AlarmGlow at zero alpha, for a Rückzugsalarm that has been acknowledged. -->
+  <BoxShadows x:Key="AlarmGlow">0 0 22 -2 #CCFF3D2E</BoxShadows>
+  <BoxShadows x:Key="AlarmGlowOff">0 0 0 0 #00FF3D2E</BoxShadows>
   <BoxShadows x:Key="PanelShadow">0 8 28 -8 #99000000</BoxShadows>
   <BoxShadows x:Key="OverlayShadow">0 24 60 -12 #CC000000</BoxShadows>
   <!-- LinkGlowOff is LinkGlow at zero alpha, the shadow the glow fades from and back to. -->

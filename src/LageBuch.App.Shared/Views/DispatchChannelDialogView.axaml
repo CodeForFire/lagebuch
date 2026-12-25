@@ -6,7 +6,7 @@
              x:DataType="vm:DispatchChannelDialogViewModel">
   <!-- The Abschnitt dialog's shell (MaxWidth, not Width; 16px scrim inset), with one field: the
        channel the ELW reaches the Leitstelle on (#926). -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{StaticResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CancelCommand}" b:Overlay.PrimaryCommand="{Binding SaveCommand}">
     <Border x:Name="DispatchChannelDialogCard" MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Stretch"
             Background="{StaticResource SurfaceRaisedBrush}"

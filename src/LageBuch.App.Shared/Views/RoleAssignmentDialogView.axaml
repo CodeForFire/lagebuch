@@ -9,7 +9,7 @@
   <!-- The person dialog's shell (LeadershipPersonDialogView), for a Funktion already held: the
        Funktion is fixed, the person is corrected (BEARBEITEN) or replaced (ÜBERTRAGEN). Initial
        focus goes to NAME, the field either mode is opened for. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{StaticResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CancelCommand}" b:Overlay.PrimaryCommand="{Binding SaveCommand}"
           b:Overlay.InitialFocus="{Binding #AssignmentDialogNameBox}">
     <Border x:Name="AssignmentDialogCard" MaxWidth="480" VerticalAlignment="Center" HorizontalAlignment="Stretch"

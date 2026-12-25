@@ -235,7 +235,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddEntryCommand}"
             b:EntryForm.FirstField="{Binding #FromBox}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field can still be reached once Android's AdjustResize has taken
            the bottom half of the window for the soft keyboard. On a wide window the dock is one
@@ -309,7 +309,7 @@
          button; if a rebuild has taken that away meanwhile, to the entry field. -->
     <Border DockPanel.Dock="Bottom" x:Name="EditPanel" Margin="0,16,0,0"
             KeyboardNavigation.TabIndex="3"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14"
             IsVisible="{Binding IsEditing}"
             b:Overlay.IsInline="True"
@@ -366,7 +366,7 @@
          edit history is still reachable (a rewrite must stay auditable after the fact). -->
     <Border DockPanel.Dock="Bottom" x:Name="HistoryPanel" Margin="0,16,0,0"
             KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14"
             IsVisible="{Binding HistoryEntry, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="10">
@@ -392,7 +392,7 @@
 
     <!-- The wide layout: one row per entry, every column at once. -->
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
-      <Border x:Name="EtbGridPanel" Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+      <Border x:Name="EtbGridPanel" Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
         <DataGrid x:Name="EtbGrid" b:GridCopy.IsEnabled="True" b:RowKeys.IsEnabled="True" b:SelectedRowTab.IsEnabled="True" ItemsSource="{Binding Entries}" IsReadOnly="True" CanUserSortColumns="False">
           <DataGrid.Columns>
@@ -463,7 +463,7 @@
            Lagebuchführer scans for; the Eintrag is the body and wraps in full, because an entry
            trimmed to an ellipsis is an entry nobody can check against what was reported. -->
       <Border x:Name="EtbCardPanel" Classes="narrow-only"
-              Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+              Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
           <ItemsControl x:Name="EtbCards" b:RowKeys.IsEnabled="True" ItemsSource="{Binding Entries}" Margin="8">

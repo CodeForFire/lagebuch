@@ -119,7 +119,7 @@
         <!-- The start after a crash (#300): what happened and where the report is. Selectable, so the
              path can be copied into a bug report; same shape as the open-failure banner below. On
              Android the path is out of reach, so TEILEN hands the report on instead (#636). -->
-        <Border x:Name="CrashNoticeBanner" Background="#241608"
+        <Border x:Name="CrashNoticeBanner" Background="{StaticResource AmberWashBrush}"
                 BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
                 IsVisible="{Binding CrashNotice, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -144,7 +144,7 @@
         </Border>
 
         <!-- Open-failure banner: matches the read-only banner in the workspace -->
-        <Border x:Name="OpenErrorBanner" Background="#241608"
+        <Border x:Name="OpenErrorBanner" Background="{StaticResource AmberWashBrush}"
                 BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
                 IsVisible="{Binding OpenError, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -169,7 +169,7 @@
         </Border>
 
         <!-- Join-failure banner: version mismatch, or a host that isn't reachable / isn't sharing -->
-        <Border x:Name="JoinErrorBanner" Background="#241608"
+        <Border x:Name="JoinErrorBanner" Background="{StaticResource AmberWashBrush}"
                 BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
                 IsVisible="{Binding JoinError, Converter={x:Static ObjectConverters.IsNotNull}}">

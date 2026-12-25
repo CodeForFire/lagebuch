@@ -9,6 +9,34 @@
              x:Class="LageBuch.App.Shared.Views.CoMessprotokollView"
              x:DataType="vm:CoMessprotokollViewModel">
   <UserControl.Styles>
+    <!-- A unit tile's edge, bar and glyph carry its status. -->
+    <Style Selector="Border.dwelling">
+      <Setter Property="BorderBrush" Value="{StaticResource DwellingOpenBrush}" />
+    </Style>
+    <Style Selector="Border.dwelling Border#StatusBar">
+      <Setter Property="Background" Value="{StaticResource DwellingOpenBrush}" />
+    </Style>
+    <Style Selector="Border.dwelling TextBlock.dwelling-glyph">
+      <Setter Property="Foreground" Value="{StaticResource DwellingOpenBrush}" />
+    </Style>
+    <Style Selector="Border.dwelling.searched">
+      <Setter Property="BorderBrush" Value="{StaticResource DwellingSearchedBrush}" />
+    </Style>
+    <Style Selector="Border.dwelling.searched Border#StatusBar">
+      <Setter Property="Background" Value="{StaticResource DwellingSearchedBrush}" />
+    </Style>
+    <Style Selector="Border.dwelling.searched TextBlock.dwelling-glyph">
+      <Setter Property="Foreground" Value="{StaticResource DwellingSearchedBrush}" />
+    </Style>
+    <Style Selector="Border.dwelling.affected">
+      <Setter Property="BorderBrush" Value="{StaticResource DwellingAffectedBrush}" />
+    </Style>
+    <Style Selector="Border.dwelling.affected Border#StatusBar">
+      <Setter Property="Background" Value="{StaticResource DwellingAffectedBrush}" />
+    </Style>
+    <Style Selector="Border.dwelling.affected TextBlock.dwelling-glyph">
+      <Setter Property="Foreground" Value="{StaticResource DwellingAffectedBrush}" />
+    </Style>
     <!-- Wide defaults for everything the narrow styles below re-sizes. Each has to be a Style and
          not an attribute on the control: a local value in XAML outranks a Style setter. -->
     <Style Selector="Border#DwellingEditor">
@@ -104,7 +132,7 @@
          action but structure editing, so UG/OG HINZUFÜGEN moved out of here and into the STRUKTUR
          toolbar alongside the per-floor Wohnungen counts (#265). -->
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="8" x:Name="InputDock" DockPanel.Dock="Bottom" Margin="0,16,0,0"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
         <HeaderedContentControl Classes="field" Header="HAUS">
@@ -139,7 +167,7 @@
             b:Overlay.IsInline="True"
             b:Overlay.CancelCommand="{Binding CancelAddBuildingCommand}" b:Overlay.PrimaryCommand="{Binding ConfirmAddBuildingCommand}"
             b:Overlay.InitialFocus="{Binding #NewBuildingNameBox}"
-            Background="#0F141D"
+            Background="{StaticResource PanelBrush}"
             BorderBrush="{StaticResource HairlineBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}"
@@ -189,7 +217,7 @@
             b:Overlay.CancelCommand="{Binding CancelRemoveBuildingCommand}"
             b:Overlay.InitialFocus="{Binding #CancelRemoveBuildingButton}"
             b:Overlay.FallbackFocus="{Binding #AddBuildingButton}"
-            Background="#0F141D" 
+            Background="{StaticResource PanelBrush}" 
             BorderBrush="{StaticResource HairlineBrush}" 
             BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" 
@@ -215,7 +243,7 @@
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1" x:Name="ApartmentRemovalPanel"
             DockPanel.Dock="Top"
             IsVisible="{Binding IsApartmentRemovalOpen}"
-            Background="#0F141D"
+            Background="{StaticResource PanelBrush}"
             BorderBrush="{StaticResource HairlineBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}"
@@ -279,7 +307,7 @@
             b:Overlay.IsInline="True"
             b:Overlay.CancelCommand="{Binding CloseEditorCommand}"
             b:Overlay.FallbackFocus="{Binding #BuildingBox}"
-            Background="#0F141D"
+            Background="{StaticResource PanelBrush}"
             BorderBrush="{StaticResource HairlineBrush}"
             BorderThickness="1,0,0,0"
             Padding="16"
@@ -347,13 +375,13 @@
             <!-- Status buttons -->
             <TextBlock Text="STATUS" Classes="overline" FontSize="10" />
             <StackPanel Spacing="8">
-              <Button Background="#FFC000" Content="Noch nicht abgesucht"
+              <Button Background="{StaticResource DwellingOpenBrush}" Content="Noch nicht abgesucht"
                       HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
                       Command="{Binding SetEditorStatusNotSearchedCommand}" />
-              <Button Background="#92D050" Content="Abgesucht – keine Personen"
+              <Button Background="{StaticResource DwellingSearchedBrush}" Content="Abgesucht – keine Personen"
                       HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
                       Command="{Binding SetEditorStatusSearchedCommand}" />
-              <Button Background="#FF0000" Content="Person(en) betroffen"
+              <Button Background="{StaticResource DwellingAffectedBrush}" Content="Person(en) betroffen"
                       HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
                       Command="{Binding SetEditorStatusAffectedCommand}" />
             </StackPanel>
@@ -539,9 +567,9 @@
                betroffen" are different questions and the red segment must never be mistaken for
                progress. -->
           <StackPanel Orientation="Horizontal" Height="6">
-            <Border Width="{Binding SearchedBarWidth}" Background="#92D050" CornerRadius="3,0,0,3" />
-            <Border Width="{Binding AffectedBarWidth}" Background="#FF0000" />
-            <Border Width="{Binding OpenBarWidth}" Background="#2A3444" CornerRadius="0,3,3,0" />
+            <Border Width="{Binding SearchedBarWidth}" Background="{StaticResource DwellingSearchedBrush}" CornerRadius="3,0,0,3" />
+            <Border Width="{Binding AffectedBarWidth}" Background="{StaticResource DwellingAffectedBrush}" />
+            <Border Width="{Binding OpenBarWidth}" Background="{StaticResource DwellingTrackBrush}" CornerRadius="0,3,3,0" />
           </StackPanel>
         </StackPanel>
 
@@ -567,7 +595,7 @@
          (describing the building), done once at the start; keeping them out of the way for the
          rest of the incident is the whole point of the mode. -->
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="4" DockPanel.Dock="Top" IsVisible="{Binding IsStructureMode}" Margin="0,0,0,12"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="12,10">
       <!-- A WrapPanel, not a horizontal StackPanel: four buttons no longer fit a phone's width. -->
       <WrapPanel ItemSpacing="8" LineSpacing="8">
@@ -597,7 +625,7 @@
             b:Overlay.IsInline="True"
             b:Overlay.CancelCommand="{Binding CancelFloorRemovalCommand}"
             b:Overlay.InitialFocus="{Binding #CancelFloorRemovalButton}"
-            Background="#0F141D"
+            Background="{StaticResource PanelBrush}"
             BorderBrush="{StaticResource HairlineBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}"
@@ -672,9 +700,9 @@
                     <TextBlock Text="{Binding ProgressLabel}" FontSize="11"
                                FontFamily="{StaticResource MonoFont}"
                                Foreground="{StaticResource TextSecondaryBrush}" />
-                    <TextBlock Text="&#x2713;" FontSize="11" Foreground="#92D050"
+                    <TextBlock Text="&#x2713;" FontSize="11" Foreground="{StaticResource DwellingSearchedBrush}"
                                IsVisible="{Binding IsComplete}" />
-                    <TextBlock Text="&#x2297;" FontSize="11" Foreground="#FF0000"
+                    <TextBlock Text="&#x2297;" FontSize="11" Foreground="{StaticResource DwellingAffectedBrush}"
                                IsVisible="{Binding HasAffected}" />
                   </StackPanel>
                   <!-- ClipValueToMinMax for the same reason CoValueInput has it: without it a
@@ -745,11 +773,12 @@
                              the tap target above the 44px floor for gloved hands. -->
                         <!-- No fixed Width: EqualWidthWrapPanel owns it so the row fills the line. -->
                         <Border x:Name="UnitTile" Height="62" CornerRadius="5" HorizontalAlignment="Stretch"
-                                BorderBrush="{Binding StatusBrush}" BorderThickness="1"
+                                Classes="dwelling" Classes.searched="{Binding IsSearched}" Classes.affected="{Binding IsAffected}"
+                                BorderThickness="1"
                                 Background="{StaticResource SurfaceRaisedBrush}"
                                 ClipToBounds="True">
                           <Grid ColumnDefinitions="3,*">
-                            <Border Grid.Column="0" Background="{Binding StatusBrush}" />
+                            <Border x:Name="StatusBar" Grid.Column="0" />
                             <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto"
                                   Margin="6,4">
                               <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
@@ -758,8 +787,7 @@
                                          TextTrimming="CharacterEllipsis" />
                               <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Spacing="4">
                                 <TextBlock Text="{Binding StatusGlyph}" FontFamily="{StaticResource MonoFont}"
-                                           FontWeight="Bold" FontSize="12"
-                                           Foreground="{Binding StatusBrush}" />
+                                           FontWeight="Bold" FontSize="12" Classes="dwelling-glyph" />
                                 <!-- Empty when unmeasured (CoCompact, not CoDisplay): "Kein Messwert"
                                      on every unstarted tile is the same non-information repeated
                                      dozens of times, and it buries the values that do exist. -->

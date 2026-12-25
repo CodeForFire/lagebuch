@@ -177,20 +177,20 @@
         <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6" VerticalAlignment="Center">
           <TextBlock x:Name="EditorTitle" Text="STAMMDATEN" Classes="display" FontSize="26" />
           <Border x:Name="DirtyDot" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#241608" BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+                  Background="{StaticResource AmberWashBrush}" BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
                   Padding="8,3" IsVisible="{Binding IsDirty}">
             <TextBlock Text="Nicht gespeichert" FontSize="11" FontWeight="SemiBold"
                        Foreground="{StaticResource AmberBrush}" />
           </Border>
           <Border x:Name="FileErrorBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#2A1013" BorderBrush="#F87171" BorderThickness="1" Padding="8,3"
+                  Background="{StaticResource ErrorWashBrush}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding FileError, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock Text="{Binding FileError}" FontSize="11" FontWeight="SemiBold" Foreground="#F87171" />
+            <TextBlock Text="{Binding FileError}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource ErrorBrush}" />
           </Border>
           <!-- Hinweis, kein Fehler: Wachen/Funkrufnamen aus einer älteren Datei, zu denen kein
                Fahrzeug und keine Person gehört, werden nicht übernommen und hier benannt. -->
           <Border x:Name="FileNoticeBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#241608" BorderBrush="{StaticResource AmberBrush}" BorderThickness="1" Padding="8,3"
+                  Background="{StaticResource AmberWashBrush}" BorderBrush="{StaticResource AmberBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding FileNotice, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock Text="{Binding FileNotice}" FontSize="11" FontWeight="SemiBold"
                        Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" MaxWidth="520" />
@@ -198,27 +198,27 @@
           <!-- Fahrzeuge sind eindeutig (#76 follow-up): doppelte Funkrufnamen blockieren das
                Speichern, die Meldung nennt die Konflikte. -->
           <Border x:Name="VehicleConflictsBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#2A1013" BorderBrush="#F87171" BorderThickness="1" Padding="8,3"
+                  Background="{StaticResource ErrorWashBrush}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding VehicleConflicts, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock x:Name="VehicleConflictsText" Text="{Binding VehicleConflicts}" FontSize="11"
-                       FontWeight="SemiBold" Foreground="#F87171" TextWrapping="Wrap" MaxWidth="520" />
+                       FontWeight="SemiBold" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
           <!-- An address Lagebuch would refuse to open would be a dead button in the Kontakte tab.
                Same shape as the Funkrufname notice beside it: it names the person and blocks
                saving until the address is fixed. -->
           <Border x:Name="PersonnelConflictsBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#2A1013" BorderBrush="#F87171" BorderThickness="1" Padding="8,3"
+                  Background="{StaticResource ErrorWashBrush}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding PersonnelConflicts, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock Text="{Binding PersonnelConflicts}" FontSize="11" FontWeight="SemiBold"
-                       Foreground="#F87171" TextWrapping="Wrap" MaxWidth="520" />
+                       Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
           <!-- Messgase (#410): thresholds out of order would colour a Wohnung wrongly at the next
                Einsatz. Same shape as the notices beside it: it names the gas and blocks saving. -->
           <Border x:Name="GasConflictsBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#2A1013" BorderBrush="#F87171" BorderThickness="1" Padding="8,3"
+                  Background="{StaticResource ErrorWashBrush}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding GasConflicts, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock Text="{Binding GasConflicts}" FontSize="11" FontWeight="SemiBold"
-                       Foreground="#F87171" TextWrapping="Wrap" MaxWidth="520" />
+                       Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
         </WrapPanel>
         <WrapPanel x:Name="EditorActions" Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
@@ -385,7 +385,7 @@
           </DockPanel>
         </Border>
 
-        <Border Grid.Column="1" Background="#0C1119"
+        <Border Grid.Column="1" Background="{StaticResource FieldBrush}"
                 BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusMd}" Padding="16" ClipToBounds="True"
                 IsVisible="{Binding ShowDetail}">
@@ -786,9 +786,9 @@
                         <TextBlock Text="Vorschau nach dem Herunterladen." Foreground="{StaticResource TextSecondaryBrush}" />
                       </Border>
                       <!-- ODbL: every map drawn from OSM data names its source. -->
-                      <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="#CCFFFFFF" Padding="4,1">
+                      <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="{StaticResource MapPaperBrush}" Padding="4,1">
                         <TextBlock x:Name="MapAttribution" Text="{Binding Preview.Attribution}" FontSize="10"
-                                   Foreground="#FF333333" TextWrapping="Wrap" />
+                                   Foreground="{StaticResource MapPaperInkBrush}" TextWrapping="Wrap" />
                       </Border>
                     </Grid>
                   </Border>
