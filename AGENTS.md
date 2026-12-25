@@ -584,6 +584,17 @@ what used to make every other open PR conflict, which is the whole reason for
 the split. The leading `+` in the filename is required: it keeps filenames
 unique so two PRs citing the same ticket cannot collide.
 
+## Brand files
+
+The files listed in `brand.json` are copies from
+[`CodeForFire/brand`](https://github.com/CodeForFire/brand), pinned to one
+commit. **Never edit a copy here**: the `brand files` job in CI fails on it.
+Change the look in the brand repository, so that every CodeForFire app gets it.
+
+To update, change `version` and `commit` in `brand.json`, run
+`python3 scripts/brand-sync.py` and open a pull request with before/after
+screenshots. To take another file, add it to `files` and run the script.
+
 ## The website
 
 The website ([`CodeForFire/codeforfire.github.io`](https://github.com/CodeForFire/codeforfire.github.io))

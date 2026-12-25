@@ -1,0 +1,15 @@
+{
+  "version": "v1.0.0",
+  "commit": "3d30af0037b777a204b0c497f7f79dd346f27085",
+  "files": [
+    { "from": "scripts/sync.py", "to": "scripts/brand-sync.py" },
+    { "from": "dist/fonts/Barlow-Medium.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Barlow-Medium.ttf" },
+    { "from": "dist/fonts/Barlow-Regular.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Barlow-Regular.ttf" },
+    { "from": "dist/fonts/Barlow-SemiBold.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Barlow-SemiBold.ttf" },
+    { "from": "dist/fonts/JetBrainsMono-Medium.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/JetBrainsMono-Medium.ttf" },
+    { "from": "dist/fonts/JetBrainsMono-Regular.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/JetBrainsMono-Regular.ttf" },
+    { "from": "dist/fonts/OFL.txt", "to": "src/LageBuch.App.Shared/Assets/Fonts/OFL.txt" },
+    { "from": "dist/fonts/Oswald-Medium.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Oswald-Medium.ttf" },
+    { "from": "dist/fonts/Oswald-SemiBold.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Oswald-SemiBold.ttf" }
+  ]
+}
