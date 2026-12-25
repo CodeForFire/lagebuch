@@ -191,14 +191,14 @@
              die Zuweisung wird so oder so übernommen. Gleiche Darstellung wie ForcesView's
              DuplicateHint. -->
         <TextBlock x:Name="UnknownRoleHint" Text="Funktion steht nicht in den Stammdaten — wird trotzdem zugewiesen"
-                   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
+                   FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
                    TextWrapping="Wrap"
                    IsVisible="{Binding IsNewRoleUnknown}" />
         <!-- Wer die schon vergebene Funktion hält (#470): der Druck auf ZUWEISEN wird zur Übergabe,
              nicht zur zweiten Zuweisung. Gleiche Darstellung wie der Hinweis darüber — beides ist
              Information, keine Eingabeverweigerung. -->
         <TextBlock x:Name="RoleConflictHint"
-                   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
+                   FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
                    TextWrapping="Wrap"
                    Text="{Binding ConflictHint}"
                    IsVisible="{Binding ConflictHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -280,7 +280,7 @@
             b:Overlay.InitialFocus="{Binding #CancelEndButton}" b:Overlay.FallbackFocus="{Binding #PersonNameBox}">
       <StackPanel Spacing="10">
         <TextBlock x:Name="EndQuestionText" Classes="mono" Text="{Binding EndQuestion}" TextWrapping="Wrap" />
-        <TextBlock Classes="secondary" FontSize="13" TextWrapping="Wrap"
+        <TextBlock Classes="secondary" FontSize="{DynamicResource FontSizeLabel}" TextWrapping="Wrap"
                    Text="BIS wird jetzt gesetzt. Niemand übernimmt die Funktion." />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Button x:Name="ConfirmEndButton" Classes="signal dock-action" Content="BEENDEN" Command="{Binding ConfirmEndCommand}" />
@@ -378,25 +378,25 @@
                 <StackPanel Spacing="5">
                   <TextBlock Text="{Binding Role}" FontWeight="SemiBold"
                              Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding SectionLabel}" Classes="secondary" FontSize="13" TextWrapping="Wrap"
+                  <TextBlock Text="{Binding SectionLabel}" Classes="secondary size-label" TextWrapping="Wrap"
                              IsVisible="{Binding SectionLabel, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <TextBlock Text="{Binding PersonName}" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding CallSign}" Classes="mono" FontSize="12"
+                  <TextBlock Text="{Binding CallSign}" Classes="mono size-small"
                              IsVisible="{Binding CallSign, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <TextBox PlaceholderText="{x:Static md:AnonymizedExampleData.PhoneNumberPlaceholder}"
                            Text="{Binding Phone, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                            IsReadOnly="{Binding IsReadOnly}" />
                   <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="2">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                      <TextBlock Text="VON" Classes="overline" FontSize="9" VerticalAlignment="Center" />
-                      <TextBlock Text="{Binding FromDisplay}" Classes="mono" FontSize="12" />
+                      <TextBlock Text="VON" Classes="overline" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding FromDisplay}" Classes="mono size-small" />
                     </StackPanel>
                     <!-- ToDisplay is "—" while running, which the grid column wants and a card
                          would read as ended (#668). -->
                     <StackPanel x:Name="RoleCardTo" Orientation="Horizontal" Spacing="6"
                                 IsVisible="{Binding !IsRunning}">
-                      <TextBlock Text="BIS" Classes="overline" FontSize="9" VerticalAlignment="Center" />
-                      <TextBlock Text="{Binding ToDisplay}" Classes="mono" FontSize="12" />
+                      <TextBlock Text="BIS" Classes="overline" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding ToDisplay}" Classes="mono size-small" />
                     </StackPanel>
                   </WrapPanel>
                   <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8"

@@ -32,16 +32,27 @@ public class ThemeTokenTests
         Assert.DoesNotContain(Lines([]), l => frozen.IsMatch(l));
     }
 
-    // Inside a template an inline DynamicResource ranks below every style that has a class, so
-    // Classes="mono" would silently paint over it. Such a text takes its colour from a class.
+    // The type ramp is the brand's. DynamicResource, because the font scale changes it at runtime.
     [Fact]
-    public void A_text_with_a_class_inside_a_template_has_no_inline_colour()
+    public void No_view_sets_a_fixed_font_size()
+    {
+        var literal = new Regex("FontSize=\"[\\d.]+\"|FontSize\" Value=\"[\\d.]+\"|StaticResource FontSize", RegexOptions.None, TimeSpan.FromSeconds(5));
+
+        Assert.DoesNotContain(Lines([]), l => literal.IsMatch(l));
+    }
+
+    // Inside a template an inline DynamicResource ranks below every style that has a class, so
+    // Classes="mono" would silently paint over it. Such a text takes
+    // its colour and its size from a class.
+    [Fact]
+    public void A_text_with_a_class_inside_a_template_has_no_inline_colour_or_size()
     {
         var overridden = Files([]).SelectMany(f => XDocument.Load(f, LoadOptions.SetLineInfo)
             .Descendants()
             .Where(e => e.Ancestors().Any(a => a.Name.LocalName is "DataTemplate" or "ControlTemplate"))
             .Where(e => (e.Name.LocalName is "TextBlock" or "SelectableTextBlock") && e.Attribute("Classes") is not null)
-            .Where(e => e.Attribute("Foreground")?.Value.StartsWith("{DynamicResource", StringComparison.Ordinal) == true)
+            .Where(e => e.Attributes().Any(a => a.Name.LocalName is "Foreground" or "FontSize"
+                && a.Value.StartsWith("{DynamicResource", StringComparison.Ordinal)))
             .Select(e => $"{Path.GetFileName(f)}:{((System.Xml.IXmlLineInfo)e).LineNumber}"));
 
         Assert.Empty(overridden);

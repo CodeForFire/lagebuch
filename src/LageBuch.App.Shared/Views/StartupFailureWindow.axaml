@@ -11,10 +11,10 @@
   <DockPanel>
     <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}" />
     <StackPanel Margin="26,22,26,24" Spacing="12">
-      <TextBlock Text="Lagebuch konnte nicht gestartet werden." Classes="display" FontSize="22" TextWrapping="Wrap" />
+      <TextBlock Text="Lagebuch konnte nicht gestartet werden." Classes="display" FontSize="{DynamicResource FontSizeDisplay}" TextWrapping="Wrap" />
       <TextBlock Classes="secondary" TextWrapping="Wrap"
                  Text="Bitte die folgenden Angaben und den Fehlerbericht einer Fehlermeldung beilegen." />
-      <TextBlock Text="TECHNISCHE DETAILS" Classes="overline" FontSize="10" />
+      <TextBlock Text="TECHNISCHE DETAILS" Classes="overline" />
       <!-- FontFamily set here: the theme's TextBlock style does not reach a SelectableTextBlock. -->
       <SelectableTextBlock x:Name="FailureDetails" FontFamily="{StaticResource MonoFont}" TextWrapping="Wrap"
                            Foreground="{DynamicResource TextPrimaryBrush}" />

@@ -63,8 +63,8 @@
         <!-- Greeting -->
         <StackPanel Spacing="6">
           <TextBlock Text="EINSATZBEREIT" Classes="overline" Foreground="{DynamicResource ActiveBrush}" />
-          <TextBlock Text="Lagebuch" Classes="display" FontSize="38" />
-          <TextBlock Classes="secondary" FontSize="15" TextWrapping="Wrap"
+          <TextBlock Text="Lagebuch" Classes="display" FontSize="{DynamicResource FontSizeGiant}" />
+          <TextBlock Classes="secondary" FontSize="{DynamicResource FontSizeLine}" TextWrapping="Wrap"
                      Text="Dokumentation für den Einsatz. Lege einen neuen Einsatz an, öffne ein bestehendes Lagebuch oder verbinde dich wieder mit einem Einsatz auf einem anderen Gerät." />
         </StackPanel>
 
@@ -87,7 +87,7 @@
                 </Border>
               </StackPanel>
               <TextBlock x:Name="DispatchOfferTitle" Text="{Binding Offer.Title}"
-                         FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"
+                         FontSize="{DynamicResource FontSizeDisplay}" FontWeight="SemiBold" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextPrimaryBrush}" />
               <TextBlock x:Name="DispatchOfferSummary" Text="{Binding Offer.Summary}"
                          Classes="secondary" TextWrapping="Wrap" />
@@ -315,7 +315,7 @@
                        Text="{Binding RecentFilesError}"
                        IsVisible="{Binding RecentFilesError, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-            <TextBlock Classes="secondary" FontSize="12"
+            <TextBlock Classes="secondary" FontSize="{DynamicResource FontSizeSmall}"
                        IsVisible="{Binding !RecentFiles.Count}"
                        Text="Noch keine Einsätze. Beginne oben rechts mit „Neuer Einsatz“." />
             <StackPanel x:Name="RecentFilesHint" Orientation="Horizontal" Spacing="6" Opacity="0.7"
@@ -323,7 +323,7 @@
               <PathIcon Width="11" Height="11" VerticalAlignment="Center"
                         Foreground="{DynamicResource TextSecondaryBrush}"
                         Data="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z" />
-              <TextBlock Classes="secondary mono" FontSize="11" Text="Doppelklick, Enter oder ÖFFNEN" />
+              <TextBlock Classes="secondary mono" FontSize="{DynamicResource FontSizeTiny}" Text="Doppelklick, Enter oder ÖFFNEN" />
             </StackPanel>
           </StackPanel>
         </Border>

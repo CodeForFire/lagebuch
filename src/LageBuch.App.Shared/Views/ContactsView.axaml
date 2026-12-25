@@ -92,7 +92,7 @@
              the row and shove the focused box left under the caret on the first keystroke. -->
         <TextBox.InnerRightContent>
           <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsFiltered}">
-            <TextBlock x:Name="MatchCountText" Classes="mono" FontSize="12" VerticalAlignment="Center"
+            <TextBlock x:Name="MatchCountText" Classes="mono" FontSize="{DynamicResource FontSizeSmall}" VerticalAlignment="Center"
                        Text="{Binding MatchCountText}" />
             <Button x:Name="ClearContactSearchButton" Classes="icon-btn" ToolTip.Tip="Suche zurücksetzen"
                     AutomationProperties.Name="Suche zurücksetzen"
@@ -158,7 +158,7 @@
                       <WrapPanel Grid.Row="0" Grid.Column="0" ItemSpacing="10" LineSpacing="2"
                                  VerticalAlignment="Center">
                         <!-- Selectable, as everything a caller might paste elsewhere is (#836). -->
-                        <SelectableTextBlock x:Name="ContactName" FontSize="15" FontWeight="SemiBold"
+                        <SelectableTextBlock x:Name="ContactName" FontSize="{DynamicResource FontSizeLine}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                                    b:HighlightedText.Segments="{Binding NameSegments}" />
                         <SelectableTextBlock x:Name="ContactCaption" Text="{Binding Entry.Caption}" VerticalAlignment="Center"
@@ -170,14 +170,14 @@
                         <Border x:Name="ForeignTag" IsVisible="{Binding IsForeign}" VerticalAlignment="Center"
                                 BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
                                 CornerRadius="{StaticResource RadiusSm}" Padding="6,1">
-                          <TextBlock Text="fremd" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <TextBlock Text="fremd" FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </Border>
                         <!-- A Fahrzeugtelefon among the people: the same quiet tag, so a Funkrufname
                              in the name slot is not read as somebody's name. -->
                         <Border x:Name="VehicleTag" IsVisible="{Binding Entry.IsVehicle}" VerticalAlignment="Center"
                                 BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
                                 CornerRadius="{StaticResource RadiusSm}" Padding="6,1">
-                          <TextBlock Text="Fahrzeug" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <TextBlock Text="Fahrzeug" FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </Border>
                       </WrapPanel>
   
@@ -186,7 +186,7 @@
                            not a StackPanel: a wrapping TextBlock in a horizontal StackPanel measures
                            at infinite width and never wraps. -->
                       <SelectableTextBlock Grid.Row="1" Grid.Column="0" x:Name="ContactNote" Margin="0,4,0,0"
-                                 FontSize="14" TextWrapping="Wrap"
+                                 FontSize="{DynamicResource FontSizeBody}" TextWrapping="Wrap"
                                  Foreground="{DynamicResource TextPrimaryBrush}"
                                  b:HighlightedText.Segments="{Binding NoteSegments}"
                                  IsVisible="{Binding NoteSegments.Count}" />

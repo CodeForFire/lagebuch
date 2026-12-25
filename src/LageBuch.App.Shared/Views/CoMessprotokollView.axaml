@@ -189,15 +189,15 @@
                    IsVisible="{Binding NewBuildingPremisesHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <StackPanel Spacing="2">
-            <TextBlock Text="GESCHOSSE" Classes="overline" FontSize="10" />
+            <TextBlock Text="GESCHOSSE" Classes="overline" />
             <NumericUpDown Minimum="1" Maximum="50" Value="{Binding NewBuildingFloors}" FormatString="0" />
           </StackPanel>
           <StackPanel Spacing="2">
-            <TextBlock Text="WOHNUNGEN/GESCHOSS" Classes="overline" FontSize="10" />
+            <TextBlock Text="WOHNUNGEN/GESCHOSS" Classes="overline" />
             <NumericUpDown Minimum="1" Maximum="30" Value="{Binding NewBuildingApartments}" FormatString="0" />
           </StackPanel>
           <StackPanel Spacing="2">
-            <TextBlock Text="UNTERGESCHOSSE" Classes="overline" FontSize="10" />
+            <TextBlock Text="UNTERGESCHOSSE" Classes="overline" />
             <NumericUpDown Minimum="0" Maximum="3" Value="{Binding NewBuildingUndergroundFloors}" FormatString="0" />
           </StackPanel>
         </StackPanel>
@@ -267,10 +267,10 @@
                     <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
                     <!-- Amber, not the red signal colour: red means "Person(en) betroffen" on
                          every tile below, and this only says "something would be lost here". -->
-                    <TextBlock Text="{Binding Contents}" FontSize="11" VerticalAlignment="Center"
+                    <TextBlock Text="{Binding Contents}" FontSize="{DynamicResource FontSizeTiny}" VerticalAlignment="Center"
                                Foreground="{DynamicResource AmberBrush}"
                                IsVisible="{Binding CarriesData}" />
-                    <TextBlock Text="{Binding Contents}" FontSize="11" VerticalAlignment="Center"
+                    <TextBlock Text="{Binding Contents}" FontSize="{DynamicResource FontSizeTiny}" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextMutedBrush}"
                                IsVisible="{Binding !CarriesData}" />
                   </StackPanel>
@@ -279,7 +279,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
-        <TextBlock Text="{Binding SelectionLabel}" FontSize="11"
+        <TextBlock Text="{Binding SelectionLabel}" FontSize="{DynamicResource FontSizeTiny}"
                    Foreground="{DynamicResource TextSecondaryBrush}" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Button x:Name="ConfirmApartmentRemovalButton" Classes="signal" Content="ENTFERNEN"
@@ -373,7 +373,7 @@
           <StackPanel Spacing="12">
 
             <!-- Status buttons -->
-            <TextBlock Text="STATUS" Classes="overline" FontSize="10" />
+            <TextBlock Text="STATUS" Classes="overline" />
             <StackPanel Spacing="8">
               <Button Background="{DynamicResource DwellingOpenBrush}" Content="Noch nicht abgesucht"
                       HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
@@ -398,7 +398,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:GasInputRow">
                   <StackPanel Spacing="2">
-                    <TextBlock Text="{Binding Header}" Classes="overline" FontSize="10" />
+                    <TextBlock Text="{Binding Header}" Classes="overline" />
                     <!-- No Enter-to-commit here on purpose: NumericUpDown already live-updates the value
                          per keystroke (it syncs Text to Value on every TextBox.TextChanged), which is what
                          drives the implausible-value warning below as the operator types. An Enter shortcut
@@ -422,14 +422,14 @@
                                    AutomationProperties.Name="{Binding AccessibleName}">
                       <NumericUpDown.InnerRightContent>
                         <TextBlock Text="{Binding Unit}" VerticalAlignment="Center" Margin="0,0,8,0"
-                                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                   FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource TextMutedBrush}" />
                       </NumericUpDown.InnerRightContent>
                     </NumericUpDown>
                     <!-- Caution about a likely typo (e.g. 9999 vs 999), not a severity warning; deliberately
                          non-blocking: a real fire scene can genuinely produce extreme values, so FERTIG
                          still commits it. -->
                     <TextBlock Text="⚠ Ungewöhnlich hoher Wert – bitte auf Tippfehler prüfen"
-                               FontSize="10" TextWrapping="Wrap"
+                               FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap"
                                Foreground="{DynamicResource AmberBrush}"
                                IsVisible="{Binding IsImplausible}" />
                   </StackPanel>
@@ -445,7 +445,7 @@
                  been dangerous. -->
             <StackPanel x:Name="MessreihePanel" Spacing="2"
                         IsVisible="{Binding Editor.HasReadings}">
-              <TextBlock Text="MESSREIHE" Classes="overline" FontSize="10" />
+              <TextBlock Text="MESSREIHE" Classes="overline" />
               <!-- Capped at roughly six rows (#424). Dwelling.Readings has no ceiling and this
                    ItemsControl does not virtualise, so a Wohnung measured all shift would grow the
                    panel without limit and push BEZEICHNUNG and the Bewohner fields, which sit
@@ -470,20 +470,20 @@
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <SelectableTextBlock Grid.Column="0" Text="{Binding Time}"
-                                 FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                 FontFamily="{StaticResource MonoFont}" FontSize="{DynamicResource FontSizeTiny}"
                                  Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,8,0" />
                       <SelectableTextBlock Grid.Column="1" Text="{Binding Gas}"
-                                 FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                 FontFamily="{StaticResource MonoFont}" FontSize="{DynamicResource FontSizeTiny}"
                                  IsVisible="{Binding Gas, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                  Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,6,0" />
                       <SelectableTextBlock Grid.Column="2" Text="{Binding Value}"
-                                 FontFamily="{StaticResource MonoFont}" FontSize="11"
-                                 Classes="coValue"
+                                 FontFamily="{StaticResource MonoFont}"
+                                 Classes="coValue size-tiny"
                                  Classes.elevated="{Binding IsCoElevated}"
                                  Classes.dangerous="{Binding IsCoDangerous}"
                                  Classes.lethal="{Binding IsCoLethal}" />
                       <SelectableTextBlock Grid.Column="3" Text="{Binding RecordedBy}"
-                                 FontSize="10" Margin="8,0,0,0"
+                                 FontSize="{DynamicResource FontSizeTiny}" Margin="8,0,0,0"
                                  VerticalAlignment="Center"
                                  TextTrimming="CharacterEllipsis"
                                  Foreground="{DynamicResource TextMutedBrush}" />
@@ -498,13 +498,13 @@
                  other floor's same-numbered column: defaults to "Whg. N" (or "Links/Mitte/Rechts"
                  for a 3-flat floor), always user-editable, shown directly on the tile. -->
             <StackPanel Spacing="2">
-              <TextBlock Text="BEZEICHNUNG" Classes="overline" FontSize="10" />
+              <TextBlock Text="BEZEICHNUNG" Classes="overline" />
               <TextBox Text="{Binding Editor.Label}" />
             </StackPanel>
 
             <!-- Resident Name -->
             <StackPanel Spacing="2">
-              <TextBlock Text="NAME DER BEWOHNER (OPTIONAL)" Classes="overline" FontSize="10" />
+              <TextBlock Text="NAME DER BEWOHNER (OPTIONAL)" Classes="overline" />
               <TextBox Text="{Binding Editor.ResidentName}"
                        PlaceholderText="{x:Static md:AnonymizedExampleData.PersonDisplayNamePlaceholder}" />
             </StackPanel>
@@ -512,7 +512,7 @@
             <!-- #702: who the Beteiligte list records as found here. Read-only; the link is set on
                  the Beteiligte card, next to the person's phone number and note. -->
             <StackPanel x:Name="DwellingInvolvedParties" Spacing="2" IsVisible="{Binding Editor.HasInvolvedParties, FallbackValue=False}">
-              <TextBlock Text="BETEILIGTE IN DIESER WOHNUNG" Classes="overline" FontSize="10" />
+              <TextBlock Text="BETEILIGTE IN DIESER WOHNUNG" Classes="overline" />
               <ItemsControl ItemsSource="{Binding Editor.InvolvedPartyNames}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="x:String">
@@ -527,7 +527,7 @@
                  "kein Schlüssel". Same TwoWay radio pattern as TasksView's filter. Stacked, not in a
                  row: three labels side by side clip "Unbekannt" in the 320px sidebar. -->
             <StackPanel Spacing="2">
-              <TextBlock Text="SCHLÜSSEL" Classes="overline" FontSize="10" />
+              <TextBlock Text="SCHLÜSSEL" Classes="overline" />
               <StackPanel>
                 <RadioButton x:Name="KeyAvailableRadio" GroupName="dwellingKey" Content="Vorhanden"
                              IsChecked="{Binding Editor.IsKeyAvailable, Mode=TwoWay}" />
@@ -539,7 +539,7 @@
               <!-- The tag number of a handed-over key, so it goes back to the right person. Only
                    enabled under "Vorhanden"; the view model drops it on FERTIG otherwise. Its own
                    overline, because the placeholder is gone as soon as a number is typed. -->
-              <TextBlock Text="SCHLÜSSELNUMMER (OPTIONAL)" Classes="overline" FontSize="10" Margin="0,6,0,0" />
+              <TextBlock Text="SCHLÜSSELNUMMER (OPTIONAL)" Classes="overline" Margin="0,6,0,0" />
               <TextBox x:Name="KeyNumberBox" Text="{Binding Editor.KeyNumber}"
                        PlaceholderText="z. B. 14" MaxLength="{x:Static dom:Dwelling.MaxKeyNumberLength}"
                        IsEnabled="{Binding Editor.IsKeyNumberEnabled, FallbackValue=False}"
@@ -558,9 +558,9 @@
       <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
         <StackPanel Grid.Column="0" Spacing="6">
           <StackPanel Orientation="Horizontal" Spacing="10">
-            <SelectableTextBlock x:Name="CoBuildingName" Text="{Binding SelectedBuildingName}" FontWeight="SemiBold" FontSize="14"
+            <SelectableTextBlock x:Name="CoBuildingName" Text="{Binding SelectedBuildingName}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}"
                        Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-            <SelectableTextBlock x:Name="CoSummaryLine" Text="{Binding SummaryLine}" FontSize="12"
+            <SelectableTextBlock x:Name="CoSummaryLine" Text="{Binding SummaryLine}" FontSize="{DynamicResource FontSizeSmall}"
                        Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
           </StackPanel>
           <!-- Segmented, not a single percentage: "wie viel ist erledigt" and "wie viel ist
@@ -574,17 +574,17 @@
         </StackPanel>
 
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-          <Button Content="ALLE" FontSize="11" Command="{Binding ShowAllCommand}"
+          <Button Content="ALLE" FontSize="{DynamicResource FontSizeTiny}" Command="{Binding ShowAllCommand}"
                   Classes.chipon="{Binding IsFilterAll}" />
-          <Button Content="OFFEN" FontSize="11" Command="{Binding ShowOpenCommand}"
+          <Button Content="OFFEN" FontSize="{DynamicResource FontSizeTiny}" Command="{Binding ShowOpenCommand}"
                   Classes.chipon="{Binding IsFilterOpen}" />
-          <Button Content="BETROFFEN" FontSize="11" Command="{Binding ShowAffectedCommand}"
+          <Button Content="BETROFFEN" FontSize="{DynamicResource FontSizeTiny}" Command="{Binding ShowAffectedCommand}"
                   Classes.chipon="{Binding IsFilterAffected}" />
           <Border Width="1" Background="{DynamicResource HairlineBrush}" Margin="4,2" />
           <!-- Structure editing is a setup job, not a measuring job: the per-floor count spinners
                only appear while this is on, so they aren't sitting between the crew and the tiles
                for the rest of the incident. -->
-          <ToggleButton Content="STRUKTUR" FontSize="11" IsChecked="{Binding IsStructureMode}"
+          <ToggleButton Content="STRUKTUR" FontSize="{DynamicResource FontSizeTiny}" IsChecked="{Binding IsStructureMode}"
                         IsEnabled="{Binding CanModify}" />
         </StackPanel>
       </Grid>
@@ -599,7 +599,7 @@
             CornerRadius="{StaticResource RadiusMd}" Padding="12,10">
       <!-- A WrapPanel, not a horizontal StackPanel: four buttons no longer fit a phone's width. -->
       <WrapPanel ItemSpacing="8" LineSpacing="8">
-        <TextBlock Text="GESCHOSSE" Classes="overline" FontSize="10" VerticalAlignment="Center"
+        <TextBlock Text="GESCHOSSE" Classes="overline" VerticalAlignment="Center"
                    Margin="0,0,4,0" />
         <!-- Obergeschoss (#258): mirrors UG HINZUFÜGEN for the top of the building, so an
              under-estimated floor count can be corrected upward too, not just downward. -->
@@ -638,7 +638,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
                 <!-- Amber, as in the Wohnungen picker: red means "Person(en) betroffen" below. -->
-                <TextBlock Text="{Binding}" FontSize="11" TextWrapping="Wrap"
+                <TextBlock Text="{Binding}" FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap"
                            Foreground="{DynamicResource AmberBrush}" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -688,28 +688,28 @@
                      progress. Fixed width so every floor label sits on one left edge — as a Style
                      (see the top of this file), so a phone can narrow it. -->
                 <StackPanel Grid.Column="0" Classes="floor-gutter" Spacing="1" Margin="0,0,10,0">
-                  <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="13"
+                  <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeLabel}"
                              Foreground="{DynamicResource TextPrimaryBrush}" />
                   <!-- TextSecondary, not TextMuted: muted is for example texts and side notes,
                        and the floor's Nutzung ("Läden", "Kellerabteile") is the
                        context that tells a crew what kind of units they're looking at. -->
-                  <TextBlock Text="{Binding Description}" FontSize="10"
+                  <TextBlock Text="{Binding Description}" FontSize="{DynamicResource FontSizeTiny}"
                              Foreground="{DynamicResource TextSecondaryBrush}"
                              TextTrimming="CharacterEllipsis" />
                   <StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock Text="{Binding ProgressLabel}" FontSize="11"
+                    <TextBlock Text="{Binding ProgressLabel}" FontSize="{DynamicResource FontSizeTiny}"
                                FontFamily="{StaticResource MonoFont}"
                                Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock Text="&#x2713;" FontSize="11" Foreground="{DynamicResource DwellingSearchedBrush}"
+                    <TextBlock Text="&#x2713;" FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource DwellingSearchedBrush}"
                                IsVisible="{Binding IsComplete}" />
-                    <TextBlock Text="&#x2297;" FontSize="11" Foreground="{DynamicResource DwellingAffectedBrush}"
+                    <TextBlock Text="&#x2297;" FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource DwellingAffectedBrush}"
                                IsVisible="{Binding HasAffected}" />
                   </StackPanel>
                   <!-- ClipValueToMinMax for the same reason CoValueInput has it: without it a
                        typed value above Maximum throws inside the control, the exception is
                        swallowed, and Value silently never updates: no warning, no feedback. -->
                   <NumericUpDown Minimum="1" Maximum="30" ClipValueToMinMax="True"
-                                 FormatString="0" FontSize="11"
+                                 FormatString="0" FontSize="{DynamicResource FontSizeTiny}"
                                  Value="{Binding ApartmentCount}" IsEnabled="{Binding !IsReadOnly}"
                                  IsVisible="{ReflectionBinding $parent[ItemsControl].DataContext.IsStructureMode}"
                                  Margin="0,4,0,0" />
@@ -782,12 +782,12 @@
                             <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto"
                                   Margin="6,4">
                               <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
-                                         Text="{Binding Label}" FontSize="10" FontWeight="SemiBold"
+                                         Text="{Binding Label}" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold"
                                          Foreground="{DynamicResource TextPrimaryBrush}"
                                          TextTrimming="CharacterEllipsis" />
                               <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Spacing="4">
                                 <TextBlock Text="{Binding StatusGlyph}" FontFamily="{StaticResource MonoFont}"
-                                           FontWeight="Bold" FontSize="12" Classes="dwelling-glyph" />
+                                           FontWeight="Bold" Classes="dwelling-glyph size-small" />
                                 <!-- Empty when unmeasured (CoCompact, not CoDisplay): "Kein Messwert"
                                      on every unstarted tile is the same non-information repeated
                                      dozens of times, and it buries the values that do exist. -->
@@ -797,23 +797,22 @@
                                      precedence than style setters). The base TextBlock.coValue rule
                                      carries the plain/Normal color instead. -->
                                 <TextBlock Text="{Binding CoCompact}" FontFamily="{StaticResource MonoFont}"
-                                           FontSize="11"
                                            TextTrimming="CharacterEllipsis"
-                                           Classes="coValue"
+                                           Classes="coValue size-tiny"
                                            Classes.elevated="{Binding IsCoElevated}"
                                            Classes.dangerous="{Binding IsCoDangerous}"
                                            Classes.lethal="{Binding IsCoLethal}" />
                               </StackPanel>
                               <!-- Capped and trimmed: a long Schlüsselnummer must not squeeze the ppm
                                    out of the Auto column. The tooltip carries it in full. -->
-                              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding KeyDisplay}" FontSize="10"
+                              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding KeyDisplay}" FontSize="{DynamicResource FontSizeTiny}"
                                          Margin="4,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
                                          MaxWidth="52" TextTrimming="CharacterEllipsis" />
                               <!-- Who lives there. Belongs on the tile, not only in the tooltip:
                                    the crew reads the whole matrix at a glance, and a name that
                                    needs a hover to reveal is not displayed at all for that job. -->
                               <TextBlock x:Name="UnitResident" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
-                                         Text="{Binding ResidentName}" FontSize="10"
+                                         Text="{Binding ResidentName}" FontSize="{DynamicResource FontSizeTiny}"
                                          Foreground="{DynamicResource TextSecondaryBrush}"
                                          TextTrimming="CharacterEllipsis" />
                             </Grid>

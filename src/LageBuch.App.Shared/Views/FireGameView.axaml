@@ -70,16 +70,16 @@
 
             <Grid ColumnDefinitions="*,*,*">
               <StackPanel Grid.Column="0" Spacing="1">
-                <TextBlock Text="PUNKTE" Classes="overline" FontSize="10" />
-                <TextBlock x:Name="ScoreText" Classes="mono" FontSize="20" Text="{Binding Score}" />
+                <TextBlock Text="PUNKTE" Classes="overline" />
+                <TextBlock x:Name="ScoreText" Classes="mono" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding Score}" />
               </StackPanel>
               <StackPanel Grid.Column="1" Spacing="1">
-                <TextBlock Text="ZEIT" Classes="overline" FontSize="10" />
-                <TextBlock x:Name="TimeText" Classes="mono" FontSize="20" Text="{Binding RemainingSeconds, StringFormat='{}{0} s'}" />
+                <TextBlock Text="ZEIT" Classes="overline" />
+                <TextBlock x:Name="TimeText" Classes="mono" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding RemainingSeconds, StringFormat='{}{0} s'}" />
               </StackPanel>
               <StackPanel Grid.Column="2" Spacing="1">
-                <TextBlock Text="BESTWERT" Classes="overline" FontSize="10" />
-                <TextBlock x:Name="BestText" Classes="mono" FontSize="20" Text="{Binding BestScore}" />
+                <TextBlock Text="BESTWERT" Classes="overline" />
+                <TextBlock x:Name="BestText" Classes="mono" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding BestScore}" />
               </StackPanel>
             </Grid>
 

@@ -12,7 +12,7 @@
   <!-- IsIconOnly swaps the label for a move icon and takes the shared icon-btn look; the tooltip
        still names the entry in force. -->
   <Button x:Name="PickerButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-          Padding="8,4" FontSize="12"
+          Padding="8,4" FontSize="{DynamicResource FontSizeSmall}"
           Classes.icon-btn="{Binding IsIconOnly, ElementName=Root}"
           ToolTip.Tip="{Binding Label, ElementName=Root}" AutomationProperties.Name="{Binding PickerName, ElementName=Root}">
     <Panel>

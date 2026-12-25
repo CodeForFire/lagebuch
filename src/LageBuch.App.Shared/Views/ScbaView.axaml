@@ -12,13 +12,13 @@
     <!-- The Druckkontrolle's answer to a press it could not record (#539): red for nothing to
          record, amber for a reading that is asked about once before it goes in. -->
     <Style Selector="TextBlock.pressureError">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.pressureWarning">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
@@ -78,7 +78,7 @@
     </Style>
     <!-- Field label inside a stacked cell. Small and dim so the value still reads first. -->
     <Style Selector="TextBlock.cellLabel">
-      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Margin" Value="0,0,6,0" />
@@ -345,7 +345,7 @@
                     <TextBlock Text="Sicherheitstrupp" Classes="cellLabel" />
                     <Button x:Name="SafetyTruppButton"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                            Padding="8,4" FontSize="12"
+                            Padding="8,4" FontSize="{DynamicResource FontSizeSmall}"
                             ToolTip.Tip="{Binding SafetyTruppButtonText}"
                             IsEnabled="{Binding CanAssignSafetyTrupp}"
                             AutomationProperties.Name="Sicherheitstrupp wählen">
@@ -374,7 +374,7 @@
                     </Button>
                   </StackPanel>
                   <TextBlock x:Name="SafetyTruppHintText" Text="{Binding SafetyTruppHint}"
-                             FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
+                             FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
                              TextWrapping="Wrap" IsVisible="{Binding HasSafetyTruppHint}" />
                 </StackPanel>
               </DataTemplate>
@@ -550,11 +550,11 @@
 
                   <!-- The one value a Lagebuchführer looks for first. -->
                   <Grid ColumnDefinitions="Auto,*">
-                    <TextBlock Grid.Column="0" Text="RESTZEIT" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="0" Text="RESTZEIT" Classes="overline"
                                VerticalAlignment="Center" Margin="0,0,10,0" />
                     <TextBlock Grid.Column="1" Text="{Binding RemainingDisplay}" VerticalAlignment="Center"
-                               FontFamily="{StaticResource MonoFont}" FontSize="22" FontWeight="Medium"
-                               Classes="scbaStatus" Classes.alarm="{Binding IsAlarm}" />
+                               FontFamily="{StaticResource MonoFont}" FontWeight="Medium"
+                               Classes="scbaStatus size-display" Classes.alarm="{Binding IsAlarm}" />
                   </Grid>
 
                   <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="2">
@@ -596,7 +596,7 @@
                   <StackPanel Spacing="2">
                     <TextBlock Text="Sicherheitstrupp" Classes="cellLabel" />
                     <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                            Padding="8,4" FontSize="12"
+                            Padding="8,4" FontSize="{DynamicResource FontSizeSmall}"
                             ToolTip.Tip="{Binding SafetyTruppButtonText}"
                             IsEnabled="{Binding CanAssignSafetyTrupp}"
                             AutomationProperties.Name="Sicherheitstrupp wählen">
@@ -623,7 +623,7 @@
                     </Button>
                   </StackPanel>
                   <TextBlock Text="{Binding SafetyTruppHint}"
-                             FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
+                             FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
                              TextWrapping="Wrap" IsVisible="{Binding HasSafetyTruppHint}" />
 
                   <!-- The Druckkontrolle input, its Ort, and whatever the Trupp's state allows next. -->

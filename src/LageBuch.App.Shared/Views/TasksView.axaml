@@ -305,7 +305,7 @@
               <DataTemplate x:DataType="vm:TaskRow">
                 <StackPanel Orientation="Vertical" Margin="6,4" Spacing="1">
                   <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding CreatedDisplay}" Classes="overline" FontSize="9" />
+                  <TextBlock Text="{Binding CreatedDisplay}" Classes="overline" />
                 </StackPanel>
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
@@ -363,9 +363,9 @@
                                  Classes.prio-low="{Binding IsUrgencyLow}" />
                       <TextBlock Text="{Binding RemainingDisplay}" Classes.due="{Binding IsOverdue}" />
                     </WrapPanel>
-                    <TextBlock Text="{Binding Assignee}" Classes="secondary" FontSize="13"
+                    <TextBlock Text="{Binding Assignee}" Classes="secondary size-label"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding CreatedDisplay}" Classes="overline" FontSize="9"
+                    <TextBlock Text="{Binding CreatedDisplay}" Classes="overline"
                                TextWrapping="Wrap" />
                   </StackPanel>
                 </Grid>

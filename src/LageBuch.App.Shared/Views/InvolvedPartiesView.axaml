@@ -144,7 +144,7 @@
         </TextBox.InnerLeftContent>
         <TextBox.InnerRightContent>
           <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsFiltered}">
-            <TextBlock x:Name="InvolvedPartyMatchCountText" Classes="mono" FontSize="12" VerticalAlignment="Center"
+            <TextBlock x:Name="InvolvedPartyMatchCountText" Classes="mono" FontSize="{DynamicResource FontSizeSmall}" VerticalAlignment="Center"
                        Text="{Binding MatchCountText}" />
             <Button x:Name="ClearInvolvedPartySearchButton" Classes="icon-btn" ToolTip.Tip="Suche zurücksetzen"
                     AutomationProperties.Name="Suche zurücksetzen"
@@ -256,7 +256,7 @@
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="NAME" Classes="overline" FontSize="10"
+                        <TextBlock Grid.Column="0" Text="NAME" Classes="overline"
                                    VerticalAlignment="Center" Margin="0,0,12,0" />
                         <TextBox Grid.Column="1" FontWeight="SemiBold"
                                  AutomationProperties.Name="Name"
@@ -269,7 +269,7 @@
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="TELEFON" Classes="overline" FontSize="10"
+                        <TextBlock Grid.Column="0" Text="TELEFON" Classes="overline"
                                    VerticalAlignment="Center" Margin="0,0,12,0" />
                         <TextBox Grid.Column="1" Classes="mono"
                                  AutomationProperties.Name="Telefon"
@@ -285,7 +285,7 @@
                           <ColumnDefinition Width="*" />
                           <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="AUFENTHALTSORT" Classes="overline" FontSize="10"
+                        <TextBlock Grid.Column="0" Text="AUFENTHALTSORT" Classes="overline"
                                    VerticalAlignment="Center" Margin="0,0,12,0" />
                         <TextBox Grid.Column="1" x:Name="WhereaboutsBox"
                                  AutomationProperties.Name="Aufenthaltsort"
@@ -293,7 +293,7 @@
                                  MaxLength="{x:Static vm:InvolvedPartiesViewModel.MaxWhereaboutsLength}"
                                  Text="{Binding Whereabouts, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                  IsReadOnly="{Binding IsReadOnly}" />
-                        <TextBlock Grid.Column="2" x:Name="WhereaboutsStand" Classes="mono quiet" FontSize="11"
+                        <TextBlock Grid.Column="2" x:Name="WhereaboutsStand" Classes="mono quiet size-tiny"
                                    VerticalAlignment="Center" Margin="8,0,0,0"
                                    Text="{Binding WhereaboutsStand}"
                                    IsVisible="{Binding WhereaboutsStand, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -306,7 +306,7 @@
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="WOHNUNG" Classes="overline" FontSize="10"
+                        <TextBlock Grid.Column="0" Text="WOHNUNG" Classes="overline"
                                    VerticalAlignment="Center" Margin="0,0,12,0" />
                         <Button Grid.Column="1" x:Name="DwellingButton"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
@@ -342,7 +342,7 @@
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="NOTIZ" Classes="overline" FontSize="10"
+                        <TextBlock Grid.Column="0" Text="NOTIZ" Classes="overline"
                                    VerticalAlignment="Top" Margin="0,8,12,0" />
                         <TextBox Grid.Column="1" TextWrapping="Wrap" AcceptsReturn="True"
                                  AutomationProperties.Name="Notiz"

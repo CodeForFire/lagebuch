@@ -23,7 +23,7 @@
         <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}"
                 CornerRadius="12,12,0,0" />
         <StackPanel Margin="26,22,26,24" Spacing="12">
-          <TextBlock Text="AUFGABE ERSTELLEN" Classes="display" FontSize="20" />
+          <TextBlock Text="AUFGABE ERSTELLEN" Classes="display" FontSize="{DynamicResource FontSizeLarge}" />
           <HeaderedContentControl Classes="field required" Header="AUFGABE" ctrl:Field.Error="{Binding TextError}">
             <!-- Freitext: kein Platzhalter, siehe #137 -->
             <TextBox x:Name="TaskDialogText" Text="{Binding Text}" AcceptsReturn="False"

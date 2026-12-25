@@ -36,7 +36,7 @@
   <Style Selector="TextBlock, SelectableTextBlock">
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
   </Style>
   <!-- Selectable text is for the mouse and a finger: it is no Tab stop, or every value on a card
        would stand between the Lagebuchführer and the next field or button. -->
@@ -49,14 +49,14 @@
   <Style Selector="TextBlock.display">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
     <Setter Property="FontWeight" Value="Medium" />
-    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
 
   <!-- Section / overline label: condensed, tracked-out, muted -->
   <Style Selector="TextBlock.overline">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="LetterSpacing" Value="2.5" />
@@ -70,7 +70,7 @@
        sit under ForcesView's and RolesView's forms, red because those describe something the app
        will accept anyway and this describes the reason a press did nothing. -->
   <Style Selector="TextBlock.field-error">
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="TextWrapping" Value="Wrap" />
     <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
@@ -79,7 +79,7 @@
   <!-- Tactical monospace: timestamps, call-signs, numbers -->
   <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
     <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
   </Style>
 
@@ -94,7 +94,7 @@
   <Style Selector="TextBlock.metric">
     <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
     <Setter Property="FontWeight" Value="Medium" />
-    <Setter Property="FontSize" Value="28" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeMetric}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
 
@@ -103,7 +103,7 @@
        ========================================================= -->
   <Style Selector="Button">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="Height" Value="{StaticResource ControlHeight}" />
     <Setter Property="Padding" Value="16,0" />
@@ -174,7 +174,7 @@
        amber while one is still open, the colour the app uses for work due. -->
   <Style Selector="Button.badge">
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     <Setter Property="Height" Value="22" />
     <Setter Property="Padding" Value="9,0" />
     <Setter Property="CornerRadius" Value="11" />
@@ -283,7 +283,7 @@
   <Style Selector="TextBlock.meldung-label">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     <Setter Property="LetterSpacing" Value="1" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -315,7 +315,7 @@
 
   <Style Selector="TextBlock.meldung-text">
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLine}" />
     <Setter Property="Margin" Value="14,0" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -326,7 +326,7 @@
   </Style>
   <Style Selector="Border.meldung.alarm TextBlock.meldung-text">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
     <Setter Property="LetterSpacing" Value="0.5" />
     <Setter Property="Foreground" Value="{DynamicResource OnSignalBrush}" />
   </Style>
@@ -386,7 +386,7 @@
   <Style Selector="TextBlock.meldung-readout-label">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
     <Setter Property="FontWeight" Value="Medium" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     <Setter Property="LetterSpacing" Value="1" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -405,7 +405,7 @@
   <Style Selector="TextBlock.meldung-readout-short">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
     <Setter Property="FontWeight" Value="Medium" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     <Setter Property="LetterSpacing" Value="1" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -420,7 +420,7 @@
   <Style Selector="TextBlock.meldung-readout-value">
     <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
     <Setter Property="FontWeight" Value="Medium" />
-    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
   </Style>
@@ -453,7 +453,7 @@
        ========================================================= -->
   <Style Selector="TextBox">
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="MinHeight" Value="{StaticResource ControlHeight}" />
     <Setter Property="Padding" Value="11,7" />
     <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
@@ -519,7 +519,7 @@
   <!-- ComboBox -->
   <Style Selector="ComboBox">
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="MinHeight" Value="{StaticResource ControlHeight}" />
     <Setter Property="Padding" Value="11,5" />
     <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
@@ -622,7 +622,7 @@
   </Style>
   <Style Selector="ListBox.triage Border.seg > TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Margin" Value="10,0" />
@@ -673,7 +673,7 @@
        TextBox and picks up the TextBox:pointerover / :focus template-child styles above. -->
   <Style Selector="AutoCompleteBox">
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="MinHeight" Value="{StaticResource ControlHeight}" />
     <Setter Property="Padding" Value="11,7" />
     <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
@@ -734,10 +734,10 @@
       <ControlTemplate>
         <StackPanel Spacing="2">
           <StackPanel Orientation="Horizontal" Spacing="3">
-            <TextBlock Classes="overline" FontSize="10" Text="{TemplateBinding Header}" />
+            <TextBlock Classes="overline" Text="{TemplateBinding Header}" />
             <!-- Mandatory marker (#414): shape and colour together, because a colour-only signal
                  is lost to glare on an ELW screen. Opt in with Classes="field required". -->
-            <TextBlock x:Name="RequiredMarker" Classes="overline" FontSize="10" Text="*"
+            <TextBlock x:Name="RequiredMarker" Classes="overline" Text="*"
                        IsVisible="False" />
           </StackPanel>
           <Grid>
@@ -872,7 +872,7 @@
 
   <Style Selector="TabItem">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="Background" Value="Transparent" />
@@ -914,7 +914,7 @@
        never hovers. Muted, so it reads as a margin note to the label and not as a second one. -->
   <Style Selector="TextBlock.key-hint">
     <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -933,7 +933,7 @@
        button's grey and size like the labels beside it; the glyph inherits that grey already. -->
   <Style Selector="Button.ghost TextBlock.key-hint">
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
   </Style>
 
   <Style Selector="TabItem:pointerover /template/ Border#Root">
@@ -1075,7 +1075,7 @@
   </Style>
   <Style Selector="TextBlock.navcell-label">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="LetterSpacing" Value="0.4" />
     <Setter Property="HorizontalAlignment" Value="Center" />
@@ -1093,7 +1093,7 @@
   </Style>
   <Style Selector="ListBoxItem">
     <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
@@ -1147,7 +1147,7 @@
        come after that style: Avalonia weighs styles by order, not by how specific a selector is. -->
   <Style Selector="AutoCompleteBox /template/ ListBox ListBoxItem">
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
@@ -1184,7 +1184,7 @@
   </Style>
   <Style Selector="TextBlock.rowMeta">
     <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="Opacity" Value="0.7" />
   </Style>
@@ -1199,12 +1199,12 @@
     <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource HairlineBrush}" />
     <Setter Property="RowBackground" Value="Transparent" />
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="RowHeight" Value="40" />
   </Style>
   <Style Selector="DataGridColumnHeader">
     <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
@@ -1215,7 +1215,7 @@
   <Style Selector="DataGridCell">
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="Padding" Value="12,0" />
-    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
   </Style>
   <!-- The current cell's ring belongs to the grid holding focus itself, where arrows move the row.
        DataGridCell's own :focus also counts focus anywhere in the grid, so Tab on to a row's edit
@@ -1245,6 +1245,27 @@
        ========================================================= -->
   <Style Selector="ScrollBar">
     <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!-- One step of the type ramp for a text that has a class, inside a DataTemplate: an inline
+       FontSize would rank below the class there (see .mono.bright). Last, so that it wins. -->
+  <Style Selector="TextBlock.size-body">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+  </Style>
+  <Style Selector="TextBlock.size-display">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}" />
+  </Style>
+  <Style Selector="Button.size-heading">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeHeading}" />
+  </Style>
+  <Style Selector="TextBlock.size-label">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
+  </Style>
+  <Style Selector="TextBlock.size-small">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+  </Style>
+  <Style Selector="SelectableTextBlock.size-tiny, TextBlock.size-tiny">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
   </Style>
 
 </Styles>

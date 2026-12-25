@@ -70,7 +70,7 @@
       <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
     </Style>
     <Style Selector="Border.lagefuehrung-badge > TextBlock">
-      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="LetterSpacing" Value="0.6" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
@@ -95,7 +95,7 @@
          lights the row that changes. The hint shares its row with "Einsatzleitung", so it has text
          only while it is shown and the card keeps its height; a hidden one is not read out. -->
     <Style Selector="TextBlock.el-drop-hint">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="LetterSpacing" Value="0.4" />
       <Setter Property="VerticalAlignment" Value="Center" />
@@ -127,7 +127,7 @@
       <Setter Property="CornerRadius" Value="{StaticResource RadiusMd}" />
     </Style>
     <Style Selector="Border.drop-refusal > TextBlock">
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
@@ -181,7 +181,7 @@
 
     <Style Selector="TextBlock.card-name, SelectableTextBlock.card-name">
       <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
       <Setter Property="FontWeight" Value="Medium" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
@@ -189,7 +189,7 @@
          at 11 and with only a little tracking. The display font at 10, widely tracked, blurred into
          a grey line (field report). -->
     <Style Selector="TextBlock.field-label">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="LetterSpacing" Value="0.4" />
       <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -197,22 +197,22 @@
     </Style>
     <!-- What a card or a Funktion is, in the words it was recorded with: mixed case, so no tracking. -->
     <Style Selector="TextBlock.card-kind">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
       <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
     <Style Selector="TextBlock.unit-title, SelectableTextBlock.unit-title">
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.field-value, SelectableTextBlock.field-value">
-      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.board-hint">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
@@ -227,7 +227,7 @@
          the narrow style below can turn it on. -->
     <Style Selector="TextBlock.dissolve-reason">
       <Setter Property="IsVisible" Value="False" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="TextAlignment" Value="Right" />
@@ -279,7 +279,7 @@
     <Style Selector="Button.board-action">
       <Setter Property="Height" Value="28" />
       <Setter Property="Padding" Value="10,0" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     </Style>
     <!-- The grip is the only place a drag starts, so it is a target, not a 9px icon: the full
          height of its row and wider than the dots, which light up under the pointer. -->
@@ -621,7 +621,7 @@
                       ToolTip.Tip="Diese Einsatzleitung hat die Lageführung">
                 <TextBlock Text="LAGEFÜHRUNG" />
               </Border>
-              <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap" Text="{Binding Auftrag}"
+              <TextBlock Classes="secondary size-small" TextWrapping="Wrap" Text="{Binding Auftrag}"
                          IsVisible="{Binding Auftrag, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>
             <Button Grid.Column="1" Classes="board-action" Content="AUFLÖSEN" VerticalAlignment="Top"
@@ -758,7 +758,7 @@
                       Command="{Binding TakeLagefuehrungCommand}" />
             </WrapPanel>
             <Border x:Name="NodeIntoStrip" Classes="node-drop-strip node-drop-into" Classes.abschnitt="{Binding IsAbschnitt}">
-              <TextBlock Classes="secondary" FontSize="11" VerticalAlignment="Center" Text="hier als Unterabschnitt einordnen" />
+              <TextBlock Classes="secondary size-tiny" VerticalAlignment="Center" Text="hier als Unterabschnitt einordnen" />
             </Border>
           </Grid>
         </StackPanel>
@@ -841,7 +841,7 @@
                 ToolTip.Tip="Fachberater hinzufügen" Command="{Binding AddFachberaterCommand}" />
       </WrapPanel>
       <Border x:Name="NodeEndStrip" Classes="node-drop-strip node-drop-end">
-        <TextBlock Classes="secondary" FontSize="11" VerticalAlignment="Center" Text="hier als letzten Abschnitt einordnen" />
+        <TextBlock Classes="secondary" FontSize="{DynamicResource FontSizeTiny}" VerticalAlignment="Center" Text="hier als letzten Abschnitt einordnen" />
       </Border>
       </Grid>
 
@@ -863,8 +863,8 @@
           </MultiBinding>
         </Border.IsVisible>
         <StackPanel Spacing="8">
-          <TextBlock Classes="overline" FontSize="10" Text="NICHT ZUGEORDNET" />
-          <TextBlock Classes="secondary" FontSize="12" Text="Hier ablegen, um die Einheit aus ihrem Abschnitt zu nehmen."
+          <TextBlock Classes="overline" Text="NICHT ZUGEORDNET" />
+          <TextBlock Classes="secondary" FontSize="{DynamicResource FontSizeSmall}" Text="Hier ablegen, um die Einheit aus ihrem Abschnitt zu nehmen."
                      IsVisible="{Binding !HasUnplacedUnits}" />
           <ItemsControl x:Name="UnplacedUnits" Classes="board-chips" ItemsSource="{Binding UnplacedUnits}">
             <ItemsControl.ItemTemplate>
@@ -886,7 +886,7 @@
           <DataTemplate x:DataType="vm:FreeTextSectionCard">
             <Border Classes="board-card">
               <StackPanel Spacing="6">
-                <TextBlock Classes="secondary" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" />
+                <TextBlock Classes="secondary size-label" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" />
                 <!-- ÄNDERN corrects the typed Abschnitt too, now that it is no place on the board. -->
                 <ItemsControl ItemsSource="{Binding People}" ItemTemplate="{StaticResource AssistantRowTemplate}">
                   <ItemsControl.ItemsPanel>

@@ -76,13 +76,13 @@
                      RenderOptions.BitmapInterpolationMode="HighQuality"
                      Width="32" Height="32" Stretch="Uniform" VerticalAlignment="Center" />
               <TextBlock Text="LAGEBUCH" FontFamily="{StaticResource DisplayFont}"
-                         FontSize="19" FontWeight="SemiBold" LetterSpacing="3" VerticalAlignment="Center"
+                         FontSize="{DynamicResource FontSizeLarge}" FontWeight="SemiBold" LetterSpacing="3" VerticalAlignment="Center"
                          Foreground="{DynamicResource TextPrimaryBrush}" />
               <Border x:Name="BrandDivider" Width="1" Height="18"
                       Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center" />
               <TextBlock x:Name="BrandDescriptor" Text="Einsatzdokumentation"
                          FontFamily="{StaticResource BodyFont}"
-                         FontSize="13" VerticalAlignment="Center"
+                         FontSize="{DynamicResource FontSizeLabel}" VerticalAlignment="Center"
                          Foreground="{DynamicResource TextSecondaryBrush}" />
             </StackPanel>
           </StackPanel>

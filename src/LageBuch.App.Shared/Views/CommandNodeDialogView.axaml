@@ -11,7 +11,7 @@
     <DataTemplate x:Key="FunkgruppeOptionTemplate" x:DataType="vm:FunkgruppeOption">
       <StackPanel>
         <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
-        <TextBlock Text="{Binding Note}" Classes="secondary" FontSize="12" TextTrimming="CharacterEllipsis"
+        <TextBlock Text="{Binding Note}" Classes="secondary size-small" TextTrimming="CharacterEllipsis"
                    IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>
     </DataTemplate>
@@ -58,7 +58,7 @@
                 CornerRadius="12,12,0,0" />
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="26,22,26,24" Spacing="12">
-            <TextBlock x:Name="CommandNodeDialogTitle" Text="{Binding Title}" Classes="display" FontSize="20"
+            <TextBlock x:Name="CommandNodeDialogTitle" Text="{Binding Title}" Classes="display" FontSize="{DynamicResource FontSizeLarge}"
                        TextWrapping="Wrap" />
             <HeaderedContentControl Classes="field required" Header="NAME" IsVisible="{Binding ShowName}"
                                     ctrl:Field.Error="{Binding NameError}">
@@ -71,7 +71,7 @@
               <StackPanel Spacing="4">
                 <ctrl:NodeChoicePicker x:Name="CommandNodeParentPicker" PickerName="Liegt in"
                                        Choices="{Binding ParentChoices}" Label="{Binding ParentLabel}" />
-                <TextBlock x:Name="CommandNodeParentHint" FontSize="11" TextWrapping="Wrap"
+                <TextBlock x:Name="CommandNodeParentHint" FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap"
                            Foreground="{DynamicResource TextMutedBrush}"
                            Text="{Binding ParentHint}"
                            IsVisible="{Binding ParentHint, Converter={x:Static ObjectConverters.IsNotNull}}" />

@@ -81,7 +81,7 @@
     <Style Selector="Panel.einsatzort-pin > TextBlock">
       <Setter Property="Foreground" Value="White" />
       <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="Margin" Value="0,8,0,0" />
@@ -164,7 +164,7 @@
             BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="12">
       <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="EINSATZORT" Classes="overline" FontSize="10" Margin="0,0,0,6" />
+        <TextBlock DockPanel.Dock="Top" Text="EINSATZORT" Classes="overline" Margin="0,0,0,6" />
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,14">
           <Button Grid.Column="0" x:Name="PlaceEinsatzortButton" Classes="signal" HorizontalAlignment="Left"
                   Content="{Binding EinsatzortLabel}"
@@ -195,7 +195,7 @@
                           Data="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
                 <PathIcon Width="12" Height="12" IsVisible="{Binding Overlays.IsExpanded}"
                           Data="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z" />
-                <TextBlock Text="{Binding Overlays.Header}" Classes="overline" FontSize="10" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Overlays.Header}" Classes="overline" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
             <Button Grid.Column="1" x:Name="ImportOverlayButton" Classes="ghost" Content="IMPORTIEREN"
@@ -216,17 +216,17 @@
                     IsVisible="{Binding Overlays.IsLoadingLuftbild}"
                     Command="{Binding Overlays.LoadLuftbildCancelCommand}" />
           </StackPanel>
-          <TextBlock x:Name="RasterBudgetHintText" Text="{Binding Overlays.RasterBudgetHint}" TextWrapping="Wrap" FontSize="12"
+          <TextBlock x:Name="RasterBudgetHintText" Text="{Binding Overlays.RasterBudgetHint}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSmall}"
                      Foreground="{DynamicResource TextSecondaryBrush}"
                      IsVisible="{Binding Overlays.RasterBudgetHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock x:Name="LuftbildStatusText" Text="{Binding Overlays.LuftbildStatus}" TextWrapping="Wrap" FontSize="12"
+          <TextBlock x:Name="LuftbildStatusText" Text="{Binding Overlays.LuftbildStatus}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSmall}"
                      Foreground="{DynamicResource TextSecondaryBrush}"
                      IsVisible="{Binding Overlays.LuftbildStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <!-- A failed import says so even while the list is folded away. -->
-          <TextBlock x:Name="OverlayErrorText" Text="{Binding Overlays.Error}" TextWrapping="Wrap" FontSize="12"
+          <TextBlock x:Name="OverlayErrorText" Text="{Binding Overlays.Error}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSmall}"
                      Foreground="{DynamicResource ErrorBrush}"
                      IsVisible="{Binding Overlays.Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock x:Name="NoOverlaysHint" TextWrapping="Wrap" FontSize="12"
+          <TextBlock x:Name="NoOverlaysHint" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSmall}"
                      Foreground="{DynamicResource TextSecondaryBrush}"
                      Text="Keine Ebenen. GeoJSON importieren, z. B. eine Ausbreitungsprognose.">
             <TextBlock.IsVisible>
@@ -251,7 +251,7 @@
                               AutomationProperties.Name="{Binding VisibilityAutomationName}" />
                     <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"
                                VerticalAlignment="Center" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Detail}" FontSize="12"
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Detail}" FontSize="{DynamicResource FontSizeSmall}"
                                Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                     <Button Grid.Column="2" Grid.RowSpan="2" Classes="icon-btn" Margin="4,0,0,0" VerticalAlignment="Top"
                             ToolTip.Tip="Auf der Karte zeigen" AutomationProperties.Name="{Binding ShowAutomationName}"
@@ -266,13 +266,13 @@
                             Command="{Binding RemoveCommand}">
                       <PathIcon Data="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
                     </Button>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding LoadError}" FontSize="12"
+                    <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding LoadError}" FontSize="{DynamicResource FontSizeSmall}"
                                TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}"
                                IsVisible="{Binding LoadError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <!-- Zeitleiste: one step per forecast time, stepped by hand. -->
                     <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,6,0,0" Spacing="2"
                                 IsVisible="{Binding ShowsTimeline}">
-                      <TextBlock Text="{Binding FrameLabel}" FontWeight="SemiBold" FontSize="12" />
+                      <TextBlock Text="{Binding FrameLabel}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSmall}" />
                       <Grid ColumnDefinitions="Auto,*,Auto">
                         <Button Classes="icon-btn" ToolTip.Tip="Früherer Zeitpunkt"
                                 AutomationProperties.Name="{Binding PreviousAutomationName}"
@@ -297,7 +297,7 @@
                           <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,1">
                             <Rectangle Width="12" Height="12" VerticalAlignment="Center"
                                        Fill="{Binding FillArgb, Converter={x:Static conv:ArgbBrushConverter.Instance}}" />
-                            <TextBlock Text="{Binding Label}" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeSmall}" VerticalAlignment="Center" />
                           </StackPanel>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -312,7 +312,7 @@
         <!-- #966: the Bereitstellungsräume the Organisation has, placed like a unit. What they are
              called and where they are written down stays the Organisation's: the pencil opens the
              same dialog, and a rename there renames the sign. -->
-        <TextBlock DockPanel.Dock="Top" Text="BEREITSTELLUNGSRÄUME" Classes="overline" FontSize="10" Margin="0,0,0,6" />
+        <TextBlock DockPanel.Dock="Top" Text="BEREITSTELLUNGSRÄUME" Classes="overline" Margin="0,0,0,6" />
         <TextBlock DockPanel.Dock="Top" x:Name="NoBereitstellungenHint" TextWrapping="Wrap" Margin="0,0,0,14"
                    Foreground="{DynamicResource TextSecondaryBrush}"
                    Text="Keine. Unter ORGANISATION einrichten."
@@ -324,7 +324,7 @@
               <DataTemplate x:DataType="vm:LagekarteBereitstellungRow">
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,6">
                   <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                  <TextBlock Grid.Row="1" Text="{Binding Detail}" FontSize="12" IsVisible="{Binding HasDetail}"
+                  <TextBlock Grid.Row="1" Text="{Binding Detail}" FontSize="{DynamicResource FontSizeSmall}" IsVisible="{Binding HasDetail}"
                              Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                   <!-- ReflectionBinding: the commands live on the ItemsControl's DataContext,
                        object-typed under compiled bindings. -->
@@ -365,7 +365,7 @@
           </ItemsControl>
         </ScrollViewer>
 
-        <TextBlock DockPanel.Dock="Top" Text="EINHEITEN" Classes="overline" FontSize="10" Margin="0,0,0,6" />
+        <TextBlock DockPanel.Dock="Top" Text="EINHEITEN" Classes="overline" Margin="0,0,0,6" />
         <TextBlock DockPanel.Dock="Top" x:Name="NoUnitsHint" TextWrapping="Wrap"
                    Foreground="{DynamicResource TextSecondaryBrush}"
                    Text="Noch keine Einheiten. Unter KRÄFTE erfassen."
@@ -380,7 +380,7 @@
                      icons beside both lines. -->
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,6">
                   <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                  <TextBlock Grid.Row="1" x:Name="UnitDetail" Text="{Binding Detail}" FontSize="12"
+                  <TextBlock Grid.Row="1" x:Name="UnitDetail" Text="{Binding Detail}" FontSize="{DynamicResource FontSizeSmall}"
                              Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                   <!-- ReflectionBinding: the commands live on the ItemsControl's DataContext,
                        object-typed under compiled bindings. -->
@@ -426,7 +426,7 @@
               <Run Text="HÖHENPROFIL  " />
               <Run Text="{Binding ProfileTitle}" />
             </TextBlock>
-            <TextBlock x:Name="ProfileSummary" Text="{Binding ProfileSummary}" FontSize="12" TextWrapping="Wrap"
+            <TextBlock x:Name="ProfileSummary" Text="{Binding ProfileSummary}" FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap"
                        Foreground="{DynamicResource TextSecondaryBrush}" />
           </StackPanel>
           <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Top" ToolTip.Tip="Höhenprofil schließen"
@@ -545,10 +545,10 @@
                   <PathIcon Data="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
                 </Button>
               </Grid>
-              <TextBlock x:Name="AddressStatusText" Text="{Binding AddressStatus}" TextWrapping="Wrap" FontSize="12"
+              <TextBlock x:Name="AddressStatusText" Text="{Binding AddressStatus}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSmall}"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          IsVisible="{Binding AddressStatus, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              <TextBlock Text="{Binding AddressHint}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+              <TextBlock Text="{Binding AddressHint}" FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource TextSecondaryBrush}"
                          IsVisible="{Binding HasAddressHits}" />
               <ScrollViewer MaxHeight="240" IsVisible="{Binding HasAddressHits}">
                 <ItemsControl x:Name="AddressHitList" ItemsSource="{Binding AddressHits}">
@@ -562,7 +562,7 @@
                               CommandParameter="{Binding}">
                         <StackPanel>
                           <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                          <TextBlock Text="{Binding Detail}" FontSize="11" TextWrapping="Wrap"
+                          <TextBlock Text="{Binding Detail}" FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap"
                                      Foreground="{DynamicResource TextSecondaryBrush}" />
                         </StackPanel>
                       </Button>
@@ -596,14 +596,14 @@
                   <PathIcon Data="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
                 </Button>
               </Grid>
-              <TextBlock DockPanel.Dock="Bottom" Margin="0,6,0,0" FontSize="11" TextWrapping="Wrap"
+              <TextBlock DockPanel.Dock="Bottom" Margin="0,6,0,0" FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextSecondaryBrush}"
                          Text="Aus OpenStreetMap, nicht vom Wasserversorger. Vor Ort prüfen." />
               <!-- HÖHENPROFIL: from this water point to the Einsatzort, for the Wasserförderung. -->
               <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Spacing="2" IsVisible="{Binding OffersProfile}">
                 <Button x:Name="ShowProfileButton" Classes="ghost" HorizontalAlignment="Stretch"
                         Content="HÖHENPROFIL ZUM EINSATZORT" Command="{Binding ShowProfileCommand}" />
-                <TextBlock FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
+                <TextBlock FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
                            IsVisible="{Binding !HasEinsatzort}" Text="Erst den Einsatzort setzen." />
               </StackPanel>
               <ItemsControl x:Name="WaterPointDetails" ItemsSource="{Binding SelectedWaterPoint.Details}" Grid.IsSharedSizeScope="True">
@@ -614,9 +614,9 @@
                         <ColumnDefinition Width="Auto" SharedSizeGroup="WaterDetailLabel" />
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Label}" FontSize="12" Margin="0,0,10,0"
+                      <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeSmall}" Margin="0,0,10,0"
                                  Foreground="{DynamicResource TextSecondaryBrush}" />
-                      <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap" />
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -686,7 +686,7 @@
             <Button.Flyout>
               <Flyout Placement="LeftEdgeAlignedTop">
                 <StackPanel x:Name="TerrainChoices" Spacing="2" MinWidth="200">
-                  <TextBlock Text="GELÄNDE" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,4"
+                  <TextBlock Text="GELÄNDE" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeSmall}" Margin="0,0,0,4"
                              Foreground="{DynamicResource TextSecondaryBrush}" />
                   <ItemsControl ItemsSource="{Binding Terrain.Choices}">
                     <ItemsControl.ItemTemplate>
@@ -722,7 +722,7 @@
           <StackPanel Spacing="2">
             <StackPanel.Styles>
               <Style Selector="TextBlock">
-                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
                 <Setter Property="Foreground" Value="#FF212121" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="Margin" Value="4,0,10,0" />
@@ -869,16 +869,16 @@
                 </Button>
               </Grid>
               <TextBlock Text="{Binding Weather.DetailText}" TextWrapping="Wrap" IsVisible="{Binding Weather.HasDetail}" />
-              <TextBlock Text="{Binding Weather.SourceText}" FontSize="11" TextWrapping="Wrap"
+              <TextBlock Text="{Binding Weather.SourceText}" FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextSecondaryBrush}" />
               <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
                 <Button x:Name="WeatherToEtbButton" Classes="ghost" Content="INS ETB" IsVisible="{Binding Weather.CanLog}"
                         Command="{Binding Weather.LogToEtbCommand}" />
                 <Button Classes="ghost" Content="NEU LADEN" Command="{Binding Weather.LoadCommand}" />
               </StackPanel>
-              <TextBlock Text="Im ETB vermerkt." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+              <TextBlock Text="Im ETB vermerkt." FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource TextSecondaryBrush}"
                          IsVisible="{Binding Weather.IsLogged}" />
-              <TextBlock Text="Daten: Deutscher Wetterdienst, über Bright Sky" FontSize="10" TextWrapping="Wrap"
+              <TextBlock Text="Daten: Deutscher Wetterdienst, über Bright Sky" FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextSecondaryBrush}" />
             </StackPanel>
           </Border>
@@ -886,8 +886,8 @@
           <Border x:Name="Attribution" HorizontalAlignment="Right" Padding="4,1"
                   IsVisible="{Binding MapAttribution, Converter={x:Static ObjectConverters.IsNotNull}}">
             <StackPanel>
-              <TextBlock x:Name="AttributionText" Text="{Binding MapAttribution}" FontSize="10" TextWrapping="Wrap" />
-              <TextBlock x:Name="WaterPointsNote" Text="{Binding WaterPointsNote}" FontSize="10"
+              <TextBlock x:Name="AttributionText" Text="{Binding MapAttribution}" FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap" />
+              <TextBlock x:Name="WaterPointsNote" Text="{Binding WaterPointsNote}" FontSize="{DynamicResource FontSizeTiny}"
                          IsVisible="{Binding WaterPointsNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
           </Border>

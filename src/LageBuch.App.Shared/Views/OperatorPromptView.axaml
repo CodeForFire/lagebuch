@@ -24,7 +24,7 @@
                 CornerRadius="12,12,0,0" />
         <StackPanel Margin="26,22,26,24" Spacing="6">
           <TextBlock Text="DOKUMENTATION" Classes="overline" />
-          <TextBlock x:Name="PromptTitle" Text="{Binding Title}" Classes="display" FontSize="22" Margin="0,0,0,8" />
+          <TextBlock x:Name="PromptTitle" Text="{Binding Title}" Classes="display" FontSize="{DynamicResource FontSizeDisplay}" Margin="0,0,0,8" />
           <!-- Handover only (#469): who is being replaced, so the prompt cannot be mistaken for
                the one that starts an incident. -->
           <TextBlock x:Name="PreviousOperatorLine" Classes="secondary" Margin="0,-4,0,8"
@@ -59,9 +59,9 @@
                     CornerRadius="{StaticResource RadiusSm}" Padding="10,8" Margin="0,8,0,0"
                     IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
               <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="⚠" FontSize="14" VerticalAlignment="Top" Margin="0,0,10,0" />
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="⚠" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Top" Margin="0,0,10,0" />
                 <TextBlock Grid.Row="0" Grid.Column="1" x:Name="PromptErrorMessage" Text="{Binding ErrorMessage}"
-                           FontWeight="SemiBold" TextWrapping="Wrap" FontSize="13"
+                           FontWeight="SemiBold" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeLabel}"
                            Foreground="{DynamicResource AmberBrush}" />
                 <!-- TOFU key changed (#181): trusts exactly the key whose Kennung the message shows,
                      once compared with the host, without leaving this dialog. -->
@@ -114,7 +114,7 @@
                   CornerRadius="{StaticResource RadiusSm}" Padding="10,8" Margin="0,8,0,0"
                   IsVisible="{Binding IsBusy}">
             <StackPanel Orientation="Horizontal" Spacing="10">
-              <TextBlock Text="⏳" FontSize="14" VerticalAlignment="Center" />
+              <TextBlock Text="⏳" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" />
               <TextBlock x:Name="ConnectingMessage" Text="Verbindung wird hergestellt…"
                          VerticalAlignment="Center" Classes="secondary" />
             </StackPanel>

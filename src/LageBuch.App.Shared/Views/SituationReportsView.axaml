@@ -81,7 +81,7 @@
                   <TextBlock Grid.Column="0" Text="{Binding Title}" FontWeight="SemiBold" />
                   <TextBlock Grid.Column="1" Text="{Binding TimeText}" Classes="mono" />
                 </Grid>
-                <TextBlock Text="{Binding Summary}" FontSize="12" TextTrimming="CharacterEllipsis"
+                <TextBlock Text="{Binding Summary}" FontSize="{DynamicResource FontSizeSmall}" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource TextSecondaryBrush}" />
               </StackPanel>
             </DataTemplate>
@@ -121,7 +121,7 @@
                   HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="10" Margin="0,0,4,0">
         <StackPanel Spacing="2">
-          <TextBlock x:Name="EditorHeaderText" Text="{Binding EditorHeader}" Classes="display" FontSize="18" />
+          <TextBlock x:Name="EditorHeaderText" Text="{Binding EditorHeader}" Classes="display" FontSize="{DynamicResource FontSizeHeading}" />
           <TextBlock x:Name="SentInfoText" Text="{Binding SentInfo}" Foreground="{DynamicResource TextSecondaryBrush}"
                      IsVisible="{Binding SentInfo, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
@@ -205,9 +205,9 @@
         <!-- What is read out over the radio, in the order it is said. -->
         <Border x:Name="FunkspruchCard" Classes="row-card">
           <StackPanel Spacing="6">
-            <TextBlock Text="FUNKSPRUCH" Classes="overline" FontSize="10" />
+            <TextBlock Text="FUNKSPRUCH" Classes="overline" />
             <SelectableTextBlock x:Name="FunkspruchText" Text="{Binding FunkspruchPreview}"
-                                 FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                                 FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" TextWrapping="Wrap"
                                  AutomationProperties.Name="Funkspruch" />
             <TextBlock Text="Noch leer: Einsatzstelle, Lage, Maßnahmen, Einheiten oder Nachforderungen eintragen."
                        TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"

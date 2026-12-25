@@ -21,7 +21,7 @@
         <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}"
                 CornerRadius="12,12,0,0" />
         <StackPanel Margin="26,22,26,24" Spacing="10" IsEnabled="{Binding !IsBusy}">
-          <TextBlock Text="PDF exportieren" Classes="display" FontSize="22" />
+          <TextBlock Text="PDF exportieren" Classes="display" FontSize="{DynamicResource FontSizeDisplay}" />
           <TextBlock Text="Welche Abschnitte sollen enthalten sein?" Classes="secondary" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding Items}" Margin="0,4,0,0">
             <ItemsControl.ItemTemplate>
@@ -35,7 +35,7 @@
                   CornerRadius="{StaticResource RadiusSm}" Padding="10,8" Margin="0,8,0,0"
                   IsVisible="{Binding IsBusy}">
             <StackPanel Orientation="Horizontal" Spacing="10">
-              <TextBlock Text="⏳" FontSize="14" VerticalAlignment="Center" />
+              <TextBlock Text="⏳" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" />
               <TextBlock Text="PDF wird erstellt…" VerticalAlignment="Center" Classes="secondary" />
             </StackPanel>
           </Border>

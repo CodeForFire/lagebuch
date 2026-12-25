@@ -57,7 +57,7 @@
             <TextBlock Text="LAGEBUCH" Classes="display" HorizontalAlignment="Center" />
 
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
-              <TextBlock Text="VERSION" Classes="overline" FontSize="10" VerticalAlignment="Center" />
+              <TextBlock Text="VERSION" Classes="overline" VerticalAlignment="Center" />
               <TextBlock Classes="mono" Text="{Binding Version}" VerticalAlignment="Center" />
             </StackPanel>
 
@@ -87,7 +87,7 @@
                  alarms are muted, and then says they stay silent in the Einsatz. -->
             <StackPanel x:Name="SoundTest" Spacing="6" Margin="0,4,0,0" IsVisible="{Binding CanTestSound}">
               <Separator Margin="0,2,0,4" />
-              <TextBlock Text="ALARMTON" Classes="overline" FontSize="10" />
+              <TextBlock Text="ALARMTON" Classes="overline" />
               <!-- Mute (#699): a device setting, not part of the Einsatz. The hint says in plain
                    words what it costs, and turns amber while it is on. -->
               <StackPanel x:Name="AlarmMute" Spacing="2" IsVisible="{Binding CanMuteAlarms}">

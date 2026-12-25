@@ -18,11 +18,11 @@
               <Grid ColumnDefinitions="Auto,*,Auto">
                 <CheckBox Grid.Column="0" IsChecked="{Binding IsDone}" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Text="{Binding Text}" VerticalAlignment="Center"
-                           TextWrapping="Wrap" FontSize="14.5" Margin="4,0,0,0" />
+                           TextWrapping="Wrap" FontSize="{DynamicResource FontSizeLine}" Margin="4,0,0,0" />
                 <Border Grid.Column="2" IsVisible="{Binding IsMandatory}" VerticalAlignment="Center"
                         CornerRadius="{StaticResource RadiusSm}" Background="{DynamicResource AmberWashBrush}"
                         BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1" Padding="8,3" Margin="8,0,0,0">
-                  <TextBlock Text="PFLICHT" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}" />
+                  <TextBlock Text="PFLICHT" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}" />
                 </Border>
               </Grid>
             </Border>

@@ -33,7 +33,7 @@
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.lm-badge > TextBlock">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
@@ -42,7 +42,7 @@
          eight Abschnitte still reads as one choice; the chosen one is lit in the link colour. -->
     <Style Selector="Button.section-chip">
       <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
       <Setter Property="Height" Value="28" />
       <Setter Property="Padding" Value="12,0" />
       <Setter Property="CornerRadius" Value="14" />
@@ -64,7 +64,7 @@
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.section-badge > TextBlock">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource LinkInkBrush}" />
     </Style>
@@ -83,7 +83,7 @@
     <!-- The picker's own button keeps a local padding and size, so the label is what lines up with
          VON and AN: their 14px text, and room for the field's chevron on the right. -->
     <Style Selector="ctrl|NodeChoicePicker#SectionEntryPicker Button#PickerButton > Panel > TextBlock">
-      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
       <Setter Property="Margin" Value="3,0,24,0" />
     </Style>
     <Style Selector="TextBox#EtbTextBox">
@@ -163,7 +163,7 @@
         </TextBox.InnerLeftContent>
         <TextBox.InnerRightContent>
           <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsFiltered}">
-            <TextBlock x:Name="EtbMatchCountText" Classes="mono" FontSize="12" VerticalAlignment="Center"
+            <TextBlock x:Name="EtbMatchCountText" Classes="mono" FontSize="{DynamicResource FontSizeSmall}" VerticalAlignment="Center"
                        Text="{Binding MatchCountText}" />
             <Button x:Name="ClearEtbSearchButton" Classes="icon-btn" ToolTip.Tip="Suche zurücksetzen"
                     AutomationProperties.Name="Suche zurücksetzen"
@@ -470,9 +470,9 @@
               <DataTemplate x:DataType="vm:EtbEntryRow">
                 <Border Classes="row-card">
                   <StackPanel Spacing="4">
-                    <TextBlock Classes="mono bright" FontSize="13"
+                    <TextBlock Classes="mono bright"
                                Text="{Binding Time}" />
-                    <TextBlock Classes="secondary" FontSize="13" TextWrapping="Wrap">
+                    <TextBlock Classes="secondary size-label" TextWrapping="Wrap">
                       <TextBlock.Text>
                         <MultiBinding StringFormat="{}{0} → {1}">
                           <Binding Path="From" />
@@ -494,7 +494,7 @@
                             Content="{Binding TaskBadge}" Command="{Binding ShowTasksCommand}"
                             ToolTip.Tip="Die Aufgaben zu diesem Eintrag zeigen" />
                     <Grid ColumnDefinitions="*,Auto">
-                      <TextBlock Grid.Column="0" Classes="mono" FontSize="11" VerticalAlignment="Center"
+                      <TextBlock Grid.Column="0" Classes="mono size-tiny" VerticalAlignment="Center"
                                  TextTrimming="CharacterEllipsis" Text="{Binding EnteredBy}" />
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
                         <Button Classes="icon-btn card-action" Command="{Binding BeginEditCommand}" b:RowKeys.Role="Primary"
