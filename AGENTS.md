@@ -509,7 +509,9 @@ Write code that trips neither:
   unnoticed. If a deprecation ever genuinely has to stand, suppress that one
   occurrence with a written justification; never widen `NoWarn`.
   A `PART_` name in a control template is not an obsolete member —
-  `TextBox /template/ TextBlock#PART_Watermark` stays exactly as it is.
+  but it does change between versions, and a selector for a part that is gone
+  matches nothing without any warning: Avalonia 12 calls the example text of a
+  `TextBox` `PART_Placeholder`, no longer `PART_Watermark`.
 
 These queries came back on pull request after pull request in September and
 October 2026: 69 review comments across 22 PRs, every one of which had passed

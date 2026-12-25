@@ -23,6 +23,9 @@
     { "from": "dist/icons/lagebuch/android/icon_foreground.xml", "to": "src/LageBuch.App.Android/Resources/drawable/icon_foreground.xml" },
     { "from": "dist/icons/lagebuch/android/icon_monochrome.xml", "to": "src/LageBuch.App.Android/Resources/drawable/icon_monochrome.xml" },
     { "from": "dist/icons/lagebuch/macos-1024.png", "to": "src/LageBuch.App.Android/Resources/drawable/icon.png" },
-    { "from": "dist/icons/lagebuch/tile-512.png", "to": "docs/play/icon-512.png" }
+    { "from": "dist/icons/lagebuch/tile-512.png", "to": "docs/play/icon-512.png" },
+    { "from": "dist/avalonia/Palette.Dark.axaml", "to": "src/LageBuch.App.Shared/Theme/Brand/Palette.Dark.axaml" },
+    { "from": "dist/avalonia/Palette.Light.axaml", "to": "src/LageBuch.App.Shared/Theme/Brand/Palette.Light.axaml" },
+    { "from": "dist/avalonia/Scale.axaml", "to": "src/LageBuch.App.Shared/Theme/Brand/Scale.axaml" }
   ]
 }

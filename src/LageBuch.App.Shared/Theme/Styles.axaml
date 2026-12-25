@@ -146,7 +146,7 @@
 
   <!-- Primary signal button -->
   <Style Selector="Button.signal">
-    <Setter Property="Background" Value="{DynamicResource SignalGradientBrush}" />
+    <Setter Property="Background" Value="{DynamicResource SignalButtonBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource SignalHotBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource OnSignalBrush}" />
   </Style>
@@ -460,6 +460,7 @@
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="CaretBrush" Value="{DynamicResource SignalBrush}" />
     <Setter Property="SelectionBrush" Value="{DynamicResource SelectionBrush}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource TextMutedBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
@@ -491,8 +492,11 @@
     <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
     <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
   </Style>
-  <Style Selector="TextBox /template/ TextBlock#PART_Watermark, TextBox /template/ TextBlock#PART_FloatingWatermark">
-    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+  <!-- Fluent draws the placeholder at half opacity. TextMuted is chosen to be read as it is, so the
+       dimming goes. The opacity is set inside the template, which a plain style setter does not
+       override; one behind a condition does, hence [IsReadOnly=False]. -->
+  <Style Selector="TextBox[IsReadOnly=False] /template/ TextBlock#PART_Placeholder">
+    <Setter Property="Opacity" Value="1" />
   </Style>
   <!-- A field that cannot be changed — an abgeschlossen Einsatz, a sent Lagemeldung — is read-only,
        never disabled: a disabled field cannot be selected, so its text could not be copied (#836).
@@ -524,6 +528,10 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
     <Setter Property="PlaceholderForeground" Value="{DynamicResource TextMutedBrush}" />
+  </Style>
+  <!-- As for TextBox: the example text is read as it is, not at Fluent's half opacity. -->
+  <Style Selector="ComboBox[IsEditable=False] /template/ TextBlock#PlaceholderTextBlock">
+    <Setter Property="Opacity" Value="1" />
   </Style>
   <Style Selector="ComboBox:pointerover /template/ Border#Background">
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
@@ -670,6 +678,7 @@
     <Setter Property="Padding" Value="11,7" />
     <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource TextMutedBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
@@ -694,6 +703,7 @@
     <Setter Property="MinHeight" Value="{StaticResource ControlHeight}" />
     <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource TextMutedBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />

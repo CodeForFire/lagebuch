@@ -71,12 +71,12 @@ public class FilesEmptyStateTests
 
             // Single visible ring and bounds stability during drag-over in populated state
             var listBoundsAtRest = list.Bounds;
-            Assert.Equal(window.FindResource("HairlineBrush"), list.BorderBrush);
+            Assert.Equal(window.FindResource(window.ActualThemeVariant, "HairlineBrush"), list.BorderBrush);
 
             dropZone.RaiseEvent(new DragEventArgs(DragDrop.DragEnterEvent, transfer, dropZone, new Point(10, 10), KeyModifiers.None));
             Dispatcher.UIThread.RunJobs();
             Assert.Contains("drag-over", dropZone.Classes);
-            Assert.Equal(window.FindResource("SignalBrush"), dropZone.BorderBrush);
+            Assert.Equal(window.FindResource(window.ActualThemeVariant, "SignalBrush"), dropZone.BorderBrush);
             Assert.Equal(Brushes.Transparent, list.BorderBrush);
             AssertBoundsNear(listBoundsAtRest, list.Bounds);
             Capture(window, "files-populated-dragover.png");
@@ -84,7 +84,7 @@ public class FilesEmptyStateTests
             dropZone.RaiseEvent(new DragEventArgs(DragDrop.DragLeaveEvent, transfer, dropZone, new Point(10, 10), KeyModifiers.None));
             Dispatcher.UIThread.RunJobs();
             Assert.DoesNotContain("drag-over", dropZone.Classes);
-            Assert.Equal(window.FindResource("HairlineBrush"), list.BorderBrush);
+            Assert.Equal(window.FindResource(window.ActualThemeVariant, "HairlineBrush"), list.BorderBrush);
             AssertBoundsNear(listBoundsAtRest, list.Bounds);
 
             // Populated -> empty transition: remove file, empty state restored

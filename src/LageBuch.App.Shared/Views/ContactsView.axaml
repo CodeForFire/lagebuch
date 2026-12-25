@@ -133,7 +133,7 @@
         <Panel Margin="8">
           <!-- Distinct from EmptyText above: the Stammdaten do hold people, this search just found
                none. Inside the panel so the frame doesn't collapse mid-keystroke. TextSecondary,
-               not TextMuted: that token is 50% alpha, and this line is all that explains the
+               not TextMuted, which is for side notes: this line is all that explains the
                empty list (#439 moved content lines off it for the same reason). -->
           <TextBlock x:Name="NoMatchesText" Text="{Binding NoMatchesMessage}" Margin="6"
                      Foreground="{DynamicResource TextSecondaryBrush}"

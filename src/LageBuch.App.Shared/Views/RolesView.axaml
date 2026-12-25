@@ -218,10 +218,8 @@
             b:Overlay.InitialFocus="{Binding #TransferPersonNameBox}" b:Overlay.FallbackFocus="{Binding #PersonNameBox}">
       <StackPanel Spacing="10">
         <!-- No Foreground here (#413): "mono" already paints TextSecondary, and the inline
-             override this line used to carry pushed it down to TextMuted. Muted is a
-             semi-transparent token (#65728580, ~40% alpha) meant for disabled text; over the
-             panel's #0F141D it composites to roughly 1,9:1 against WCAG AA's 4,5:1 — on the one
-             line that says which Funktion is being handed to whom. The arrow beside it takes
+             override this line used to carry pushed it down to TextMuted. Muted is
+             for example texts and side notes, and this is the one line that says which Funktion is being handed to whom. The arrow beside it takes
              TextSecondary explicitly, since PathIcon is not covered by the "mono" style. -->
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBlock x:Name="TransferSummaryText" Classes="mono">

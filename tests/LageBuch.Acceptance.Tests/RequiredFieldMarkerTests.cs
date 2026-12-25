@@ -36,7 +36,7 @@ public class RequiredFieldMarkerTests
     {
         var (_, view) = ShowTaskDialog();
 
-        var expected = Assert.IsAssignableFrom<ISolidColorBrush>(view.FindResource("ErrorBrush"));
+        var expected = Assert.IsAssignableFrom<ISolidColorBrush>(view.FindResource(view.ActualThemeVariant, "ErrorBrush"));
         var actual = Assert.IsAssignableFrom<ISolidColorBrush>(RequiredMarkerOf(view, "AUFGABE").Foreground);
         Assert.Equal(expected.Color, actual.Color);
     }

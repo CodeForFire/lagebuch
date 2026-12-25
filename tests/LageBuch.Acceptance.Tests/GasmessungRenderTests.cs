@@ -185,7 +185,7 @@ public class GasmessungRenderTests
             .Select(g => g.Classes.Contains("invalid"))
             .ToList();
         Assert.Equal(new[] { false, true, false, false, true }, marked);
-        var error = view.FindResource("ErrorBrush");
+        var error = view.FindResource(view.ActualThemeVariant, "ErrorBrush");
         var names = view.GetVisualDescendants().OfType<TextBox>().Where(t => t.Name == "GasNameInput").ToList();
         Assert.Same(error, names[1].BorderBrush);
         Assert.NotSame(error, names[0].BorderBrush);

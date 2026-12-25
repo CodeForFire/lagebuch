@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using LageBuch.AppLogic.ViewModels;
 
@@ -48,8 +49,10 @@ public static class HighlightedText
             var run = new Run(segment.Text);
             if (segment.IsMatch)
             {
-                run.Foreground = Brush(block, "AmberBrush");
-                run.Background = Brush(block, "AmberWashBrush");
+                // Bound, not looked up: the runs are often set before the block has a parent to find
+                // the token through, and they have to follow a change of the theme.
+                run[!TextElement.ForegroundProperty] = new DynamicResourceExtension("AmberBrush");
+                run[!TextElement.BackgroundProperty] = new DynamicResourceExtension("AmberWashBrush");
                 run.FontWeight = FontWeight.SemiBold;
             }
 
@@ -58,11 +61,4 @@ public static class HighlightedText
 
         block.Inlines = inlines;
     }
-
-    // The binding can set the runs while an item template is still being built, before the block
-    // has a parent to look the token up through, so the application's resources are the fallback.
-    private static IBrush? Brush(TextBlock block, string key) =>
-        block.TryFindResource(key, out var value) || (Application.Current?.TryFindResource(key, out value) ?? false)
-            ? value as IBrush
-            : null;
 }

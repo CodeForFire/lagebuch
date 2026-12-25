@@ -690,8 +690,8 @@
                 <StackPanel Grid.Column="0" Classes="floor-gutter" Spacing="1" Margin="0,0,10,0">
                   <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="13"
                              Foreground="{DynamicResource TextPrimaryBrush}" />
-                  <!-- TextSecondary, not TextMuted: muted is a semi-transparent token meant for
-                       disabled text, and the floor's Nutzung ("Läden", "Kellerabteile") is the
+                  <!-- TextSecondary, not TextMuted: muted is for example texts and side notes,
+                       and the floor's Nutzung ("Läden", "Kellerabteile") is the
                        context that tells a crew what kind of units they're looking at. -->
                   <TextBlock Text="{Binding Description}" FontSize="10"
                              Foreground="{DynamicResource TextSecondaryBrush}"

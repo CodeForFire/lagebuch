@@ -155,7 +155,7 @@ public class LeadershipBoardRenderTests
         // The tab's own frame: the surface and padding the workspace draws round a module.
         var frame = new Border
         {
-            Background = (Avalonia.Media.IBrush)Application.Current!.FindResource("SurfaceBrush")!,
+            Background = (Avalonia.Media.IBrush)Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "SurfaceBrush")!,
             Padding = new Thickness(narrow ? 12 : 24),
             Child = view,
         };
@@ -310,7 +310,7 @@ public class LeadershipBoardRenderTests
 
         var leiter = Named<TextBlock>(board.View, "ElLeiterText");
 
-        Assert.Equal(Application.Current!.FindResource("BodyFont"), leiter.FontFamily);
+        Assert.Equal(Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "BodyFont"), leiter.FontFamily);
         Assert.Equal(14, leiter.FontSize, precision: 0);
         Assert.Equal(TextWrapping.Wrap, leiter.TextWrapping);
     }
@@ -671,7 +671,7 @@ public class LeadershipBoardRenderTests
             p => Assert.True(p.IsEffectivelyVisible && p.IsEffectivelyEnabled));
 
         // The phone's only way to move a unit stays a thumb target, icon or not.
-        var touch = (double)Application.Current!.FindResource("ControlHeightTouch")!;
+        var touch = (double)Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "ControlHeightTouch")!;
         Assert.All(
             view.GetVisualDescendants().OfType<NodeChoicePicker>().Select(p => p.GetControl<Button>("PickerButton")).ToList(),
             b => Assert.True(b.Bounds.Width >= touch - 1 && b.Bounds.Height >= touch - 1, $"{b.Bounds.Size} below {touch}"));
@@ -1285,22 +1285,23 @@ public class LeadershipBoardRenderTests
         Assert.True(LinePixelsAround(board.Window, middle) > 0, $"no line drawn at {middle}");
     }
 
-    // Pixels of the chart's line colour (BorderStrongColor) within a few pixels of a point.
+    // Pixels of the chart's line within a few pixels of a point. The line may fall between two
+    // pixels and be drawn half-strength on both, so anything at least a third of the way from the
+    // chart's ground to the line colour counts.
     private static int LinePixelsAround(Window window, Point point)
     {
-        Assert.True(Application.Current!.TryFindResource("BorderStrongColor", out var value));
+        Assert.True(Application.Current!.TryFindResource("BorderStrongColor", Application.Current!.ActualThemeVariant, out var value));
         var line = Assert.IsType<Avalonia.Media.Color>(value);
         using var frame = window.CaptureRenderedFrame()!;
         using var pixels = new FramePixels(frame);
+        var ground = pixels.Raw((int)point.X - 8, (int)point.Y);
         var count = 0;
         for (var y = (int)point.Y - 3; y <= (int)point.Y + 3; y++)
         {
             for (var x = (int)point.X - 3; x <= (int)point.X + 3; x++)
             {
                 var raw = pixels.Raw(x, y);
-                if (Math.Abs((raw & 0xFF) - line.R) <= 16
-                    && Math.Abs(((raw >> 8) & 0xFF) - line.G) <= 16
-                    && Math.Abs(((raw >> 16) & 0xFF) - line.B) <= 16)
+                if (IsLine(raw, ground, 0, line.R) && IsLine(raw, ground, 8, line.G) && IsLine(raw, ground, 16, line.B))
                 {
                     count++;
                 }
@@ -1308,6 +1309,13 @@ public class LeadershipBoardRenderTests
         }
 
         return count;
+    }
+
+    private static bool IsLine(int raw, int ground, int shift, byte line)
+    {
+        var from = (ground >> shift) & 0xFF;
+        var at = (raw >> shift) & 0xFF;
+        return at - from >= (line - from) / 3 && at <= line + 2;
     }
 
     [AvaloniaFact]

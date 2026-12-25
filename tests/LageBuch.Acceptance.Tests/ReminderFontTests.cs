@@ -26,7 +26,7 @@ public class ReminderFontTests
         Dispatcher.UIThread.RunJobs();
 
         var countdown = view.GetControl<TextBlock>("ReminderCountdownText");
-        var mono = (FontFamily)Application.Current!.FindResource("MonoFont")!;
+        var mono = (FontFamily)Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "MonoFont")!;
 
         Assert.Equal(mono, countdown.FontFamily);
         Assert.True(countdown.FontSize >= 18, $"countdown is {countdown.FontSize}px — not the hero of the bar");
