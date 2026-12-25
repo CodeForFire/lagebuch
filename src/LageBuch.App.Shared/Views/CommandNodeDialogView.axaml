@@ -46,15 +46,15 @@
   <!-- The Einsatzdaten dialog's shell (MaxWidth, not Width; 16px scrim inset), with the form in a
        ScrollViewer: its fields do not fit a landscape phone. Initial focus is left to the first tab
        stop, which is NAME, or STANDORT when the Einsatzleitung's post has no name. -->
-  <Border Background="{StaticResource ScrimBrush}" Padding="16"
+  <Border Background="{DynamicResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CancelCommand}" b:Overlay.PrimaryCommand="{Binding SaveCommand}">
     <Border x:Name="CommandNodeDialogCard" MaxWidth="480" VerticalAlignment="Center" HorizontalAlignment="Stretch"
-            Background="{StaticResource SurfaceRaisedBrush}"
-            BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusLg}"
             BoxShadow="{StaticResource OverlayShadow}">
       <DockPanel>
-        <Border DockPanel.Dock="Top" Height="4" Background="{StaticResource SignalGradientBrush}"
+        <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}"
                 CornerRadius="12,12,0,0" />
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="26,22,26,24" Spacing="12">
@@ -72,7 +72,7 @@
                 <ctrl:NodeChoicePicker x:Name="CommandNodeParentPicker" PickerName="Liegt in"
                                        Choices="{Binding ParentChoices}" Label="{Binding ParentLabel}" />
                 <TextBlock x:Name="CommandNodeParentHint" FontSize="11" TextWrapping="Wrap"
-                           Foreground="{StaticResource TextMutedBrush}"
+                           Foreground="{DynamicResource TextMutedBrush}"
                            Text="{Binding ParentHint}"
                            IsVisible="{Binding ParentHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
@@ -161,7 +161,7 @@
                     b:Overlay.IsInline="True"
                     b:Overlay.CancelCommand="{Binding ConfirmDiscardCommand}"
                     b:Overlay.InitialFocus="{Binding #CommandNodeKeepEditingButton}"
-                    BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                    BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
               <StackPanel Spacing="8">
                 <TextBlock Text="ÄNDERUNGEN VERWERFEN?" Classes="overline" />
                 <TextBlock Text="Die Eingaben sind noch nicht gespeichert." TextWrapping="Wrap" />

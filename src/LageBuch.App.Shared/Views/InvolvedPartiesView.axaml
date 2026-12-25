@@ -139,7 +139,7 @@
                AutomationProperties.Name="Beteiligte durchsuchen"
                IsVisible="{Binding Parties.Count}">
         <TextBox.InnerLeftContent>
-          <PathIcon Width="14" Height="14" Margin="10,0,0,0" Foreground="{StaticResource TextSecondaryBrush}"
+          <PathIcon Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
                     Data="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
         </TextBox.InnerLeftContent>
         <TextBox.InnerRightContent>
@@ -172,7 +172,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddCommand}"
             b:EntryForm.FirstField="{Binding #NewNameBox}"
-            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. Never scrolls on a wide window. -->
@@ -222,13 +222,13 @@
     </Border>
 
     <TextBlock DockPanel.Dock="Top" x:Name="EmptyText" Text="Noch keine Beteiligten erfasst."
-               Foreground="{StaticResource TextMutedBrush}"
+               Foreground="{DynamicResource TextMutedBrush}"
                IsVisible="{Binding !Parties.Count}" />
 
     <!-- One card per person on every width: an address book is read entry by entry. Stretch,
          never a centred MaxWidth column, so the list cannot change width while it scrolls. -->
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1" x:Name="InvolvedPartiesPanel"
-            Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True"
             IsVisible="{Binding Parties.Count}">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -236,7 +236,7 @@
           <!-- Distinct from EmptyText: there are Beteiligte, the search just found none. Inside the
                panel so the frame doesn't collapse mid-keystroke, as on Kontakte. -->
           <TextBlock x:Name="NoMatchesText" Text="{Binding NoMatchesMessage}" Margin="6"
-                     Foreground="{StaticResource TextSecondaryBrush}"
+                     Foreground="{DynamicResource TextSecondaryBrush}"
                      IsVisible="{Binding !VisibleParties.Count}" />
           <ItemsControl x:Name="InvolvedPartiesList" ItemsSource="{Binding VisibleParties}"
                         Grid.IsSharedSizeScope="True">
@@ -293,9 +293,8 @@
                                  MaxLength="{x:Static vm:InvolvedPartiesViewModel.MaxWhereaboutsLength}"
                                  Text="{Binding Whereabouts, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                  IsReadOnly="{Binding IsReadOnly}" />
-                        <TextBlock Grid.Column="2" x:Name="WhereaboutsStand" Classes="mono" FontSize="11"
+                        <TextBlock Grid.Column="2" x:Name="WhereaboutsStand" Classes="mono quiet" FontSize="11"
                                    VerticalAlignment="Center" Margin="8,0,0,0"
-                                   Foreground="{StaticResource TextMutedBrush}"
                                    Text="{Binding WhereaboutsStand}"
                                    IsVisible="{Binding WhereaboutsStand, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       </Grid>

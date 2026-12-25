@@ -46,8 +46,8 @@
             Width="320" Height="320" Opacity="0.05" IsHitTestVisible="False">
       <Border.Background>
         <RadialGradientBrush Center="100%,0%" GradientOrigin="100%,0%" RadiusX="100%" RadiusY="100%">
-          <GradientStop Color="{StaticResource SignalColor}" Offset="0" />
-          <GradientStop Color="{StaticResource SignalFadedColor}" Offset="1" />
+          <GradientStop Color="{DynamicResource SignalColor}" Offset="0" />
+          <GradientStop Color="{DynamicResource SignalFadedColor}" Offset="1" />
         </RadialGradientBrush>
       </Border.Background>
     </Border>
@@ -62,7 +62,7 @@
                   HorizontalAlignment="Stretch">
         <!-- Greeting -->
         <StackPanel Spacing="6">
-          <TextBlock Text="EINSATZBEREIT" Classes="overline" Foreground="{StaticResource ActiveBrush}" />
+          <TextBlock Text="EINSATZBEREIT" Classes="overline" Foreground="{DynamicResource ActiveBrush}" />
           <TextBlock Text="Lagebuch" Classes="display" FontSize="38" />
           <TextBlock Classes="secondary" FontSize="15" TextWrapping="Wrap"
                      Text="Dokumentation für den Einsatz. Lege einen neuen Einsatz an, öffne ein bestehendes Lagebuch oder verbinde dich wieder mit einem Einsatz auf einem anderen Gerät." />
@@ -73,22 +73,22 @@
              answered without one. Desktop only: Android wires no alarm folder, and Dispatch is null. -->
         <Panel x:Name="DispatchOfferPanel" IsVisible="{Binding Dispatch.Offer, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
           <Border x:Name="DispatchOfferBanner" DataContext="{Binding Dispatch}" x:DataType="vm:DispatchInboxViewModel"
-                  Background="{StaticResource SignalWashBrush}"
-                  BorderBrush="{StaticResource SignalBrush}" BorderThickness="1"
+                  Background="{DynamicResource SignalWashBrush}"
+                  BorderBrush="{DynamicResource SignalBrush}" BorderThickness="1"
                   CornerRadius="{StaticResource RadiusSm}" Padding="18,16">
             <StackPanel Spacing="10">
               <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock Text="ALARM EMPFANGEN" Classes="overline" Foreground="{StaticResource SignalBrush}"
+                <TextBlock Text="ALARM EMPFANGEN" Classes="overline" Foreground="{DynamicResource SignalBrush}"
                            VerticalAlignment="Center" />
                 <Border x:Name="DispatchProbeTag" IsVisible="{Binding Offer.IsTest, FallbackValue=False}"
-                        BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+                        BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                         CornerRadius="{StaticResource RadiusSm}" Padding="6,1">
-                  <TextBlock Text="PROBEALARM" Classes="overline" Foreground="{StaticResource AmberBrush}" />
+                  <TextBlock Text="PROBEALARM" Classes="overline" Foreground="{DynamicResource AmberBrush}" />
                 </Border>
               </StackPanel>
               <TextBlock x:Name="DispatchOfferTitle" Text="{Binding Offer.Title}"
                          FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"
-                         Foreground="{StaticResource TextPrimaryBrush}" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" />
               <TextBlock x:Name="DispatchOfferSummary" Text="{Binding Offer.Summary}"
                          Classes="secondary" TextWrapping="Wrap" />
               <TextBlock Text="EINSATZMITTEL ÜBERNEHMEN" Classes="overline" Margin="0,4,0,0"
@@ -119,18 +119,18 @@
         <!-- The start after a crash (#300): what happened and where the report is. Selectable, so the
              path can be copied into a bug report; same shape as the open-failure banner below. On
              Android the path is out of reach, so TEILEN hands the report on instead (#636). -->
-        <Border x:Name="CrashNoticeBanner" Background="{StaticResource AmberWashBrush}"
-                BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+        <Border x:Name="CrashNoticeBanner" Background="{DynamicResource AmberWashBrush}"
+                BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
                 IsVisible="{Binding CrashNotice, Converter={x:Static ObjectConverters.IsNotNull}}">
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
             <PathIcon Grid.Row="0" Grid.Column="0" Width="15" Height="15" VerticalAlignment="Top" Margin="0,0,12,0"
-                      Foreground="{StaticResource AmberBrush}"
+                      Foreground="{DynamicResource AmberBrush}"
                       Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
             <!-- FontFamily set here: the theme's TextBlock style does not reach a SelectableTextBlock. -->
             <SelectableTextBlock Grid.Row="0" Grid.Column="1" x:Name="CrashNoticeMessage" Text="{Binding CrashNotice}"
                                  FontFamily="{StaticResource BodyFont}" FontWeight="SemiBold" TextWrapping="Wrap"
-                                 Foreground="{StaticResource AmberBrush}" />
+                                 Foreground="{DynamicResource AmberBrush}" />
             <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
               <Button x:Name="ShareCrashReportButton" Classes="ghost"
                       Content="TEILEN" Padding="10,4"
@@ -144,19 +144,19 @@
         </Border>
 
         <!-- Open-failure banner: matches the read-only banner in the workspace -->
-        <Border x:Name="OpenErrorBanner" Background="{StaticResource AmberWashBrush}"
-                BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+        <Border x:Name="OpenErrorBanner" Background="{DynamicResource AmberWashBrush}"
+                BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
                 IsVisible="{Binding OpenError, Converter={x:Static ObjectConverters.IsNotNull}}">
           <!-- Grid, not a horizontal StackPanel: the latter measures children at infinite width,
                so the message would never wrap and the banner would outgrow the column. -->
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
             <PathIcon Grid.Row="0" Grid.Column="0" Width="15" Height="15" VerticalAlignment="Top" Margin="0,0,12,0"
-                      Foreground="{StaticResource AmberBrush}"
+                      Foreground="{DynamicResource AmberBrush}"
                       Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
             <TextBlock Grid.Row="0" Grid.Column="1" x:Name="OpenErrorMessage" Text="{Binding OpenError}"
                        FontWeight="SemiBold" TextWrapping="Wrap"
-                       Foreground="{StaticResource AmberBrush}" />
+                       Foreground="{DynamicResource AmberBrush}" />
             <!-- #481: a moved or broken file is exactly the entry the user wants off the list. Only
                  offered for a listed entry; a file picked through the dialog was never on it. -->
             <Button Grid.Row="1" Grid.Column="1" x:Name="RemoveFailedRecentButton" Classes="ghost"
@@ -169,17 +169,17 @@
         </Border>
 
         <!-- Join-failure banner: version mismatch, or a host that isn't reachable / isn't sharing -->
-        <Border x:Name="JoinErrorBanner" Background="{StaticResource AmberWashBrush}"
-                BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+        <Border x:Name="JoinErrorBanner" Background="{DynamicResource AmberWashBrush}"
+                BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
                 IsVisible="{Binding JoinError, Converter={x:Static ObjectConverters.IsNotNull}}">
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
             <PathIcon Grid.Row="0" Grid.Column="0" Width="15" Height="15" VerticalAlignment="Top" Margin="0,0,12,0"
-                      Foreground="{StaticResource AmberBrush}"
+                      Foreground="{DynamicResource AmberBrush}"
                       Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
             <TextBlock Grid.Row="0" Grid.Column="1" x:Name="JoinErrorMessage" Text="{Binding JoinError}"
                        FontWeight="SemiBold" TextWrapping="Wrap"
-                       Foreground="{StaticResource AmberBrush}" />
+                       Foreground="{DynamicResource AmberBrush}" />
             <!-- #181: a TOFU key-changed banner otherwise leaves no way to act on its own
                  instructions; this trusts exactly the key whose Kennung it shows. -->
             <Button Grid.Row="1" Grid.Column="1" x:Name="ResetTrustedCertificateButton" Classes="ghost"
@@ -192,15 +192,15 @@
 
         <!-- Last connection (#464): where this device was last joined to, one tap from rejoining.
              The PIN is not remembered: the host makes a new one every time it starts sharing. -->
-        <Border x:Name="LastConnectionCard" Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+        <Border x:Name="LastConnectionCard" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusLg}" Padding="22,20"
                 BoxShadow="{StaticResource PanelShadow}"
                 IsVisible="{Binding HasLastConnection}">
           <StackPanel Spacing="16">
             <Grid ColumnDefinitions="Auto,*">
               <TextBlock Grid.Column="0" Text="ZULETZT VERBUNDEN" Classes="overline" VerticalAlignment="Center" />
-              <Border Grid.Column="1" Height="1" Background="{StaticResource HairlineBrush}"
+              <Border Grid.Column="1" Height="1" Background="{DynamicResource HairlineBrush}"
                       VerticalAlignment="Center" Margin="14,0,0,0" />
             </Grid>
             <!-- Drawn as a recent-file row (listRow, same gutter, same two text lines) so the two
@@ -215,7 +215,7 @@
                 <Grid ColumnDefinitions="22,*" VerticalAlignment="Center">
                   <PathIcon Grid.Column="0" Width="13" Height="13"
                             VerticalAlignment="Center" HorizontalAlignment="Left"
-                            Foreground="{StaticResource TextSecondaryBrush}"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
                             AutomationProperties.Name="Verbindung"
                             Data="M18,16.08c-0.76,0-1.44,0.3-1.96,0.77L8.91,12.7c0.05-0.23,0.09-0.46,0.09-0.7s-0.04-0.47-0.09-0.7l7.05-4.11c0.54,0.5,1.25,0.81,2.04,0.81c1.66,0,3-1.34,3-3c0-1.66-1.34-3-3-3s-3,1.34-3,3c0,0.24,0.04,0.47,0.09,0.7L8.04,9.81C7.5,9.31,6.79,9,6,9c-1.66,0-3,1.34-3,3s1.34,3,3,3c0.79,0,1.5-0.31,2.04-0.81l7.12,4.16c-0.05,0.21-0.08,0.43-0.08,0.65c0,1.61,1.31,2.92,2.92,2.92s2.92-1.31,2.92-2.92C21,17.39,19.69,16.08,18,16.08z" />
                   <StackPanel Grid.Column="1" Spacing="2">
@@ -227,7 +227,7 @@
                                Text="{Binding LastConnectionDetail}"
                                IsVisible="{Binding HasLastConnection}" />
                     <TextBlock x:Name="LastConnectionError" TextWrapping="Wrap"
-                               Foreground="{StaticResource AmberBrush}"
+                               Foreground="{DynamicResource AmberBrush}"
                                Text="{Binding LastConnectionError}"
                                IsVisible="{Binding LastConnectionError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>
@@ -251,14 +251,14 @@
         </Border>
 
         <!-- Recent incidents panel -->
-        <Border Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+        <Border Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusLg}" Padding="22,20"
                 BoxShadow="{StaticResource PanelShadow}">
           <StackPanel Spacing="16">
             <Grid ColumnDefinitions="Auto,*">
               <TextBlock Grid.Column="0" Text="ZULETZT VERWENDET" Classes="overline" VerticalAlignment="Center" />
-              <Border Grid.Column="1" Height="1" Background="{StaticResource HairlineBrush}"
+              <Border Grid.Column="1" Height="1" Background="{DynamicResource HairlineBrush}"
                       VerticalAlignment="Center" Margin="14,0,0,0" />
             </Grid>
 
@@ -276,7 +276,7 @@
                   <Grid ColumnDefinitions="22,*,Auto" RowDefinitions="Auto,Auto">
                     <PathIcon Grid.Column="0" Width="13" Height="13"
                               VerticalAlignment="Center" HorizontalAlignment="Left"
-                              Foreground="{StaticResource TextSecondaryBrush}"
+                              Foreground="{DynamicResource TextSecondaryBrush}"
                               IsVisible="{Binding IsClosed}"
                               ToolTip.Tip="Einsatz abgeschlossen"
                               Data="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
@@ -311,7 +311,7 @@
             </ListBox>
 
             <TextBlock x:Name="RecentFilesError" TextWrapping="Wrap"
-                       Foreground="{StaticResource AmberBrush}"
+                       Foreground="{DynamicResource AmberBrush}"
                        Text="{Binding RecentFilesError}"
                        IsVisible="{Binding RecentFilesError, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
@@ -321,7 +321,7 @@
             <StackPanel x:Name="RecentFilesHint" Orientation="Horizontal" Spacing="6" Opacity="0.7"
                         IsVisible="{Binding RecentFiles.Count}">
               <PathIcon Width="11" Height="11" VerticalAlignment="Center"
-                        Foreground="{StaticResource TextSecondaryBrush}"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
                         Data="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z" />
               <TextBlock Classes="secondary mono" FontSize="11" Text="Doppelklick, Enter oder ÖFFNEN" />
             </StackPanel>
@@ -332,14 +332,14 @@
              which travel to other devices. Desktop only, like the offer above. -->
         <Panel x:Name="DispatchFolderPanel" IsVisible="{Binding Dispatch, Converter={x:Static ObjectConverters.IsNotNull}}">
           <Border x:Name="DispatchFolderCard" DataContext="{Binding Dispatch}" x:DataType="vm:DispatchInboxViewModel"
-                  Background="{StaticResource SurfaceBrush}"
-                  BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+                  Background="{DynamicResource SurfaceBrush}"
+                  BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
                   CornerRadius="{StaticResource RadiusLg}" Padding="22,20"
                   BoxShadow="{StaticResource PanelShadow}">
             <StackPanel Spacing="12">
               <Grid ColumnDefinitions="Auto,*">
                 <TextBlock Grid.Column="0" Text="ALARMIERUNG" Classes="overline" VerticalAlignment="Center" />
-                <Border Grid.Column="1" Height="1" Background="{StaticResource HairlineBrush}"
+                <Border Grid.Column="1" Height="1" Background="{DynamicResource HairlineBrush}"
                         VerticalAlignment="Center" Margin="14,0,0,0" />
               </Grid>
               <TextBlock x:Name="DispatchFolderText" Classes="secondary" TextWrapping="Wrap"
@@ -349,7 +349,7 @@
                          IsVisible="{Binding !HasFolder}"
                          Text="Alarm-Mails aus einem Ordner übernehmen: Lagebuch bietet dann jede neue Alarmierung als Einsatz an." />
               <TextBlock x:Name="DispatchError" TextWrapping="Wrap"
-                         Foreground="{StaticResource AmberBrush}"
+                         Foreground="{DynamicResource AmberBrush}"
                          Text="{Binding Error}"
                          IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <!-- Wraps: three buttons do not fit side by side at phone width. -->

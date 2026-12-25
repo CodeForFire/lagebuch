@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace LageBuch.App.Tests;
 
@@ -22,14 +23,39 @@ public class ThemeTokenTests
         Assert.DoesNotContain(Lines(ColourExceptions), l => fixedColour.IsMatch(l));
     }
 
-    private static IEnumerable<string> Lines(HashSet<string> exceptions)
+    // StaticResource keeps the colour a view was built with when DARSTELLUNG changes.
+    [Fact]
+    public void Colours_are_taken_so_that_they_follow_the_theme()
+    {
+        var frozen = new Regex(@"\{StaticResource (\w+(Brush|Color)|\w+Glow(Off)?)\}", RegexOptions.None, TimeSpan.FromSeconds(5));
+
+        Assert.DoesNotContain(Lines([]), l => frozen.IsMatch(l));
+    }
+
+    // Inside a template an inline DynamicResource ranks below every style that has a class, so
+    // Classes="mono" would silently paint over it. Such a text takes its colour from a class.
+    [Fact]
+    public void A_text_with_a_class_inside_a_template_has_no_inline_colour()
+    {
+        var overridden = Files([]).SelectMany(f => XDocument.Load(f, LoadOptions.SetLineInfo)
+            .Descendants()
+            .Where(e => e.Ancestors().Any(a => a.Name.LocalName is "DataTemplate" or "ControlTemplate"))
+            .Where(e => (e.Name.LocalName is "TextBlock" or "SelectableTextBlock") && e.Attribute("Classes") is not null)
+            .Where(e => e.Attribute("Foreground")?.Value.StartsWith("{DynamicResource", StringComparison.Ordinal) == true)
+            .Select(e => $"{Path.GetFileName(f)}:{((System.Xml.IXmlLineInfo)e).LineNumber}"));
+
+        Assert.Empty(overridden);
+    }
+
+    private static IEnumerable<string> Lines(HashSet<string> exceptions) =>
+        Files(exceptions).SelectMany(f => File.ReadLines(f).Select((line, i) => $"{Path.GetFileName(f)}:{i + 1}: {line.Trim()}"));
+
+    private static IEnumerable<string> Files(HashSet<string> exceptions)
     {
         var app = Path.Join(RepoRoot(), "src", "LageBuch.App.Shared");
-        var files = Directory.GetFiles(Path.Join(app, "Views"), "*.axaml", SearchOption.AllDirectories)
+        return Directory.GetFiles(Path.Join(app, "Views"), "*.axaml", SearchOption.AllDirectories)
             .Append(Path.Join(app, "Theme", "Styles.axaml"))
             .Where(f => !exceptions.Contains(Path.GetFileName(f)));
-
-        return files.SelectMany(f => File.ReadLines(f).Select((line, i) => $"{Path.GetFileName(f)}:{i + 1}: {line.Trim()}"));
     }
 
     private static string RepoRoot()

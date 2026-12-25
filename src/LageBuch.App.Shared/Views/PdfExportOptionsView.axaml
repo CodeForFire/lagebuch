@@ -9,16 +9,16 @@
        screen. Avalonia centres a Stretch element that MaxWidth has made narrower than its
        slot, so a wide window looks exactly as it did. The scrim inset drops 40 -> 16 for the
        same reason; on a desktop the card never comes near either. -->
-  <Border Background="{StaticResource ScrimBrush}" Padding="16"
+  <Border Background="{DynamicResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CancelCommand}"
           b:Overlay.InitialFocus="{Binding #ExportButton}">
     <Border MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Stretch"
-            Background="{StaticResource SurfaceRaisedBrush}"
-            BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusLg}"
             BoxShadow="{StaticResource OverlayShadow}">
       <DockPanel>
-        <Border DockPanel.Dock="Top" Height="4" Background="{StaticResource SignalGradientBrush}"
+        <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}"
                 CornerRadius="12,12,0,0" />
         <StackPanel Margin="26,22,26,24" Spacing="10" IsEnabled="{Binding !IsBusy}">
           <TextBlock Text="PDF exportieren" Classes="display" FontSize="22" />
@@ -30,8 +30,8 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <Border x:Name="BusyBanner" Background="{StaticResource SurfaceBrush}"
-                  BorderBrush="{StaticResource IncomingBrush}" BorderThickness="1"
+          <Border x:Name="BusyBanner" Background="{DynamicResource SurfaceBrush}"
+                  BorderBrush="{DynamicResource IncomingBrush}" BorderThickness="1"
                   CornerRadius="{StaticResource RadiusSm}" Padding="10,8" Margin="0,8,0,0"
                   IsVisible="{Binding IsBusy}">
             <StackPanel Orientation="Horizontal" Spacing="10">

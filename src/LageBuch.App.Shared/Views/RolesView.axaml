@@ -115,7 +115,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddRoleCommand}"
             b:EntryForm.FirstField="{Binding #RoleBox}"
-            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. -->
@@ -191,14 +191,14 @@
              die Zuweisung wird so oder so übernommen. Gleiche Darstellung wie ForcesView's
              DuplicateHint. -->
         <TextBlock x:Name="UnknownRoleHint" Text="Funktion steht nicht in den Stammdaten — wird trotzdem zugewiesen"
-                   FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AmberBrush}"
+                   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
                    TextWrapping="Wrap"
                    IsVisible="{Binding IsNewRoleUnknown}" />
         <!-- Wer die schon vergebene Funktion hält (#470): der Druck auf ZUWEISEN wird zur Übergabe,
              nicht zur zweiten Zuweisung. Gleiche Darstellung wie der Hinweis darüber — beides ist
              Information, keine Eingabeverweigerung. -->
         <TextBlock x:Name="RoleConflictHint"
-                   FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AmberBrush}"
+                   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
                    TextWrapping="Wrap"
                    Text="{Binding ConflictHint}"
                    IsVisible="{Binding ConflictHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -210,7 +210,7 @@
          while a handover is in progress (not inline DataGrid cell editing) — a transfer needs its
          own person/call sign/phone, not a single cell. Keyboard as EtbView's edit panel (#538). -->
     <Border KeyboardNavigation.TabIndex="2" DockPanel.Dock="Bottom" x:Name="TransferPanel" Margin="0,16,0,0" IsEnabled="{Binding !IsReadOnly}"
-            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14"
             IsVisible="{Binding IsTransferring}"
             b:Overlay.IsInline="True"
@@ -233,7 +233,7 @@
             </TextBlock.Text>
           </TextBlock>
           <PathIcon x:Name="TransferArrowIcon" Width="11" Height="11" VerticalAlignment="Center"
-                    Foreground="{StaticResource TextSecondaryBrush}"
+                    Foreground="{DynamicResource TextSecondaryBrush}"
                     Data="M16.01 11H4v2h12.01v3L20 12l-3.99-4z" />
         </StackPanel>
         <StackPanel x:Name="TransferFields" Spacing="8">
@@ -274,7 +274,7 @@
 
     <!-- #823: BEENDEN asks first, in the transfer panel's place: a Bis stamp cannot be taken back. -->
     <Border KeyboardNavigation.TabIndex="2" DockPanel.Dock="Bottom" x:Name="EndPanel" Margin="0,16,0,0" IsEnabled="{Binding !IsReadOnly}"
-            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14"
             IsVisible="{Binding IsEndConfirmOpen}"
             b:Overlay.IsInline="True"
@@ -292,7 +292,7 @@
     </Border>
 
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
-    <Border x:Name="RolesGridPanel" Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+    <Border x:Name="RolesGridPanel" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <DataGrid x:Name="RolesGrid" b:GridCopy.IsEnabled="True" b:RowKeys.IsEnabled="True" b:SelectedRowTab.IsEnabled="True" ItemsSource="{Binding Roles}" IsReadOnly="True" CanUserSortColumns="False">
         <DataGrid.Columns>
@@ -337,7 +337,7 @@
                        einem anderen Gerät lässt sich nicht verweigern, nur anzeigen (#470). Neben dem
                        Button, der sie auflöst. -->
                   <PathIcon x:Name="RoleDuplicateIcon" Width="13" Height="13" VerticalAlignment="Center"
-                            Foreground="{StaticResource AmberBrush}"
+                            Foreground="{DynamicResource AmberBrush}"
                             Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"
                             IsVisible="{Binding IsDuplicate}"
                             ToolTip.Tip="Doppelt vergeben – Funktion übertragen"
@@ -370,7 +370,7 @@
          the Handynummer stays a live field for the same reason it is one in the grid, and
          ÜBERTRAGEN stays with the row it hands over. -->
     <Border x:Name="RolesCardPanel" Classes="narrow-only"
-            Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <ItemsControl x:Name="RolesCards" b:RowKeys.IsEnabled="True" ItemsSource="{Binding Roles}" Margin="8">
@@ -379,7 +379,7 @@
               <Border Classes="row-card">
                 <StackPanel Spacing="5">
                   <TextBlock Text="{Binding Role}" FontWeight="SemiBold"
-                             Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                             Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
                   <TextBlock Text="{Binding SectionLabel}" Classes="secondary" FontSize="13" TextWrapping="Wrap"
                              IsVisible="{Binding SectionLabel, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <TextBlock Text="{Binding PersonName}" TextWrapping="Wrap" />

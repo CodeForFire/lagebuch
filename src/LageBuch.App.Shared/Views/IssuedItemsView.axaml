@@ -34,27 +34,27 @@
     <!-- A Gerät still out is what the end of an Einsatz is about: amber, the colour the app uses
          for work still due, on the card's edge and in its status line. -->
     <Style Selector="Border.row-card.out">
-      <Setter Property="BorderBrush" Value="{StaticResource AmberBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AmberBrush}" />
       <Setter Property="BorderThickness" Value="3,1,1,1" />
     </Style>
     <Style Selector="TextBlock.status-out">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <!-- Both colours are Style setters: a local Foreground would outrank the .out style. -->
     <Style Selector="TextBlock#SummaryText">
-      <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="TextBlock#SummaryText.out">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <!-- The stock hint under GERÄT, amber once none is left. -->
     <Style Selector="TextBlock#DeviceStockText">
-      <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="TextBlock#DeviceStockText.out">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
@@ -121,7 +121,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddCommand}"
             b:EntryForm.FirstField="{Binding #NewDeviceBox}"
-            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. Never scrolls on a wide window. -->
@@ -196,7 +196,7 @@
     </Border>
 
     <TextBlock DockPanel.Dock="Top" x:Name="EmptyText" Text="Noch keine Geräte ausgegeben."
-               Foreground="{StaticResource TextMutedBrush}"
+               Foreground="{DynamicResource TextMutedBrush}"
                IsVisible="{Binding !Items.Count}" />
 
     <!-- A table on a wide window, one line per Gerät (#839), and cards on the phone, as Kräfte and
@@ -209,12 +209,12 @@
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0"
            IsVisible="{Binding Items.Count}">
       <Border x:Name="IssuedItemsPanel"
-              Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+              Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True"
               Grid.IsSharedSizeScope="True">
         <DockPanel>
           <Border DockPanel.Dock="Top" x:Name="IssuedItemsHeader" Padding="11,8,8,6"
-                  BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1">
+                  BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1">
             <Grid ColumnSpacing="8">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Nr" />
@@ -241,7 +241,7 @@
                   <!-- The amber edge is a strip of its own rather than a wider left border, so a
                        Gerät still out does not push its cells 2px off the header's columns. -->
                   <Panel>
-                    <Border Padding="11,4,8,4" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1">
+                    <Border Padding="11,4,8,4" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1">
                       <Grid ColumnSpacing="8" RowDefinitions="Auto,Auto">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Nr" />
@@ -255,7 +255,6 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Classes="mono" FontSize="13" FontWeight="SemiBold"
                                    VerticalAlignment="Top" Margin="0,9,0,0"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
                                    Text="{Binding Number}" />
                         <!-- Each field pushes on LostFocus: the row rebuilds after every accepted
                              write, so a per-keystroke push would rewrite the Einsatzdatei on every
@@ -288,13 +287,11 @@
                                  Text="{Binding Remark, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                  IsReadOnly="{Binding IsReadOnly}" />
                         <StackPanel Grid.Column="6" VerticalAlignment="Top" Margin="0,2,0,0" Spacing="1">
-                          <TextBlock x:Name="IssuedStamp" Classes="mono" FontSize="11"
-                                     Foreground="{StaticResource TextMutedBrush}"
+                          <TextBlock x:Name="IssuedStamp" Classes="mono quiet" FontSize="11"
                                      Text="{Binding IssuedDisplay}" />
                           <TextBlock x:Name="OutMarker" Classes="mono status-out" FontSize="11"
                                      Text="NOCH AUSGEGEBEN" IsVisible="{Binding IsOut}" />
-                          <TextBlock x:Name="ReturnedStamp" Classes="mono" FontSize="11"
-                                     Foreground="{StaticResource TextMutedBrush}"
+                          <TextBlock x:Name="ReturnedStamp" Classes="mono quiet" FontSize="11"
                                      Text="{Binding ReturnedDisplay}"
                                      IsVisible="{Binding !IsOut}" />
                         </StackPanel>
@@ -326,7 +323,7 @@
                       </Grid>
                     </Border>
                     <Border x:Name="OutEdge" Width="3" HorizontalAlignment="Left"
-                            Background="{StaticResource AmberBrush}"
+                            Background="{DynamicResource AmberBrush}"
                             IsVisible="{Binding IsOut}" />
                   </Panel>
                 </DataTemplate>
@@ -337,7 +334,7 @@
       </Border>
       <!-- The phone: the same Geräte as cards, the fields stacked under their labels. -->
       <Border x:Name="IssuedItemsCardPanel" Classes="narrow-only"
-              Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+              Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
           <ItemsControl x:Name="IssuedItemsCards" ItemsSource="{Binding Items}" Margin="8"
@@ -348,7 +345,6 @@
                   <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                     <TextBlock Grid.Column="0" Classes="mono" FontSize="13" FontWeight="SemiBold"
                                VerticalAlignment="Top" Margin="0,7,0,0"
-                               Foreground="{StaticResource TextSecondaryBrush}"
                                Text="{Binding Number}" />
                     <!-- Each field pushes on LostFocus: the row rebuilds after every accepted write,
                          so a per-keystroke push would rewrite the Einsatzdatei on every character
@@ -394,13 +390,11 @@
                                Text="{Binding Remark, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                IsReadOnly="{Binding IsReadOnly}" />
                       <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="12">
-                        <TextBlock x:Name="IssuedStamp" Classes="mono" FontSize="11"
-                                   Foreground="{StaticResource TextMutedBrush}"
+                        <TextBlock x:Name="IssuedStamp" Classes="mono quiet" FontSize="11"
                                    Text="{Binding IssuedDisplay}" />
                         <TextBlock x:Name="OutMarker" Classes="mono status-out" FontSize="11"
                                    Text="NOCH AUSGEGEBEN" IsVisible="{Binding IsOut}" />
-                        <TextBlock x:Name="ReturnedStamp" Classes="mono" FontSize="11"
-                                   Foreground="{StaticResource TextMutedBrush}"
+                        <TextBlock x:Name="ReturnedStamp" Classes="mono quiet" FontSize="11"
                                    Text="{Binding ReturnedDisplay}"
                                    IsVisible="{Binding !IsOut}" />
                       </StackPanel>

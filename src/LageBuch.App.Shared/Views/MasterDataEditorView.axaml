@@ -75,7 +75,7 @@
     </Style>
     <!-- A Messgas row GasesSection names as a conflict: the name is what makes it one. -->
     <Style Selector="Grid.pick-row.invalid > TextBox.row-name">
-      <Setter Property="BorderBrush" Value="{StaticResource ErrorBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
     </Style>
     <Style Selector="Grid.pick-row > :is(Control).row-note">
       <Setter Property="Grid.Row" Value="0" />
@@ -100,7 +100,7 @@
     <Style Selector="Border.row-rule">
       <Setter Property="IsVisible" Value="False" />
       <Setter Property="Height" Value="1" />
-      <Setter Property="Background" Value="{StaticResource HairlineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource HairlineBrush}" />
       <Setter Property="Margin" Value="0,10,0,4" />
     </Style>
     <Style Selector="Panel#EditorRoot.narrow Border.row-rule">
@@ -177,48 +177,48 @@
         <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6" VerticalAlignment="Center">
           <TextBlock x:Name="EditorTitle" Text="STAMMDATEN" Classes="display" FontSize="26" />
           <Border x:Name="DirtyDot" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="{StaticResource AmberWashBrush}" BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+                  Background="{DynamicResource AmberWashBrush}" BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                   Padding="8,3" IsVisible="{Binding IsDirty}">
             <TextBlock Text="Nicht gespeichert" FontSize="11" FontWeight="SemiBold"
-                       Foreground="{StaticResource AmberBrush}" />
+                       Foreground="{DynamicResource AmberBrush}" />
           </Border>
           <Border x:Name="FileErrorBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="{StaticResource ErrorWashBrush}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1" Padding="8,3"
+                  Background="{DynamicResource ErrorWashBrush}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding FileError, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock Text="{Binding FileError}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource ErrorBrush}" />
+            <TextBlock Text="{Binding FileError}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" />
           </Border>
           <!-- Hinweis, kein Fehler: Wachen/Funkrufnamen aus einer älteren Datei, zu denen kein
                Fahrzeug und keine Person gehört, werden nicht übernommen und hier benannt. -->
           <Border x:Name="FileNoticeBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="{StaticResource AmberWashBrush}" BorderBrush="{StaticResource AmberBrush}" BorderThickness="1" Padding="8,3"
+                  Background="{DynamicResource AmberWashBrush}" BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding FileNotice, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock Text="{Binding FileNotice}" FontSize="11" FontWeight="SemiBold"
-                       Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" MaxWidth="520" />
+                       Foreground="{DynamicResource AmberBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
           <!-- Fahrzeuge sind eindeutig (#76 follow-up): doppelte Funkrufnamen blockieren das
                Speichern, die Meldung nennt die Konflikte. -->
           <Border x:Name="VehicleConflictsBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="{StaticResource ErrorWashBrush}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1" Padding="8,3"
+                  Background="{DynamicResource ErrorWashBrush}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding VehicleConflicts, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock x:Name="VehicleConflictsText" Text="{Binding VehicleConflicts}" FontSize="11"
-                       FontWeight="SemiBold" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
+                       FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
           <!-- An address Lagebuch would refuse to open would be a dead button in the Kontakte tab.
                Same shape as the Funkrufname notice beside it: it names the person and blocks
                saving until the address is fixed. -->
           <Border x:Name="PersonnelConflictsBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="{StaticResource ErrorWashBrush}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1" Padding="8,3"
+                  Background="{DynamicResource ErrorWashBrush}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding PersonnelConflicts, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock Text="{Binding PersonnelConflicts}" FontSize="11" FontWeight="SemiBold"
-                       Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
+                       Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
           <!-- Messgase (#410): thresholds out of order would colour a Wohnung wrongly at the next
                Einsatz. Same shape as the notices beside it: it names the gas and blocks saving. -->
           <Border x:Name="GasConflictsBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="{StaticResource ErrorWashBrush}" BorderBrush="{StaticResource ErrorBrush}" BorderThickness="1" Padding="8,3"
+                  Background="{DynamicResource ErrorWashBrush}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding GasConflicts, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock Text="{Binding GasConflicts}" FontSize="11" FontWeight="SemiBold"
-                       Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
+                       Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
         </WrapPanel>
         <WrapPanel x:Name="EditorActions" Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
@@ -233,8 +233,8 @@
       <!-- Master-detail. Auto, not a literal 220: the rail's own width is a Style now, so a
            phone can widen it to the whole screen, and a hidden rail leaves an empty column. -->
       <Grid ColumnDefinitions="Auto,*">
-        <Border x:Name="CategoryRail" Grid.Column="0" Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+        <Border x:Name="CategoryRail" Grid.Column="0" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusMd}" Padding="6"
                 IsVisible="{Binding ShowCategories}">
           <DockPanel Classes="add-below">
@@ -249,7 +249,7 @@
                     Content="+ NEUE CHECKLISTE" HorizontalAlignment="Stretch"
                     Margin="0,6,0,0" Command="{Binding AddChecklistCommand}" />
             <Border DockPanel.Dock="Bottom" Height="1" Margin="0,8,0,0"
-                    Background="{StaticResource HairlineBrush}" />
+                    Background="{DynamicResource HairlineBrush}" />
 
             <!-- ONE scroll region for the whole rail. Two lists in a 220px column each scrolling
                  themselves is how the Checklisten ended up with their own scrollbar for a single
@@ -315,7 +315,7 @@
                   <Grid ColumnDefinitions="Auto,*" Margin="6,10,6,8">
                     <TextBlock Grid.Column="0" Text="AUF DIESEM GERÄT" Classes="overline" FontSize="10"
                                VerticalAlignment="Center" />
-                    <Border Grid.Column="1" Height="1" Background="{StaticResource HairlineBrush}"
+                    <Border Grid.Column="1" Height="1" Background="{DynamicResource HairlineBrush}"
                             VerticalAlignment="Center" Margin="10,0,0,0" />
                   </Grid>
                   <ListBox x:Name="DeviceSectionList"
@@ -334,12 +334,12 @@
                           <StackPanel Grid.Column="0">
                             <TextBlock Text="{Binding Title}" />
                             <TextBlock x:Name="MapPacksRailSummary" Text="{Binding RailSummary}" FontSize="12"
-                                       Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                       Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                           </StackPanel>
                           <!-- Says what sets it apart: it fetches data. Decorative; the summary
                                line carries the meaning for a screen reader. -->
                           <PathIcon Grid.Column="1" Width="16" Height="16" VerticalAlignment="Center"
-                                    Foreground="{StaticResource TextSecondaryBrush}"
+                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                     Data="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" />
                         </Grid>
                       </DataTemplate>
@@ -351,7 +351,7 @@
                 <Grid ColumnDefinitions="Auto,*" Margin="6,10,6,8">
                   <TextBlock Grid.Column="0" Text="CHECKLISTEN" Classes="overline" FontSize="10"
                              VerticalAlignment="Center" />
-                  <Border Grid.Column="1" Height="1" Background="{StaticResource HairlineBrush}"
+                  <Border Grid.Column="1" Height="1" Background="{DynamicResource HairlineBrush}"
                           VerticalAlignment="Center" Margin="10,0,0,0" />
                 </Grid>
 
@@ -385,8 +385,8 @@
           </DockPanel>
         </Border>
 
-        <Border Grid.Column="1" Background="{StaticResource FieldBrush}"
-                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+        <Border Grid.Column="1" Background="{DynamicResource FieldBrush}"
+                BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusMd}" Padding="16" ClipToBounds="True"
                 IsVisible="{Binding ShowDetail}">
           <DockPanel>
@@ -604,7 +604,7 @@
                   <TextBlock DockPanel.Dock="Top" Classes="overline" FontSize="10" Margin="0,0,0,4"
                              Text="REITER IM EINSATZ" />
                   <TextBlock DockPanel.Dock="Top" Margin="0,0,0,14" TextWrapping="Wrap"
-                             Foreground="{StaticResource TextSecondaryBrush}"
+                             Foreground="{DynamicResource TextSecondaryBrush}"
                              Text="Reihenfolge und Sichtbarkeit der Seitenleiste. Das ETB ist immer sichtbar." />
                   <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding Rows}">
@@ -649,7 +649,7 @@
                 <Grid x:Name="MapPacksPanel" RowDefinitions="*,*">
                   <ScrollViewer x:Name="MapPacksScroll" Classes.without-map="{Binding !HasInstalled}">
                     <StackPanel>
-                      <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"
+                      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
                                  Margin="0,0,0,12"
                                  Text="Kartenpakete liegen auf diesem Gerät, nicht in den Stammdaten. Jedes Gerät lädt seine eigenen; die Karte braucht danach kein Internet." />
 
@@ -660,7 +660,7 @@
                         <TextBlock Grid.Column="0" Text="KARTENPAKETE" Classes="overline" FontSize="10" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                           <TextBlock x:Name="MapCatalogLoading" Text="Liste wird geladen …" VerticalAlignment="Center"
-                                     Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                                     Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
                                      IsVisible="{Binding IsCatalogLoading}" />
                           <Button x:Name="LoadMapCatalogButton" Classes="ghost" Content="LISTE NEU LADEN"
                                   Command="{Binding LoadCatalogCommand}" />
@@ -671,7 +671,7 @@
                       <TextBlock x:Name="MapPacksStatus" Text="{Binding Status}" TextWrapping="Wrap"
                                  Margin="0,0,0,8" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       <TextBlock x:Name="NoMapPacksHint" Text="Noch kein Kartenpaket installiert."
-                                 Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8"
+                                 Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,8"
                                  IsVisible="{Binding !HasInstalled}" />
                       <ListBox x:Name="MapPackList" Margin="0,0,0,12"
                                AutomationProperties.Name="Kartenpakete"
@@ -699,22 +699,22 @@
                                 <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="2">
                                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                   <Border CornerRadius="{StaticResource RadiusSm}" Padding="6,1" VerticalAlignment="Center"
-                                          BorderBrush="{StaticResource ActiveBrush}" BorderThickness="1"
+                                          BorderBrush="{DynamicResource ActiveBrush}" BorderThickness="1"
                                           IsVisible="{Binding IsCurrent}">
                                     <TextBlock Text="Installiert" FontSize="11" FontWeight="SemiBold"
-                                               Foreground="{StaticResource ActiveBrush}" />
+                                               Foreground="{DynamicResource ActiveBrush}" />
                                   </Border>
                                   <Border CornerRadius="{StaticResource RadiusSm}" Padding="6,1" VerticalAlignment="Center"
-                                          BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+                                          BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                                           IsVisible="{Binding HasUpdate}">
                                     <TextBlock Text="Update verfügbar" FontSize="11" FontWeight="SemiBold"
-                                               Foreground="{StaticResource AmberBrush}" />
+                                               Foreground="{DynamicResource AmberBrush}" />
                                   </Border>
                                 </WrapPanel>
                                 <StackPanel IsVisible="{Binding ShowsDetail}">
-                                  <TextBlock Text="{Binding Detail}" Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                                  <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
                                              TextWrapping="Wrap" />
-                                  <TextBlock Text="{Binding UpdateReason}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"
+                                  <TextBlock Text="{Binding UpdateReason}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"
                                              TextWrapping="Wrap"
                                              IsVisible="{Binding UpdateReason, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 </StackPanel>
@@ -722,7 +722,7 @@
                                   <ProgressBar Grid.Column="0" Minimum="0" Maximum="1" Value="{Binding Progress}"
                                                VerticalAlignment="Center" AutomationProperties.Name="Fortschritt" />
                                   <TextBlock Grid.Column="1" Text="{Binding ProgressText}" Margin="10,0,0,0" FontSize="12"
-                                             Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                             Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                                 </Grid>
                               </StackPanel>
                               <!-- ReflectionBinding: the section's commands live on the ListBox's
@@ -751,7 +751,7 @@
 
                   <!-- A look at the selected pack. Only Ctrl+wheel zooms, so a wheel turned while
                        scrolling the list never zooms the map when the pointer drifts onto it. -->
-                  <Border Grid.Row="1" Margin="0,12,0,0" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+                  <Border Grid.Row="1" Margin="0,12,0,0" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
                           CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True"
                           IsVisible="{Binding HasInstalled}">
                     <Grid>
@@ -765,7 +765,7 @@
                                           ViewChangedCommand="{Binding Preview.ChangeViewCommand}" />
                       <!-- On the app's dark surface, so the buttons stand out against a light map. -->
                       <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Spacing="4"
-                                  Background="{StaticResource SurfaceRaisedBrush}">
+                                  Background="{DynamicResource SurfaceRaisedBrush}">
                         <Button Classes="icon-btn" ToolTip.Tip="Vergrößern" AutomationProperties.Name="Vergrößern"
                                 Command="{Binding Preview.ZoomInCommand}">
                           <PathIcon Data="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
@@ -781,14 +781,14 @@
                       </StackPanel>
                       <!-- A pack picked that is not on the device yet has nothing to show. -->
                       <Border x:Name="NoMapPreviewHint" HorizontalAlignment="Center" VerticalAlignment="Center"
-                              Background="{StaticResource SurfaceRaisedBrush}" CornerRadius="{StaticResource RadiusSm}"
+                              Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="{StaticResource RadiusSm}"
                               Padding="12,6" IsVisible="{Binding HasNoPreview}">
-                        <TextBlock Text="Vorschau nach dem Herunterladen." Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="Vorschau nach dem Herunterladen." Foreground="{DynamicResource TextSecondaryBrush}" />
                       </Border>
                       <!-- ODbL: every map drawn from OSM data names its source. -->
-                      <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="{StaticResource MapPaperBrush}" Padding="4,1">
+                      <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="{DynamicResource MapPaperBrush}" Padding="4,1">
                         <TextBlock x:Name="MapAttribution" Text="{Binding Preview.Attribution}" FontSize="10"
-                                   Foreground="{StaticResource MapPaperInkBrush}" TextWrapping="Wrap" />
+                                   Foreground="{DynamicResource MapPaperInkBrush}" TextWrapping="Wrap" />
                       </Border>
                     </Grid>
                   </Border>
@@ -830,7 +830,7 @@
                               <!-- Chevron affordance (#259), see OperatorPromptView for rationale. -->
                               <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Margin="0,0,9,0" IsHitTestVisible="False"
-                                        Foreground="{StaticResource TextMutedBrush}"
+                                        Foreground="{DynamicResource TextMutedBrush}"
                                         Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                             </Grid>
                             <!-- ReflectionBinding: the section commands live on the parent ItemsControl's
@@ -934,7 +934,7 @@
                                                Text="{Binding VehicleType}" />
                               <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Margin="0,0,9,0" IsHitTestVisible="False"
-                                        Foreground="{StaticResource TextMutedBrush}"
+                                        Foreground="{DynamicResource TextMutedBrush}"
                                         Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                             </Grid>
                             <!-- ReflectionBinding: see the Links rows. -->
@@ -1006,7 +1006,7 @@
                                 <!-- Chevron affordance (#259), see OperatorPromptView for rationale. -->
                                 <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           Margin="0,0,9,0" IsHitTestVisible="False"
-                                          Foreground="{StaticResource TextMutedBrush}"
+                                          Foreground="{DynamicResource TextMutedBrush}"
                                           Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                               </Grid>
                               <Grid Grid.Column="1" Margin="0,0,6,0">
@@ -1016,7 +1016,7 @@
                                                  Text="{Binding CallSign}" />
                                 <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           Margin="0,0,9,0" IsHitTestVisible="False"
-                                          Foreground="{StaticResource TextMutedBrush}"
+                                          Foreground="{DynamicResource TextMutedBrush}"
                                           Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                               </Grid>
                               <!-- The Fahrzeugtyp picks the taktisches Zeichen on the Lagekarte. Suggestions,
@@ -1028,7 +1028,7 @@
                                                  Text="{Binding VehicleType}" />
                                 <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           Margin="0,0,9,0" IsHitTestVisible="False"
-                                          Foreground="{StaticResource TextMutedBrush}"
+                                          Foreground="{DynamicResource TextMutedBrush}"
                                           Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                               </Grid>
                               <!-- The Fahrzeugtelefon: a vehicle with one is listed in the Kontakte tab. -->
@@ -1074,7 +1074,7 @@
                                                      Text="{Binding Wache}" />
                                     <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                               Margin="0,0,9,0" IsHitTestVisible="False"
-                                              Foreground="{StaticResource TextMutedBrush}"
+                                              Foreground="{DynamicResource TextMutedBrush}"
                                               Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                                   </Grid>
                                 </HeaderedContentControl>
@@ -1087,7 +1087,7 @@
                                                      Text="{Binding CallSign}" />
                                     <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                               Margin="0,0,9,0" IsHitTestVisible="False"
-                                              Foreground="{StaticResource TextMutedBrush}"
+                                              Foreground="{DynamicResource TextMutedBrush}"
                                               Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                                   </Grid>
                                 </HeaderedContentControl>
@@ -1113,7 +1113,7 @@
                                                      Text="{Binding VehicleType}" />
                                     <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                               Margin="0,0,9,0" IsHitTestVisible="False"
-                                              Foreground="{StaticResource TextMutedBrush}"
+                                              Foreground="{DynamicResource TextMutedBrush}"
                                               Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                                   </Grid>
                                 </HeaderedContentControl>
@@ -1174,7 +1174,7 @@
                                                Text="{Binding District}" />
                               <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Margin="0,0,9,0" IsHitTestVisible="False"
-                                        Foreground="{StaticResource TextMutedBrush}"
+                                        Foreground="{DynamicResource TextMutedBrush}"
                                         Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                             </Grid>
                             <TextBox Grid.Column="2" Margin="0,0,6,0" Text="{Binding PostalCode}"
@@ -1323,7 +1323,7 @@
                                                    AutomationProperties.Name="Einheit des Messgases" />
                                   <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                             Margin="0,0,9,0" IsHitTestVisible="False"
-                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Foreground="{DynamicResource TextMutedBrush}"
                                             Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                                 </Grid>
                               </StackPanel>
@@ -1718,7 +1718,7 @@
                                                Text="{Binding Category}" />
                               <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Margin="0,0,9,0" IsHitTestVisible="False"
-                                        Foreground="{StaticResource TextMutedBrush}"
+                                        Foreground="{DynamicResource TextMutedBrush}"
                                         Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                             </Grid>
                             <CheckBox Grid.Column="3" IsChecked="{Binding ForEtb}"

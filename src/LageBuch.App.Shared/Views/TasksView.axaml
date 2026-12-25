@@ -16,17 +16,17 @@
       <Setter Property="Orientation" Value="Horizontal" />
     </Style>
     <Style Selector="TextBlock.prio-high">
-      <Setter Property="Foreground" Value="{StaticResource SignalBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SignalBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="TextBlock.prio-medium">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
     </Style>
     <Style Selector="TextBlock.prio-low">
-      <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="TextBlock.due">
-      <Setter Property="Foreground" Value="{StaticResource SignalBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SignalBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
@@ -115,7 +115,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddTaskCommand}"
             b:EntryForm.FirstField="{Binding #ImportanceBox}"
-            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. -->
@@ -181,7 +181,7 @@
          keyboard contract (#538) as an inline panel, as the ETB's does; closing hands focus back
          to the row's pencil. -->
     <Border KeyboardNavigation.TabIndex="2" DockPanel.Dock="Bottom" x:Name="TaskEditPanel" Margin="0,16,0,0"
-            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14"
             IsVisible="{Binding IsEditing}"
             b:Overlay.IsInline="True"
@@ -253,7 +253,7 @@
     </Border>
 
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
-    <Border x:Name="TasksGridPanel" Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+    <Border x:Name="TasksGridPanel" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <DataGrid x:Name="TasksGrid" b:GridCopy.IsEnabled="True" b:RowKeys.IsEnabled="True" b:SelectedRowTab.IsEnabled="True" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedTask}"
                 IsReadOnly="{Binding IsReadOnly}" CanUserSortColumns="False">
@@ -305,8 +305,7 @@
               <DataTemplate x:DataType="vm:TaskRow">
                 <StackPanel Orientation="Vertical" Margin="6,4" Spacing="1">
                   <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding CreatedDisplay}" Classes="overline" FontSize="9"
-                             Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock Text="{Binding CreatedDisplay}" Classes="overline" FontSize="9" />
                 </StackPanel>
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
@@ -332,7 +331,7 @@
          task text is the body, and Wichtigkeit/Dringlichkeit/Timer keep the colours they carry in
          the grid — an overdue timer has to stay signal red wherever it is read. -->
     <Border x:Name="TasksCardPanel" Classes="narrow-only"
-            Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <ItemsControl x:Name="TasksCards" b:RowKeys.IsEnabled="True" ItemsSource="{Binding Rows}" Margin="8">
@@ -352,7 +351,7 @@
                             AutomationProperties.Name="Aufgabe erledigt" />
                   <StackPanel Grid.Column="1" Spacing="4">
                     <TextBlock Text="{Binding Text}" TextWrapping="Wrap"
-                               Foreground="{StaticResource TextPrimaryBrush}" />
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
                     <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="2">
                       <TextBlock Text="{Binding ImportanceLabel}"
                                  Classes.prio-high="{Binding IsImportanceHigh}"
@@ -367,8 +366,7 @@
                     <TextBlock Text="{Binding Assignee}" Classes="secondary" FontSize="13"
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding CreatedDisplay}" Classes="overline" FontSize="9"
-                               TextWrapping="Wrap"
-                               Foreground="{StaticResource TextSecondaryBrush}" />
+                               TextWrapping="Wrap" />
                   </StackPanel>
                 </Grid>
               </Border>

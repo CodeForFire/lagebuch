@@ -9,16 +9,16 @@
        screen. Avalonia centres a Stretch element that MaxWidth has made narrower than its
        slot, so a wide window looks exactly as it did. The scrim inset drops 40 -> 16 for the
        same reason; on a desktop the card never comes near either. -->
-  <Border Background="{StaticResource ScrimBrush}" Padding="16"
+  <Border Background="{DynamicResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CloseCommand}" b:Overlay.InitialFocus="{Binding #CloseButton}">
     <Border MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Stretch"
-            Background="{StaticResource SurfaceRaisedBrush}"
-            BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusLg}"
             BoxShadow="{StaticResource OverlayShadow}">
       <DockPanel>
         <!-- Accent header strip -->
-        <Border DockPanel.Dock="Top" Height="4" Background="{StaticResource SignalGradientBrush}"
+        <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}"
                 CornerRadius="12,12,0,0" />
         <!-- The card is tall enough to exceed the window's MinHeight of 600, where
              the overlay's own padding leaves ~520 px. Scroll rather than clip SCHLIESSEN off the
@@ -70,7 +70,7 @@
                      RenderOptions.BitmapInterpolationMode="HighQuality"
                      Width="30" Height="30" Stretch="Uniform" VerticalAlignment="Center" />
               <StackPanel VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="Ein Projekt von CodeForFire" Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="Ein Projekt von CodeForFire" Foreground="{DynamicResource TextPrimaryBrush}" />
                 <Button x:Name="RepoLink" Classes="ghost" Padding="0" HorizontalAlignment="Left"
                         Content="{Binding RepositoryUrl}" Command="{Binding OpenRepositoryCommand}" />
               </StackPanel>
@@ -97,7 +97,7 @@
                            TextWrapping="Wrap" Classes="secondary" Classes.muted="{Binding IsAlarmMuted}">
                   <TextBlock.Styles>
                     <Style Selector="TextBlock.muted">
-                      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+                      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
                       <Setter Property="FontWeight" Value="SemiBold" />
                     </Style>
                   </TextBlock.Styles>
@@ -110,7 +110,7 @@
                          IsVisible="{Binding SoundTestResult, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <TextBlock.Styles>
                   <Style Selector="TextBlock.failed">
-                    <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
                     <Setter Property="FontWeight" Value="SemiBold" />
                   </Style>
                 </TextBlock.Styles>
@@ -118,17 +118,17 @@
             </StackPanel>
 
             <!-- Open failure banner: same shape as Links' ErrorBanner -->
-            <Border Background="{StaticResource AmberWashBrush}" Margin="0,4,0,0"
-                    BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+            <Border Background="{DynamicResource AmberWashBrush}" Margin="0,4,0,0"
+                    BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                     CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
                     IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
               <Grid ColumnDefinitions="Auto,*">
                 <PathIcon x:Name="ErrorIcon"
                           Grid.Column="0" Width="15" Height="15" VerticalAlignment="Top" Margin="0,0,12,0"
-                          Foreground="{StaticResource AmberBrush}"
+                          Foreground="{DynamicResource AmberBrush}"
                           Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
                 <TextBlock Grid.Column="1" Text="{Binding ErrorMessage}"
-                           FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource AmberBrush}" />
+                           FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource AmberBrush}" />
               </Grid>
             </Border>
 

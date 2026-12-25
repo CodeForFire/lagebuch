@@ -14,17 +14,17 @@
     <Style Selector="TextBlock.pressureError">
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.pressureWarning">
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="NumericUpDown#PressureInput.invalid">
-      <Setter Property="BorderBrush" Value="{StaticResource ErrorBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
     </Style>
     <Style Selector="AutoCompleteBox#CallSignBox">
       <Setter Property="Width" Value="140" />
@@ -43,13 +43,13 @@
     </Style>
 
     <Style Selector="TextBlock.scbaStatus">
-      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="TextBlock.scbaStatus.alarm">
-      <Setter Property="Foreground" Value="{StaticResource SignalBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SignalBrush}" />
     </Style>
     <Style Selector="TextBlock.scbaStatus.control">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
     </Style>
 
     <!-- An alarming Trupp is the row the Atemschutzüberwacher has to find in a second, so the
@@ -58,18 +58,18 @@
          hue here, or the app-wide neutral fills would mask the alarm on exactly the row someone
          just jumped to; the selected fill still reads red text at 4.2:1, the hover at 4.5:1. -->
     <Style Selector="DataGrid#TruppGrid DataGridRow.alarm /template/ Rectangle#BackgroundRectangle">
-      <Setter Property="Fill" Value="{StaticResource SignalWashBrush}" />
+      <Setter Property="Fill" Value="{DynamicResource SignalWashBrush}" />
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="DataGrid#TruppGrid DataGridRow.alarm:pointerover /template/ Rectangle#BackgroundRectangle">
-      <Setter Property="Fill" Value="{StaticResource AlarmRowHoverBrush}" />
+      <Setter Property="Fill" Value="{DynamicResource AlarmRowHoverBrush}" />
     </Style>
     <Style Selector="DataGrid#TruppGrid DataGridRow.alarm:selected /template/ Rectangle#BackgroundRectangle">
-      <Setter Property="Fill" Value="{StaticResource AlarmRowSelectedBrush}" />
+      <Setter Property="Fill" Value="{DynamicResource AlarmRowSelectedBrush}" />
     </Style>
     <Style Selector="Border.row-card.alarm">
-      <Setter Property="Background" Value="{StaticResource SignalWashBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource SignalBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SignalWashBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SignalBrush}" />
       <Setter Property="BorderThickness" Value="4,1,1,1" />
     </Style>
     <!-- WrapPanel has no ItemSpacing/LineSpacing in Avalonia 11, so the dock spaces its children. -->
@@ -79,7 +79,7 @@
     <!-- Field label inside a stacked cell. Small and dim so the value still reads first. -->
     <Style Selector="TextBlock.cellLabel">
       <Setter Property="FontSize" Value="10.5" />
-      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Margin" Value="0,0,6,0" />
     </Style>
@@ -146,7 +146,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddTruppCommand}"
             b:EntryForm.FirstField="{Binding #CallSignBox}"
-            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. -->
@@ -262,7 +262,7 @@
     </Border>
 
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0">
-    <Border x:Name="ScbaGridPanel" Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+    <Border x:Name="ScbaGridPanel" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <!-- Rows size to their content here, unlike the other grids. A Trupp is two people, or three
            where its Trupp-Typ calls for it, each on its own line, so the shared 40px RowHeight from
@@ -374,7 +374,7 @@
                     </Button>
                   </StackPanel>
                   <TextBlock x:Name="SafetyTruppHintText" Text="{Binding SafetyTruppHint}"
-                             FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AmberBrush}"
+                             FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
                              TextWrapping="Wrap" IsVisible="{Binding HasSafetyTruppHint}" />
                 </StackPanel>
               </DataTemplate>
@@ -504,7 +504,7 @@
          whether the crew has to turn around now — and keeps the alarm colouring it has in the
          grid. Everything else follows in the order it gets read out over the radio. -->
     <Border x:Name="ScbaCardPanel" Classes="narrow-only"
-            Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <ItemsControl x:Name="ScbaCards" ItemsSource="{Binding Trupps}" Margin="8">
@@ -515,7 +515,7 @@
                   <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                     <TextBlock Grid.Column="0" Text="{Binding DisplayName}" VerticalAlignment="Center"
                                FontWeight="SemiBold" TextWrapping="Wrap"
-                               Foreground="{StaticResource TextPrimaryBrush}" />
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
                     <!-- The grid's Trupp-Art picker (#835); no x:Name, as with the Sicherheitstrupp
                          picker below, so the grid's TruppTypeButton stays unambiguous in tests. -->
                     <Button Grid.Column="1" Classes="icon-btn card-action" VerticalAlignment="Center"
@@ -623,7 +623,7 @@
                     </Button>
                   </StackPanel>
                   <TextBlock Text="{Binding SafetyTruppHint}"
-                             FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AmberBrush}"
+                             FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
                              TextWrapping="Wrap" IsVisible="{Binding HasSafetyTruppHint}" />
 
                   <!-- The Druckkontrolle input, its Ort, and whatever the Trupp's state allows next. -->

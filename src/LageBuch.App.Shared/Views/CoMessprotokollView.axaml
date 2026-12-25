@@ -11,31 +11,31 @@
   <UserControl.Styles>
     <!-- A unit tile's edge, bar and glyph carry its status. -->
     <Style Selector="Border.dwelling">
-      <Setter Property="BorderBrush" Value="{StaticResource DwellingOpenBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DwellingOpenBrush}" />
     </Style>
     <Style Selector="Border.dwelling Border#StatusBar">
-      <Setter Property="Background" Value="{StaticResource DwellingOpenBrush}" />
+      <Setter Property="Background" Value="{DynamicResource DwellingOpenBrush}" />
     </Style>
     <Style Selector="Border.dwelling TextBlock.dwelling-glyph">
-      <Setter Property="Foreground" Value="{StaticResource DwellingOpenBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DwellingOpenBrush}" />
     </Style>
     <Style Selector="Border.dwelling.searched">
-      <Setter Property="BorderBrush" Value="{StaticResource DwellingSearchedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DwellingSearchedBrush}" />
     </Style>
     <Style Selector="Border.dwelling.searched Border#StatusBar">
-      <Setter Property="Background" Value="{StaticResource DwellingSearchedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource DwellingSearchedBrush}" />
     </Style>
     <Style Selector="Border.dwelling.searched TextBlock.dwelling-glyph">
-      <Setter Property="Foreground" Value="{StaticResource DwellingSearchedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DwellingSearchedBrush}" />
     </Style>
     <Style Selector="Border.dwelling.affected">
-      <Setter Property="BorderBrush" Value="{StaticResource DwellingAffectedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DwellingAffectedBrush}" />
     </Style>
     <Style Selector="Border.dwelling.affected Border#StatusBar">
-      <Setter Property="Background" Value="{StaticResource DwellingAffectedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource DwellingAffectedBrush}" />
     </Style>
     <Style Selector="Border.dwelling.affected TextBlock.dwelling-glyph">
-      <Setter Property="Foreground" Value="{StaticResource DwellingAffectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource DwellingAffectedBrush}" />
     </Style>
     <!-- Wide defaults for everything the narrow styles below re-sizes. Each has to be a Style and
          not an attribute on the control: a local value in XAML outranks a Style setter. -->
@@ -78,11 +78,11 @@
          most alarming color in the app on a chip that only says "this list is filtered". A raised
          surface plus brighter text carries "selected" without borrowing a status color. -->
     <Style Selector="Button.chipon /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource SurfaceTopBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource TextSecondaryBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceTopBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
     <Style Selector="Button.chipon">
-      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
 
     <!-- ppm danger coloring: independent of Status (search progress), so a lethal reading must
@@ -91,27 +91,27 @@
          SignalBrush so it's visibly a step below Lethal, which gets the full alarm red plus
          weight. -->
     <Style Selector="TextBlock.coValue, SelectableTextBlock.coValue">
-      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="TextBlock.coValue.elevated, SelectableTextBlock.coValue.elevated">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
     </Style>
     <Style Selector="TextBlock.coValue.dangerous, SelectableTextBlock.coValue.dangerous">
-      <Setter Property="Foreground" Value="{StaticResource SignalHotBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SignalHotBrush}" />
     </Style>
     <Style Selector="TextBlock.coValue.lethal, SelectableTextBlock.coValue.lethal">
-      <Setter Property="Foreground" Value="{StaticResource SignalBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SignalBrush}" />
       <Setter Property="FontWeight" Value="Bold" />
     </Style>
     <!-- The same bands on a gas input in the sidebar (#410), so the danger shows before FERTIG. -->
     <Style Selector="NumericUpDown.gasValue.elevated">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
     </Style>
     <Style Selector="NumericUpDown.gasValue.dangerous">
-      <Setter Property="Foreground" Value="{StaticResource SignalHotBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SignalHotBrush}" />
     </Style>
     <Style Selector="NumericUpDown.gasValue.lethal">
-      <Setter Property="Foreground" Value="{StaticResource SignalBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SignalBrush}" />
       <Setter Property="FontWeight" Value="Bold" />
     </Style>
   </UserControl.Styles>
@@ -132,7 +132,7 @@
          action but structure editing, so UG/OG HINZUFÜGEN moved out of here and into the STRUKTUR
          toolbar alongside the per-floor Wohnungen counts (#265). -->
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="8" x:Name="InputDock" DockPanel.Dock="Bottom" Margin="0,16,0,0"
-            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
         <HeaderedContentControl Classes="field" Header="HAUS">
@@ -151,7 +151,7 @@
                 Command="{Binding RemoveBuildingCommand}"
                 IsEnabled="{Binding CanModify}"
                 VerticalAlignment="Bottom" Margin="0,0,0,1" />
-        <Border Width="1" Background="{StaticResource HairlineBrush}" Margin="4,2" />
+        <Border Width="1" Background="{DynamicResource HairlineBrush}" Margin="4,2" />
         <Button x:Name="AddBuildingButton" Classes="signal" Content="HAUS HINZUFÜGEN"
                 Command="{Binding AddBuildingCommand}"
                 IsEnabled="{Binding !IsReadOnly}"
@@ -167,8 +167,8 @@
             b:Overlay.IsInline="True"
             b:Overlay.CancelCommand="{Binding CancelAddBuildingCommand}" b:Overlay.PrimaryCommand="{Binding ConfirmAddBuildingCommand}"
             b:Overlay.InitialFocus="{Binding #NewBuildingNameBox}"
-            Background="{StaticResource PanelBrush}"
-            BorderBrush="{StaticResource HairlineBrush}"
+            Background="{DynamicResource PanelBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}"
             Padding="14">
@@ -217,8 +217,8 @@
             b:Overlay.CancelCommand="{Binding CancelRemoveBuildingCommand}"
             b:Overlay.InitialFocus="{Binding #CancelRemoveBuildingButton}"
             b:Overlay.FallbackFocus="{Binding #AddBuildingButton}"
-            Background="{StaticResource PanelBrush}" 
-            BorderBrush="{StaticResource HairlineBrush}" 
+            Background="{DynamicResource PanelBrush}" 
+            BorderBrush="{DynamicResource HairlineBrush}" 
             BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" 
             Padding="14" Margin="0,0,0,14">
@@ -243,8 +243,8 @@
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1" x:Name="ApartmentRemovalPanel"
             DockPanel.Dock="Top"
             IsVisible="{Binding IsApartmentRemovalOpen}"
-            Background="{StaticResource PanelBrush}"
-            BorderBrush="{StaticResource HairlineBrush}"
+            Background="{DynamicResource PanelBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}"
             Padding="14" Margin="0,0,0,14">
@@ -268,10 +268,10 @@
                     <!-- Amber, not the red signal colour: red means "Person(en) betroffen" on
                          every tile below, and this only says "something would be lost here". -->
                     <TextBlock Text="{Binding Contents}" FontSize="11" VerticalAlignment="Center"
-                               Foreground="{StaticResource AmberBrush}"
+                               Foreground="{DynamicResource AmberBrush}"
                                IsVisible="{Binding CarriesData}" />
                     <TextBlock Text="{Binding Contents}" FontSize="11" VerticalAlignment="Center"
-                               Foreground="{StaticResource TextMutedBrush}"
+                               Foreground="{DynamicResource TextMutedBrush}"
                                IsVisible="{Binding !CarriesData}" />
                   </StackPanel>
                 </CheckBox>
@@ -280,7 +280,7 @@
           </ItemsControl>
         </ScrollViewer>
         <TextBlock Text="{Binding SelectionLabel}" FontSize="11"
-                   Foreground="{StaticResource TextSecondaryBrush}" />
+                   Foreground="{DynamicResource TextSecondaryBrush}" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Button x:Name="ConfirmApartmentRemovalButton" Classes="signal" Content="ENTFERNEN"
                   IsEnabled="{Binding CanConfirm}"
@@ -294,7 +294,7 @@
     <!-- Empty state -->
     <TextBlock DockPanel.Dock="Top"
                Text="Keine Häuser erfasst. Klicken Sie auf „HAUS HINZUFÜGEN“, um zu beginnen."
-               Foreground="{StaticResource TextMutedBrush}"
+               Foreground="{DynamicResource TextMutedBrush}"
                IsVisible="{Binding !HasBuildings}"
                Margin="0,20,0,0" HorizontalAlignment="Center" />
 
@@ -307,8 +307,8 @@
             b:Overlay.IsInline="True"
             b:Overlay.CancelCommand="{Binding CloseEditorCommand}"
             b:Overlay.FallbackFocus="{Binding #BuildingBox}"
-            Background="{StaticResource PanelBrush}"
-            BorderBrush="{StaticResource HairlineBrush}"
+            Background="{DynamicResource PanelBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}"
             BorderThickness="1,0,0,0"
             Padding="16"
             IsEnabled="{Binding !IsReadOnly}">
@@ -344,7 +344,7 @@
                 b:Overlay.IsInline="True"
                 b:Overlay.CancelCommand="{Binding CancelDiscardEditorCommand}"
                 b:Overlay.InitialFocus="{Binding #CancelDiscardEditorButton}"
-                BorderBrush="{StaticResource HairlineBrush}"
+                BorderBrush="{DynamicResource HairlineBrush}"
                 BorderThickness="0,1,0,0"
                 Padding="0,12,0,0" Margin="0,12,0,0">
           <StackPanel Spacing="8">
@@ -375,13 +375,13 @@
             <!-- Status buttons -->
             <TextBlock Text="STATUS" Classes="overline" FontSize="10" />
             <StackPanel Spacing="8">
-              <Button Background="{StaticResource DwellingOpenBrush}" Content="Noch nicht abgesucht"
+              <Button Background="{DynamicResource DwellingOpenBrush}" Content="Noch nicht abgesucht"
                       HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
                       Command="{Binding SetEditorStatusNotSearchedCommand}" />
-              <Button Background="{StaticResource DwellingSearchedBrush}" Content="Abgesucht – keine Personen"
+              <Button Background="{DynamicResource DwellingSearchedBrush}" Content="Abgesucht – keine Personen"
                       HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
                       Command="{Binding SetEditorStatusSearchedCommand}" />
-              <Button Background="{StaticResource DwellingAffectedBrush}" Content="Person(en) betroffen"
+              <Button Background="{DynamicResource DwellingAffectedBrush}" Content="Person(en) betroffen"
                       HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
                       Command="{Binding SetEditorStatusAffectedCommand}" />
             </StackPanel>
@@ -422,7 +422,7 @@
                                    AutomationProperties.Name="{Binding AccessibleName}">
                       <NumericUpDown.InnerRightContent>
                         <TextBlock Text="{Binding Unit}" VerticalAlignment="Center" Margin="0,0,8,0"
-                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                       </NumericUpDown.InnerRightContent>
                     </NumericUpDown>
                     <!-- Caution about a likely typo (e.g. 9999 vs 999), not a severity warning; deliberately
@@ -430,7 +430,7 @@
                          still commits it. -->
                     <TextBlock Text="⚠ Ungewöhnlich hoher Wert – bitte auf Tippfehler prüfen"
                                FontSize="10" TextWrapping="Wrap"
-                               Foreground="{StaticResource AmberBrush}"
+                               Foreground="{DynamicResource AmberBrush}"
                                IsVisible="{Binding IsImplausible}" />
                   </StackPanel>
                 </DataTemplate>
@@ -471,11 +471,11 @@
                       </Grid.ColumnDefinitions>
                       <SelectableTextBlock Grid.Column="0" Text="{Binding Time}"
                                  FontFamily="{StaticResource MonoFont}" FontSize="11"
-                                 Foreground="{StaticResource TextMutedBrush}" Margin="0,0,8,0" />
+                                 Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,8,0" />
                       <SelectableTextBlock Grid.Column="1" Text="{Binding Gas}"
                                  FontFamily="{StaticResource MonoFont}" FontSize="11"
                                  IsVisible="{Binding Gas, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                 Foreground="{StaticResource TextMutedBrush}" Margin="0,0,6,0" />
+                                 Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,6,0" />
                       <SelectableTextBlock Grid.Column="2" Text="{Binding Value}"
                                  FontFamily="{StaticResource MonoFont}" FontSize="11"
                                  Classes="coValue"
@@ -486,7 +486,7 @@
                                  FontSize="10" Margin="8,0,0,0"
                                  VerticalAlignment="Center"
                                  TextTrimming="CharacterEllipsis"
-                                 Foreground="{StaticResource TextMutedBrush}" />
+                                 Foreground="{DynamicResource TextMutedBrush}" />
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -559,17 +559,17 @@
         <StackPanel Grid.Column="0" Spacing="6">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <SelectableTextBlock x:Name="CoBuildingName" Text="{Binding SelectedBuildingName}" FontWeight="SemiBold" FontSize="14"
-                       Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                       Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
             <SelectableTextBlock x:Name="CoSummaryLine" Text="{Binding SummaryLine}" FontSize="12"
-                       Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
           </StackPanel>
           <!-- Segmented, not a single percentage: "wie viel ist erledigt" and "wie viel ist
                betroffen" are different questions and the red segment must never be mistaken for
                progress. -->
           <StackPanel Orientation="Horizontal" Height="6">
-            <Border Width="{Binding SearchedBarWidth}" Background="{StaticResource DwellingSearchedBrush}" CornerRadius="3,0,0,3" />
-            <Border Width="{Binding AffectedBarWidth}" Background="{StaticResource DwellingAffectedBrush}" />
-            <Border Width="{Binding OpenBarWidth}" Background="{StaticResource DwellingTrackBrush}" CornerRadius="0,3,3,0" />
+            <Border Width="{Binding SearchedBarWidth}" Background="{DynamicResource DwellingSearchedBrush}" CornerRadius="3,0,0,3" />
+            <Border Width="{Binding AffectedBarWidth}" Background="{DynamicResource DwellingAffectedBrush}" />
+            <Border Width="{Binding OpenBarWidth}" Background="{DynamicResource DwellingTrackBrush}" CornerRadius="0,3,3,0" />
           </StackPanel>
         </StackPanel>
 
@@ -580,7 +580,7 @@
                   Classes.chipon="{Binding IsFilterOpen}" />
           <Button Content="BETROFFEN" FontSize="11" Command="{Binding ShowAffectedCommand}"
                   Classes.chipon="{Binding IsFilterAffected}" />
-          <Border Width="1" Background="{StaticResource HairlineBrush}" Margin="4,2" />
+          <Border Width="1" Background="{DynamicResource HairlineBrush}" Margin="4,2" />
           <!-- Structure editing is a setup job, not a measuring job: the per-floor count spinners
                only appear while this is on, so they aren't sitting between the crew and the tiles
                for the rest of the incident. -->
@@ -595,7 +595,7 @@
          (describing the building), done once at the start; keeping them out of the way for the
          rest of the incident is the whole point of the mode. -->
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="4" DockPanel.Dock="Top" IsVisible="{Binding IsStructureMode}" Margin="0,0,0,12"
-            Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="12,10">
       <!-- A WrapPanel, not a horizontal StackPanel: four buttons no longer fit a phone's width. -->
       <WrapPanel ItemSpacing="8" LineSpacing="8">
@@ -625,8 +625,8 @@
             b:Overlay.IsInline="True"
             b:Overlay.CancelCommand="{Binding CancelFloorRemovalCommand}"
             b:Overlay.InitialFocus="{Binding #CancelFloorRemovalButton}"
-            Background="{StaticResource PanelBrush}"
-            BorderBrush="{StaticResource HairlineBrush}"
+            Background="{DynamicResource PanelBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}"
             BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}"
             Padding="14" Margin="0,0,0,12">
@@ -639,7 +639,7 @@
               <DataTemplate x:DataType="x:String">
                 <!-- Amber, as in the Wohnungen picker: red means "Person(en) betroffen" below. -->
                 <TextBlock Text="{Binding}" FontSize="11" TextWrapping="Wrap"
-                           Foreground="{StaticResource AmberBrush}" />
+                           Foreground="{DynamicResource AmberBrush}" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -681,7 +681,7 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:FloorRowViewModel">
-            <Border BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1"
+            <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1"
                     Padding="0,8,0,10">
               <Grid ColumnDefinitions="Auto,*">
                 <!-- Floor gutter: label, its Nutzung (FloorDescriptions) and this floor's own
@@ -689,20 +689,20 @@
                      (see the top of this file), so a phone can narrow it. -->
                 <StackPanel Grid.Column="0" Classes="floor-gutter" Spacing="1" Margin="0,0,10,0">
                   <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="13"
-                             Foreground="{StaticResource TextPrimaryBrush}" />
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
                   <!-- TextSecondary, not TextMuted: muted is a semi-transparent token meant for
                        disabled text, and the floor's Nutzung ("Läden", "Kellerabteile") is the
                        context that tells a crew what kind of units they're looking at. -->
                   <TextBlock Text="{Binding Description}" FontSize="10"
-                             Foreground="{StaticResource TextSecondaryBrush}"
+                             Foreground="{DynamicResource TextSecondaryBrush}"
                              TextTrimming="CharacterEllipsis" />
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <TextBlock Text="{Binding ProgressLabel}" FontSize="11"
                                FontFamily="{StaticResource MonoFont}"
-                               Foreground="{StaticResource TextSecondaryBrush}" />
-                    <TextBlock Text="&#x2713;" FontSize="11" Foreground="{StaticResource DwellingSearchedBrush}"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="&#x2713;" FontSize="11" Foreground="{DynamicResource DwellingSearchedBrush}"
                                IsVisible="{Binding IsComplete}" />
-                    <TextBlock Text="&#x2297;" FontSize="11" Foreground="{StaticResource DwellingAffectedBrush}"
+                    <TextBlock Text="&#x2297;" FontSize="11" Foreground="{DynamicResource DwellingAffectedBrush}"
                                IsVisible="{Binding HasAffected}" />
                   </StackPanel>
                   <!-- ClipValueToMinMax for the same reason CoValueInput has it: without it a
@@ -775,7 +775,7 @@
                         <Border x:Name="UnitTile" Height="62" CornerRadius="5" HorizontalAlignment="Stretch"
                                 Classes="dwelling" Classes.searched="{Binding IsSearched}" Classes.affected="{Binding IsAffected}"
                                 BorderThickness="1"
-                                Background="{StaticResource SurfaceRaisedBrush}"
+                                Background="{DynamicResource SurfaceRaisedBrush}"
                                 ClipToBounds="True">
                           <Grid ColumnDefinitions="3,*">
                             <Border x:Name="StatusBar" Grid.Column="0" />
@@ -783,7 +783,7 @@
                                   Margin="6,4">
                               <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
                                          Text="{Binding Label}" FontSize="10" FontWeight="SemiBold"
-                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
                                          TextTrimming="CharacterEllipsis" />
                               <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Spacing="4">
                                 <TextBlock Text="{Binding StatusGlyph}" FontFamily="{StaticResource MonoFont}"
@@ -807,14 +807,14 @@
                               <!-- Capped and trimmed: a long Schlüsselnummer must not squeeze the ppm
                                    out of the Auto column. The tooltip carries it in full. -->
                               <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding KeyDisplay}" FontSize="10"
-                                         Margin="4,0,0,0" Foreground="{StaticResource TextSecondaryBrush}"
+                                         Margin="4,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
                                          MaxWidth="52" TextTrimming="CharacterEllipsis" />
                               <!-- Who lives there. Belongs on the tile, not only in the tooltip:
                                    the crew reads the whole matrix at a glance, and a name that
                                    needs a hover to reveal is not displayed at all for that job. -->
                               <TextBlock x:Name="UnitResident" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
                                          Text="{Binding ResidentName}" FontSize="10"
-                                         Foreground="{StaticResource TextSecondaryBrush}"
+                                         Foreground="{DynamicResource TextSecondaryBrush}"
                                          TextTrimming="CharacterEllipsis" />
                             </Grid>
                           </Grid>
