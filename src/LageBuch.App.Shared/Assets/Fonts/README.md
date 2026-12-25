@@ -1,5 +1,9 @@
 # Bundled fonts
 
+The font files and `OFL.txt` are copies from
+[`CodeForFire/brand`](https://github.com/CodeForFire/brand), listed in
+`brand.json`. Replace them there, not here: CI fails on an edited copy.
+
 All fonts below are licensed under the **SIL Open Font License, Version 1.1**
 (<https://openfontlicense.org/>), which permits bundling and redistribution
 within an application. Each family retains its own copyright and Reserved Font

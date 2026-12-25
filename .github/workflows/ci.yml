@@ -129,7 +129,7 @@ jobs:
       - name: Test
         run: dotnet test ${{ matrix.solution }} --configuration Release --no-build --verbosity normal
 
-  # Fonts are copies from CodeForFire/brand, pinned in brand.json. This fails if
+  # The files listed in brand.json are copies from CodeForFire/brand. This fails if
   # somebody edited one here; AGENTS.md, "Brand files", says how to change them.
   brand-files:
     name: brand files

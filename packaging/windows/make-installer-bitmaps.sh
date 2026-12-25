@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Renders the two bitmaps the MSI's dialogs show from the app icon, so the installer looks like
-# Lagebuch instead of WiX's placeholders. Rerun when icon.svg changes and commit the output:
+# Lagebuch instead of WiX's placeholders. Rerun when icon.svg or icon-small.svg changes and commit the output:
 #
 #   packaging/windows/make-installer-bitmaps.sh
 #
@@ -10,14 +10,14 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-svg="$here/../../src/LageBuch.App/Assets/icon.svg"
+assets="$here/../../src/LageBuch.App/Assets"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-rsvg-convert -w 120 -h 120 "$svg" -o "$work/icon-120.png"
-rsvg-convert -w 44 -h 44 "$svg" -o "$work/icon-44.png"
+rsvg-convert -w 120 -h 120 "$assets/icon.svg" -o "$work/icon-120.png"
+rsvg-convert -w 44 -h 44 "$assets/icon-small.svg" -o "$work/icon-44.png"
 
-# Dark left panel in the app's own background colours, the flame centred on it, white beyond.
+# Dark left panel in the app's own background colours, the icon centred on it, white beyond.
 magick -size 493x312 xc:white \
   \( -size 164x312 gradient:'#141A24-#0B0E13' \) -geometry +0+0 -composite \
   \( -size 4x312 xc:'#FF3D2E' \) -geometry +164+0 -composite \

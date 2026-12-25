@@ -437,7 +437,7 @@ reproducible instead of being retyped from memory each time:
 | | Where | Regenerate |
 |---|---|---|
 | Text — name, short and full description, reviewer notes | [`docs/play/listing-de-DE.md`](play/listing-de-DE.md) | by hand; `make play-listing-check` |
-| Icon, 512x512, 32-bit | `docs/play/icon-512.png` | `make logo-assets` |
+| Icon, 512x512 | `docs/play/icon-512.png` | `scripts/brand-sync.py`, see `brand.json` |
 | Feature graphic, 1024x500, no alpha | `docs/play/feature-graphic-1024x500.png` | `make logo-assets` |
 | Screenshots, 1920x1080 | `docs/play/screenshots/*.png` | `make play-screenshots` |
 
@@ -445,17 +445,11 @@ reproducible instead of being retyped from memory each time:
 truncates silently rather than warning — and greps the text for the wording in
 *What the listing must not say* below. Run it before pasting.
 
-Two things about these assets are deliberate and easy to undo by accident:
-
-- **The icon is the text-free emblem, not the full badge.** The badge carries a
-  wordmark, a tagline and a `github.com` URL. At the 48-192 px Play actually
-  renders an icon, that is unreadable, and Play's icon guidance disallows
-  promotional text and URLs. The badge is right for the feature graphic, where it
-  is large enough to read, and wrong for the icon.
-- **Neither image goes through `shrink()`** in `build-logo-assets.sh`. That
-  function quantises to 256 colours, which turns the output into an 8-bit palette
-  PNG; Play specifies a 32-bit icon. It is why `docs/logo/lagebuch-logo.png`
-  cannot be uploaded as the store icon even though it is already 512x512.
+**The icon is the brand's full, square tile.** Play rounds the corners itself, so
+transparent ones would show up as clipped. It is a copy from
+[`CodeForFire/brand`](https://github.com/CodeForFire/brand) and has no alpha
+channel, while Play's guidance names a 32-bit PNG. If the Console refuses it,
+the fix belongs in the brand repository.
 
 **The screenshots are harness renders, not device captures.** They come from
 `DemoFlowRenderTests` — the same fictional Einsatz as the README grid, the same

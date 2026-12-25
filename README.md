@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo/lagebuch-logo.png" width="200" alt="Lagebuch" />
+  <img src="docs/logo/lagebuch-icon.png" width="160" alt="Lagebuch" />
 </p>
 
 <p align="center">

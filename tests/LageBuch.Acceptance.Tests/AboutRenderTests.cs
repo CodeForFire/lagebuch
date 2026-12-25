@@ -12,7 +12,7 @@ using LageBuch.Persistence.MasterData;
 
 namespace LageBuch.Acceptance.Tests;
 
-// The About dialog (project badge, CodeForFire publisher mark with repository link, MIT license
+// The About dialog (Lagebuch icon, CodeForFire helmet with repository link, MIT license
 // and copyright) and its ÜBER entry point in the command bar. Pins the rendered content and
 // doubles as the PR screenshot capture (set RENDER_OUT to a directory to emit PNGs).
 public class AboutRenderTests
@@ -38,18 +38,21 @@ public class AboutRenderTests
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        // Both brand marks render as real bitmaps: the project badge and the CodeForFire avatar.
+        // Both marks render as real bitmaps: Lagebuch's icon and the CodeForFire helmet.
         var images = window.GetVisualDescendants().OfType<Image>().ToArray();
         Assert.Equal(2, images.Length);
         Assert.All(images, i => Assert.IsType<Bitmap>(i.Source));
 
-        // The badge carries the wordmark and the slogan as artwork rather than as TextBlocks, so
-        // assert it is actually laid out — a missing asset or a zero-width brand block would
-        // otherwise leave the card looking empty with every text assertion below still passing.
+        // Laid out, not just present: a zero-width picture would leave a gap in the card with every
+        // text assertion below still passing.
         var badge = images.Single(i => i.Name == "BrandBadge");
-        Assert.True(badge.Bounds.Width > 0, "the About badge has zero width -- nothing is drawn");
+        Assert.Equal(128, badge.Bounds.Width, precision: 0);
+        var helmet = images.Single(i => i.Name == "CodeForFireMark");
+        Assert.True(helmet.Bounds.Width > 0, "the CodeForFire helmet has zero width -- nothing is drawn");
 
         var texts = window.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToList();
+        Assert.Contains("LAGEBUCH", texts);
+        Assert.Contains("Ein Projekt von CodeForFire", texts);
         Assert.Contains(vm.RepositoryUrl, texts);
         Assert.Contains(texts, t => t!.Contains("MIT", StringComparison.Ordinal));
         Assert.Contains(texts, t => t!.Contains("Thomas Müller", StringComparison.Ordinal));

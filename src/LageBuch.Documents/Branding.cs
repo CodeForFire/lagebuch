@@ -10,13 +10,13 @@ namespace LageBuch.Documents;
 /// </summary>
 public static class Branding
 {
-    private const string MarkResourceName = "LageBuch.Documents.Assets.lagebuch-mark.png";
+    private const string MarkResourceName = "LageBuch.Documents.Assets.lagebuch-icon.png";
 
     private static readonly Lazy<byte[]> LazyMark = new(LoadMark, isThreadSafe: true);
 
     /// <summary>
-    /// The text-free Lagebuch emblem (helmet, flame, shield) as PNG bytes, on its dark disc —
-    /// the disc is deliberate, since the helmet is white and would vanish on a white page.
+    /// Lagebuch's icon as PNG bytes, in the grey-edged version: the plain one's pale rings and
+    /// tabs would vanish on a white page.
     /// A method rather than a property (CA1819): the bytes are handed straight to QuestPDF's
     /// <c>Image</c>, and the same cached array is returned every time.
     /// </summary>

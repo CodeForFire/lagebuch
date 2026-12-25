@@ -306,8 +306,8 @@ uninstall: ## Remove the app from the attached device/emulator
 package-linux: ## Build a local .deb (VERSION=x.y.z)
 	$(DOTNET) publish $(APP) -r linux-x64 $(PUBLISH_FLAGS) -p:Version=$(VERSION) -o publish
 	packaging/linux/build-deb.sh "$(VERSION)" publish \
-	  src/LageBuch.App.Shared/Assets/icon-1024.png \
 	  src/LageBuch.App/Assets/icon.svg \
+	  src/LageBuch.App/Assets/icon-small.svg \
 	  src/LageBuch.App/Assets/document-1024.png dist
 
 play-listing-check: ## Check the Play Store listing text against the Console's limits
@@ -328,7 +328,7 @@ phone-screenshots: ## Render the phone layout to out/phone-screenshots (412x915,
 	  $(DOTNET) test tests/LageBuch.Acceptance.Tests -c $(CONFIG) \
 	  --filter FullyQualifiedName~DemoFlowRenderTests
 
-logo-assets: ## Regenerate the logo derivatives from docs/logo/source (needs ImageMagick)
+logo-assets: ## Regenerate the document icon, social preview and Play banner (needs ImageMagick, rsvg-convert)
 	packaging/logo/build-logo-assets.sh
 
 ## Docs (README samples, screenshots, demo GIF)

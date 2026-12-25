@@ -39,6 +39,23 @@ public class AndroidLauncherIconTests
         Assert.True(File.Exists(Path.Join(resources, "drawable", "icon.png")), "the pre-API-26 fallback icon.png is missing");
     }
 
+    // Two pictures carry the icon: the layers from API 26, icon.png below it. Changing only one
+    // would leave older phones on the old icon without anything failing.
+    [Fact]
+    public void Launcher_icon_is_the_brand_icon_on_every_android_version()
+    {
+        var drawable = Path.Join(RepoRoot(), "src", "LageBuch.App.Android", "Resources", "drawable");
+
+        var background = XDocument.Load(Path.Join(drawable, "icon_background.xml")).Root;
+        Assert.NotNull(background);
+        var fill = Assert.Single(background.Elements("path")).Attribute(AndroidNs + "fillColor");
+        Assert.Equal("#C71E12", fill?.Value);
+
+        Assert.Equal(
+            File.ReadAllBytes(Path.Join(RepoRoot(), "src", "LageBuch.App", "Assets", "icon-macos-1024.png")),
+            File.ReadAllBytes(Path.Join(drawable, "icon.png")));
+    }
+
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

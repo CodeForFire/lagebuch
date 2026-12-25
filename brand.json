@@ -10,6 +10,19 @@
     { "from": "dist/fonts/JetBrainsMono-Regular.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/JetBrainsMono-Regular.ttf" },
     { "from": "dist/fonts/OFL.txt", "to": "src/LageBuch.App.Shared/Assets/Fonts/OFL.txt" },
     { "from": "dist/fonts/Oswald-Medium.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Oswald-Medium.ttf" },
-    { "from": "dist/fonts/Oswald-SemiBold.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Oswald-SemiBold.ttf" }
+    { "from": "dist/fonts/Oswald-SemiBold.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Oswald-SemiBold.ttf" },
+    { "from": "dist/icons/lagebuch/icon-512.png", "to": "src/LageBuch.App.Shared/Assets/lagebuch-icon.png" },
+    { "from": "dist/icons/lagebuch/icon-48.png", "to": "src/LageBuch.App.Shared/Assets/lagebuch-icon-small.png" },
+    { "from": "dist/logo/on-dark-256.png", "to": "src/LageBuch.App.Shared/Assets/codeforfire-helmet.png" },
+    { "from": "dist/icons/lagebuch/icon-512.png", "to": "docs/logo/lagebuch-icon.png" },
+    { "from": "dist/icons/lagebuch/icon.ico", "to": "src/LageBuch.App/Assets/icon.ico" },
+    { "from": "dist/icons/lagebuch/icon.svg", "to": "src/LageBuch.App/Assets/icon.svg" },
+    { "from": "icons/lagebuch/desktop-small.svg", "to": "src/LageBuch.App/Assets/icon-small.svg" },
+    { "from": "dist/icons/lagebuch/macos-1024.png", "to": "src/LageBuch.App/Assets/icon-macos-1024.png" },
+    { "from": "dist/icons/lagebuch/android/icon_background.xml", "to": "src/LageBuch.App.Android/Resources/drawable/icon_background.xml" },
+    { "from": "dist/icons/lagebuch/android/icon_foreground.xml", "to": "src/LageBuch.App.Android/Resources/drawable/icon_foreground.xml" },
+    { "from": "dist/icons/lagebuch/android/icon_monochrome.xml", "to": "src/LageBuch.App.Android/Resources/drawable/icon_monochrome.xml" },
+    { "from": "dist/icons/lagebuch/macos-1024.png", "to": "src/LageBuch.App.Android/Resources/drawable/icon.png" },
+    { "from": "dist/icons/lagebuch/tile-512.png", "to": "docs/play/icon-512.png" }
   ]
 }

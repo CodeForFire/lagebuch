@@ -174,7 +174,7 @@ jobs:
       - name: Install packaging tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends imagemagick desktop-file-utils appstream
+          sudo apt-get install -y --no-install-recommends imagemagick librsvg2-bin desktop-file-utils appstream
       - name: Build .deb
         env:
           VERSION: ${{ needs.version.outputs.version }}
@@ -183,8 +183,8 @@ jobs:
           packaging/linux/build-deb.sh \
             "${VERSION}" \
             publish \
-            src/LageBuch.App.Shared/Assets/icon-1024.png \
             src/LageBuch.App/Assets/icon.svg \
+            src/LageBuch.App/Assets/icon-small.svg \
             src/LageBuch.App/Assets/document-1024.png \
             dist
       # The Depends line names exact ICU sonames, so a distro that moves to a newer ICU cannot
@@ -563,7 +563,7 @@ jobs:
           packaging/macos/build-dmg.sh \
             "${VERSION}" \
             publish \
-            src/LageBuch.App.Shared/Assets/icon-1024.png \
+            src/LageBuch.App/Assets/icon-macos-1024.png \
             src/LageBuch.App/Assets/document-1024.png \
             dist
       # Always downloadable from the run; also attach to the matching release if one exists.

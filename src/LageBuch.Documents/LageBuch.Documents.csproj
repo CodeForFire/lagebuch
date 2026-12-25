@@ -11,7 +11,7 @@
   <ItemGroup>
     <!-- Brand mark drawn into the report header; see Branding.cs. Regenerate with
          packaging/logo/build-logo-assets.sh, never by hand. -->
-    <EmbeddedResource Include="Assets\lagebuch-mark.png" />
+    <EmbeddedResource Include="Assets\lagebuch-icon.png" />
   </ItemGroup>
 
   <PropertyGroup>
