@@ -19,6 +19,8 @@
   <Color x:Key="PanelColor">#0F141D</Color>
   <!-- Dims the app behind an overlay card. -->
   <Color x:Key="ScrimColor">#B3070A10</Color>
+  <!-- Amber as text or as an icon beside it. The brand's light Amber is for lines and fills only. -->
+  <Color x:Key="AmberTextColor">#FFB23E</Color>
   <!-- Text and icons on a signal-red fill. -->
   <Color x:Key="OnSignalColor">#FFFFFF</Color>
   <!-- Laid over a header Meldung while the pointer rests on it, whatever its colour. -->
@@ -55,6 +57,7 @@
   <SolidColorBrush x:Key="LinkFadedBrush" Color="{StaticResource LinkFadedColor}" />
   <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
   <SolidColorBrush x:Key="ScrimBrush" Color="{StaticResource ScrimColor}" />
+  <SolidColorBrush x:Key="AmberTextBrush" Color="{StaticResource AmberTextColor}" />
   <SolidColorBrush x:Key="OnSignalBrush" Color="{StaticResource OnSignalColor}" />
   <SolidColorBrush x:Key="BarHoverBrush" Color="{StaticResource BarHoverColor}" />
   <SolidColorBrush x:Key="BarPressedBrush" Color="{StaticResource BarPressedColor}" />

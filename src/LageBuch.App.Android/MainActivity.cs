@@ -122,7 +122,8 @@ public class MainActivity : AvaloniaMainActivity
             mapPacks: new RegionPackLibrary(MapPackHttp, AndroidAppPaths.RegionPacksDir(this)),
             mapNightMode: new MapNightMode(AndroidAppPaths.MapNightJsonPath(this)),
             weather: new BrightSkyClient(MapPackHttp),
-            luftbild: new LdbvImageryClient(MapPackHttp)));
+            luftbild: new LdbvImageryClient(MapPackHttp),
+            theme: new ThemeSetting(AndroidAppPaths.ThemeJsonPath(this))));
 
         base.OnCreate(savedInstanceState);
     }

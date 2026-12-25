@@ -439,7 +439,7 @@
                     <Button Classes="icon-btn" Command="{Binding ShowHistoryCommand}"
                             IsVisible="{Binding WasEdited}" ToolTip.Tip="Verlauf (bearbeitet)"
                             AutomationProperties.Name="Verlauf (bearbeitet)">
-                      <PathIcon Foreground="{DynamicResource AmberBrush}"
+                      <PathIcon Foreground="{DynamicResource AmberTextBrush}"
                                 Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 6.92 6.92 0 0 1-4.95-2.05l-1.41 1.41A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z" />
                     </Button>
                     <!-- Reopens the same overlay #88 wired to the input dock's "HINZUFÜGEN & AUFGABE"
@@ -505,7 +505,7 @@
                         <Button Classes="icon-btn card-action" Command="{Binding ShowHistoryCommand}"
                                 IsVisible="{Binding WasEdited}" ToolTip.Tip="Verlauf (bearbeitet)"
                                 AutomationProperties.Name="Verlauf (bearbeitet)">
-                          <PathIcon Foreground="{DynamicResource AmberBrush}"
+                          <PathIcon Foreground="{DynamicResource AmberTextBrush}"
                                     Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 6.92 6.92 0 0 1-4.95-2.05l-1.41 1.41A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z" />
                         </Button>
                         <Button Classes="icon-btn card-action" Command="{Binding CreateTaskCommand}"

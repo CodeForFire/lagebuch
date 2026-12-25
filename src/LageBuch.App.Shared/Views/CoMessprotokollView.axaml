@@ -94,7 +94,7 @@
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="TextBlock.coValue.elevated, SelectableTextBlock.coValue.elevated">
-      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
     </Style>
     <Style Selector="TextBlock.coValue.dangerous, SelectableTextBlock.coValue.dangerous">
       <Setter Property="Foreground" Value="{DynamicResource SignalHotBrush}" />
@@ -105,7 +105,7 @@
     </Style>
     <!-- The same bands on a gas input in the sidebar (#410), so the danger shows before FERTIG. -->
     <Style Selector="NumericUpDown.gasValue.elevated">
-      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
     </Style>
     <Style Selector="NumericUpDown.gasValue.dangerous">
       <Setter Property="Foreground" Value="{DynamicResource SignalHotBrush}" />
@@ -268,7 +268,7 @@
                     <!-- Amber, not the red signal colour: red means "Person(en) betroffen" on
                          every tile below, and this only says "something would be lost here". -->
                     <TextBlock Text="{Binding Contents}" FontSize="{DynamicResource FontSizeTiny}" VerticalAlignment="Center"
-                               Foreground="{DynamicResource AmberBrush}"
+                               Foreground="{DynamicResource AmberTextBrush}"
                                IsVisible="{Binding CarriesData}" />
                     <TextBlock Text="{Binding Contents}" FontSize="{DynamicResource FontSizeTiny}" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextMutedBrush}"
@@ -430,7 +430,7 @@
                          still commits it. -->
                     <TextBlock Text="⚠ Ungewöhnlich hoher Wert – bitte auf Tippfehler prüfen"
                                FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap"
-                               Foreground="{DynamicResource AmberBrush}"
+                               Foreground="{DynamicResource AmberTextBrush}"
                                IsVisible="{Binding IsImplausible}" />
                   </StackPanel>
                 </DataTemplate>
@@ -639,7 +639,7 @@
               <DataTemplate x:DataType="x:String">
                 <!-- Amber, as in the Wohnungen picker: red means "Person(en) betroffen" below. -->
                 <TextBlock Text="{Binding}" FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap"
-                           Foreground="{DynamicResource AmberBrush}" />
+                           Foreground="{DynamicResource AmberTextBrush}" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>

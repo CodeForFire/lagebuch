@@ -22,7 +22,7 @@
                 <Border Grid.Column="2" IsVisible="{Binding IsMandatory}" VerticalAlignment="Center"
                         CornerRadius="{StaticResource RadiusSm}" Background="{DynamicResource AmberWashBrush}"
                         BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1" Padding="8,3" Margin="8,0,0,0">
-                  <TextBlock Text="PFLICHT" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}" />
+                  <TextBlock Text="PFLICHT" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberTextBrush}" />
                 </Border>
               </Grid>
             </Border>

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Headless;
+using Avalonia.Styling;
 
 [assembly: Avalonia.Headless.AvaloniaTestApplication(typeof(LageBuch.Acceptance.Tests.TestAppBuilder))]
 
@@ -13,5 +14,15 @@ internal static class TestAppBuilder
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<LageBuch.App.Shared.App>()
             .UseSkia()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+            .AfterSetup(_ => UseRenderTheme());
+
+    // RENDER_THEME=light renders every screenshot in the light theme.
+    private static void UseRenderTheme()
+    {
+        if (Environment.GetEnvironmentVariable("RENDER_THEME") == "light")
+        {
+            Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
+        }
+    }
 }

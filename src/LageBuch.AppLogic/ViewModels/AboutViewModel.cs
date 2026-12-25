@@ -10,7 +10,7 @@ namespace LageBuch.AppLogic.ViewModels;
 /// Display data plus a few commands — the host clears the overlay via <see cref="Closed"/>,
 /// and repository links go through <see cref="IFileDialogService.OpenUrlAsync"/> like every other
 /// link in the app (works on desktop and Android alike). It also hosts the sound check (#603) and
-/// the device's switch to mute the alarm cues (#699).
+/// the device's own settings: the switch to mute the alarm cues (#699) and the theme.
 /// </summary>
 public sealed partial class AboutViewModel : ObservableObject
 {
@@ -24,15 +24,17 @@ public sealed partial class AboutViewModel : ObservableObject
     private readonly IFileDialogService _dialogs;
     private readonly IAlarmService? _alarm;
     private readonly AlarmMute? _alarmMute;
+    private readonly ThemeSetting? _theme;
     private readonly TimeProvider _time;
     private readonly Queue<DateTimeOffset> _badgeTaps = new();
 
-    public AboutViewModel(IFileDialogService dialogs, string version, IAlarmService? alarm = null, AlarmMute? alarmMute = null, TimeProvider? time = null)
+    public AboutViewModel(IFileDialogService dialogs, string version, IAlarmService? alarm = null, AlarmMute? alarmMute = null, TimeProvider? time = null, ThemeSetting? theme = null)
     {
         _dialogs = dialogs;
         Version = version;
         _alarm = alarm;
         _alarmMute = alarmMute;
+        _theme = theme;
         _time = time ?? TimeProvider.System;
     }
 
@@ -65,6 +67,50 @@ public sealed partial class AboutViewModel : ObservableObject
 
             OnPropertyChanged();
         }
+    }
+
+    /// <summary>Whether this device has a theme to choose; DARSTELLUNG is hidden otherwise.</summary>
+    public bool CanChooseTheme => _theme is not null;
+
+    public bool IsThemeDark
+    {
+        get => _theme?.Theme == AppTheme.Dark;
+        set => ChooseTheme(value, AppTheme.Dark);
+    }
+
+    public bool IsThemeLight
+    {
+        get => _theme?.Theme == AppTheme.Light;
+        set => ChooseTheme(value, AppTheme.Light);
+    }
+
+    public bool IsThemeSystem
+    {
+        get => _theme?.Theme == AppTheme.System;
+        set => ChooseTheme(value, AppTheme.System);
+    }
+
+    // A radio button also writes false when another one takes over; only the new choice counts.
+    private void ChooseTheme(bool chosen, AppTheme theme)
+    {
+        if (!chosen || _theme is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _theme.Set(theme);
+            ErrorMessage = null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ErrorMessage = $"Einstellung nicht gespeichert: {ex.Message}";
+        }
+
+        OnPropertyChanged(nameof(IsThemeDark));
+        OnPropertyChanged(nameof(IsThemeLight));
+        OnPropertyChanged(nameof(IsThemeSystem));
     }
 
     /// <summary>Whether this device has an alarm service to test; the button is hidden otherwise.</summary>

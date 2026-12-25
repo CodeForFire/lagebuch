@@ -67,10 +67,10 @@
             IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Grid ColumnDefinitions="Auto,*">
         <PathIcon Grid.Column="0" Width="15" Height="15" VerticalAlignment="Top" Margin="0,0,12,0"
-                  Foreground="{DynamicResource AmberBrush}"
+                  Foreground="{DynamicResource AmberTextBrush}"
                   Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
         <TextBlock Grid.Column="1" x:Name="ErrorMessageText" Text="{Binding ErrorMessage}"
-                   FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource AmberBrush}" />
+                   FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource AmberTextBrush}" />
       </Grid>
     </Border>
 

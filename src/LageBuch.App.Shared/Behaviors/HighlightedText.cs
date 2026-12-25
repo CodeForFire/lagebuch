@@ -51,7 +51,7 @@ public static class HighlightedText
             {
                 // Bound, not looked up: the runs are often set before the block has a parent to find
                 // the token through, and they have to follow a change of the theme.
-                run[!TextElement.ForegroundProperty] = new DynamicResourceExtension("AmberBrush");
+                run[!TextElement.ForegroundProperty] = new DynamicResourceExtension("AmberTextBrush");
                 run[!TextElement.BackgroundProperty] = new DynamicResourceExtension("AmberWashBrush");
                 run.FontWeight = FontWeight.SemiBold;
             }

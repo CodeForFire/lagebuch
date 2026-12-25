@@ -310,7 +310,7 @@
         <!-- Ein Fahrzeug ist einzig: steht sein Funkrufname schon in der Liste, verweigert das Flag
              die Aufnahme (Freitext-Duplikat), und der Dropdown blendet Vergebene ohnehin aus. -->
         <TextBlock x:Name="DuplicateHint" Text="Fahrzeug ist bereits aufgenommen"
-                   FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
+                   FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberTextBrush}"
                    TextWrapping="Wrap"
                    IsVisible="{Binding IsDuplicateCallSign}" />
       </StackPanel>

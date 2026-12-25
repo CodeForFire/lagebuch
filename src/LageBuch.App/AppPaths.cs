@@ -17,6 +17,8 @@ internal static class AppPaths
 
     public static string AlarmMuteJsonPath => Path.Join(Root, "alarm-mute.json");
 
+    public static string ThemeJsonPath => Path.Join(Root, "theme.json");
+
     public static string MapNightJsonPath => Path.Join(Root, "map-night.json");
 
     public static string DispatchInboxJsonPath => Path.Join(Root, "dispatch-inbox.json");

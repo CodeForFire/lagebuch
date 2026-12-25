@@ -189,7 +189,7 @@
   <Style Selector="Button.badge.open">
     <Setter Property="Background" Value="{DynamicResource AmberWashBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AmberDeepBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
   </Style>
 
   <!-- Bar button: a whole header banner made tappable (#422), keeping the banner's own colours.

@@ -59,7 +59,7 @@
             <!-- Information, not a refusal: the press hands over instead of assigning. Same amber
                  as FUNKTIONEN's RoleConflictHint. -->
             <TextBlock x:Name="PersonDialogHandoverText"
-                       FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
+                       FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberTextBrush}"
                        TextWrapping="Wrap"
                        Text="{Binding HandoverText}"
                        IsVisible="{Binding HandoverText, Converter={x:Static ObjectConverters.IsNotNull}}" />

@@ -191,14 +191,14 @@
              die Zuweisung wird so oder so übernommen. Gleiche Darstellung wie ForcesView's
              DuplicateHint. -->
         <TextBlock x:Name="UnknownRoleHint" Text="Funktion steht nicht in den Stammdaten — wird trotzdem zugewiesen"
-                   FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
+                   FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberTextBrush}"
                    TextWrapping="Wrap"
                    IsVisible="{Binding IsNewRoleUnknown}" />
         <!-- Wer die schon vergebene Funktion hält (#470): der Druck auf ZUWEISEN wird zur Übergabe,
              nicht zur zweiten Zuweisung. Gleiche Darstellung wie der Hinweis darüber — beides ist
              Information, keine Eingabeverweigerung. -->
         <TextBlock x:Name="RoleConflictHint"
-                   FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
+                   FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource AmberTextBrush}"
                    TextWrapping="Wrap"
                    Text="{Binding ConflictHint}"
                    IsVisible="{Binding ConflictHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -335,7 +335,7 @@
                        einem anderen Gerät lässt sich nicht verweigern, nur anzeigen (#470). Neben dem
                        Button, der sie auflöst. -->
                   <PathIcon x:Name="RoleDuplicateIcon" Width="13" Height="13" VerticalAlignment="Center"
-                            Foreground="{DynamicResource AmberBrush}"
+                            Foreground="{DynamicResource AmberTextBrush}"
                             Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"
                             IsVisible="{Binding IsDuplicate}"
                             ToolTip.Tip="Doppelt vergeben – Funktion übertragen"

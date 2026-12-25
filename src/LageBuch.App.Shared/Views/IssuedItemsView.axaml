@@ -38,7 +38,7 @@
       <Setter Property="BorderThickness" Value="3,1,1,1" />
     </Style>
     <Style Selector="TextBlock.status-out">
-      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <!-- Both colours are Style setters: a local Foreground would outrank the .out style. -->
@@ -46,7 +46,7 @@
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="TextBlock#SummaryText.out">
-      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <!-- The stock hint under GERÄT, amber once none is left. -->
@@ -54,7 +54,7 @@
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="TextBlock#DeviceStockText.out">
-      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 

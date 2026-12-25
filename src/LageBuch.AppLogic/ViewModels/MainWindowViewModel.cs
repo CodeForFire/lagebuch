@@ -23,6 +23,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly string _appVersion;
     private readonly IAlarmService? _alarm;
     private readonly AlarmMute? _alarmMute;
+    private readonly ThemeSetting? _theme;
     private readonly IUiDispatcher? _uiDispatcher;
     private PendingAction _pending = PendingAction.None;
 
@@ -35,7 +36,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // user-requested and must keep the dialog open, rather than closing it as if the join had won.
     private bool _joinCancelledByUser;
 
-    public MainWindowViewModel(HomeViewModel home, MasterDataEditorViewModel editor, IFileDialogService dialogs, string appVersion, IAlarmService? alarm = null, AlarmMute? alarmMute = null, IUiDispatcher? uiDispatcher = null)
+    public MainWindowViewModel(HomeViewModel home, MasterDataEditorViewModel editor, IFileDialogService dialogs, string appVersion, IAlarmService? alarm = null, AlarmMute? alarmMute = null, IUiDispatcher? uiDispatcher = null, ThemeSetting? theme = null)
     {
         _home = home;
         _editor = editor;
@@ -43,6 +44,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _appVersion = appVersion;
         _alarm = alarm;
         _alarmMute = alarmMute;
+        _theme = theme;
         _uiDispatcher = uiDispatcher;
         _home.WorkspaceOpened = ShowWorkspace;
         _home.ReconnectRequested = () => RequestJoinDeviceCommand.Execute(null);
@@ -382,7 +384,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void ShowAbout()
     {
-        var about = new AboutViewModel(_dialogs, _appVersion, _alarm, _alarmMute);
+        var about = new AboutViewModel(_dialogs, _appVersion, _alarm, _alarmMute, theme: _theme);
         about.Closed += (_, _) => PendingAbout = null;
         about.EasterEggRequested += (_, _) => ShowFireGame();
         PendingAbout = about;

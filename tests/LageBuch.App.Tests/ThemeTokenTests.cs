@@ -69,7 +69,7 @@ public class ThemeTokenTests
             .Where(f => !exceptions.Contains(Path.GetFileName(f)));
     }
 
-    private static string RepoRoot()
+    internal static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Join(dir.FullName, "LageBuch.sln")))

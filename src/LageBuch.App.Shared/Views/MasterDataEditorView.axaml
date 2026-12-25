@@ -180,7 +180,7 @@
                   Background="{DynamicResource AmberWashBrush}" BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                   Padding="8,3" IsVisible="{Binding IsDirty}">
             <TextBlock Text="Nicht gespeichert" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold"
-                       Foreground="{DynamicResource AmberBrush}" />
+                       Foreground="{DynamicResource AmberTextBrush}" />
           </Border>
           <Border x:Name="FileErrorBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
                   Background="{DynamicResource ErrorWashBrush}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1" Padding="8,3"
@@ -193,7 +193,7 @@
                   Background="{DynamicResource AmberWashBrush}" BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding FileNotice, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock Text="{Binding FileNotice}" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold"
-                       Foreground="{DynamicResource AmberBrush}" TextWrapping="Wrap" MaxWidth="520" />
+                       Foreground="{DynamicResource AmberTextBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
           <!-- Fahrzeuge sind eindeutig (#76 follow-up): doppelte Funkrufnamen blockieren das
                Speichern, die Meldung nennt die Konflikte. -->
@@ -707,7 +707,7 @@
                                           BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                                           IsVisible="{Binding HasUpdate}">
                                     <TextBlock Text="Update verfügbar" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AmberBrush}" />
+                                               Foreground="{DynamicResource AmberTextBrush}" />
                                   </Border>
                                 </WrapPanel>
                                 <StackPanel IsVisible="{Binding ShowsDetail}">

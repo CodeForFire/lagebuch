@@ -20,7 +20,7 @@
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="TextBlock.prio-medium">
-      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
     </Style>
     <Style Selector="TextBlock.prio-low">
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
@@ -305,7 +305,7 @@
               <DataTemplate x:DataType="vm:TaskRow">
                 <StackPanel Orientation="Vertical" Margin="6,4" Spacing="1">
                   <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding CreatedDisplay}" Classes="overline" />
+                  <TextBlock Text="{Binding CreatedDisplay}" Classes="secondary size-tiny" />
                 </StackPanel>
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
@@ -365,7 +365,7 @@
                     </WrapPanel>
                     <TextBlock Text="{Binding Assignee}" Classes="secondary size-label"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding CreatedDisplay}" Classes="overline"
+                    <TextBlock Text="{Binding CreatedDisplay}" Classes="secondary size-tiny"
                                TextWrapping="Wrap" />
                   </StackPanel>
                 </Grid>

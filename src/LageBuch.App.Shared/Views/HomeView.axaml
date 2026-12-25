@@ -83,7 +83,7 @@
                 <Border x:Name="DispatchProbeTag" IsVisible="{Binding Offer.IsTest, FallbackValue=False}"
                         BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                         CornerRadius="{StaticResource RadiusSm}" Padding="6,1">
-                  <TextBlock Text="PROBEALARM" Classes="overline" Foreground="{DynamicResource AmberBrush}" />
+                  <TextBlock Text="PROBEALARM" Classes="overline" Foreground="{DynamicResource AmberTextBrush}" />
                 </Border>
               </StackPanel>
               <TextBlock x:Name="DispatchOfferTitle" Text="{Binding Offer.Title}"
@@ -125,12 +125,12 @@
                 IsVisible="{Binding CrashNotice, Converter={x:Static ObjectConverters.IsNotNull}}">
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
             <PathIcon Grid.Row="0" Grid.Column="0" Width="15" Height="15" VerticalAlignment="Top" Margin="0,0,12,0"
-                      Foreground="{DynamicResource AmberBrush}"
+                      Foreground="{DynamicResource AmberTextBrush}"
                       Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
             <!-- FontFamily set here: the theme's TextBlock style does not reach a SelectableTextBlock. -->
             <SelectableTextBlock Grid.Row="0" Grid.Column="1" x:Name="CrashNoticeMessage" Text="{Binding CrashNotice}"
                                  FontFamily="{StaticResource BodyFont}" FontWeight="SemiBold" TextWrapping="Wrap"
-                                 Foreground="{DynamicResource AmberBrush}" />
+                                 Foreground="{DynamicResource AmberTextBrush}" />
             <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
               <Button x:Name="ShareCrashReportButton" Classes="ghost"
                       Content="TEILEN" Padding="10,4"
@@ -152,11 +152,11 @@
                so the message would never wrap and the banner would outgrow the column. -->
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
             <PathIcon Grid.Row="0" Grid.Column="0" Width="15" Height="15" VerticalAlignment="Top" Margin="0,0,12,0"
-                      Foreground="{DynamicResource AmberBrush}"
+                      Foreground="{DynamicResource AmberTextBrush}"
                       Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
             <TextBlock Grid.Row="0" Grid.Column="1" x:Name="OpenErrorMessage" Text="{Binding OpenError}"
                        FontWeight="SemiBold" TextWrapping="Wrap"
-                       Foreground="{DynamicResource AmberBrush}" />
+                       Foreground="{DynamicResource AmberTextBrush}" />
             <!-- #481: a moved or broken file is exactly the entry the user wants off the list. Only
                  offered for a listed entry; a file picked through the dialog was never on it. -->
             <Button Grid.Row="1" Grid.Column="1" x:Name="RemoveFailedRecentButton" Classes="ghost"
@@ -175,11 +175,11 @@
                 IsVisible="{Binding JoinError, Converter={x:Static ObjectConverters.IsNotNull}}">
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
             <PathIcon Grid.Row="0" Grid.Column="0" Width="15" Height="15" VerticalAlignment="Top" Margin="0,0,12,0"
-                      Foreground="{DynamicResource AmberBrush}"
+                      Foreground="{DynamicResource AmberTextBrush}"
                       Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
             <TextBlock Grid.Row="0" Grid.Column="1" x:Name="JoinErrorMessage" Text="{Binding JoinError}"
                        FontWeight="SemiBold" TextWrapping="Wrap"
-                       Foreground="{DynamicResource AmberBrush}" />
+                       Foreground="{DynamicResource AmberTextBrush}" />
             <!-- #181: a TOFU key-changed banner otherwise leaves no way to act on its own
                  instructions; this trusts exactly the key whose Kennung it shows. -->
             <Button Grid.Row="1" Grid.Column="1" x:Name="ResetTrustedCertificateButton" Classes="ghost"
@@ -227,7 +227,7 @@
                                Text="{Binding LastConnectionDetail}"
                                IsVisible="{Binding HasLastConnection}" />
                     <TextBlock x:Name="LastConnectionError" TextWrapping="Wrap"
-                               Foreground="{DynamicResource AmberBrush}"
+                               Foreground="{DynamicResource AmberTextBrush}"
                                Text="{Binding LastConnectionError}"
                                IsVisible="{Binding LastConnectionError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>
@@ -311,7 +311,7 @@
             </ListBox>
 
             <TextBlock x:Name="RecentFilesError" TextWrapping="Wrap"
-                       Foreground="{DynamicResource AmberBrush}"
+                       Foreground="{DynamicResource AmberTextBrush}"
                        Text="{Binding RecentFilesError}"
                        IsVisible="{Binding RecentFilesError, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
@@ -349,7 +349,7 @@
                          IsVisible="{Binding !HasFolder}"
                          Text="Alarm-Mails aus einem Ordner übernehmen: Lagebuch bietet dann jede neue Alarmierung als Einsatz an." />
               <TextBlock x:Name="DispatchError" TextWrapping="Wrap"
-                         Foreground="{DynamicResource AmberBrush}"
+                         Foreground="{DynamicResource AmberTextBrush}"
                          Text="{Binding Error}"
                          IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <!-- Wraps: three buttons do not fit side by side at phone width. -->

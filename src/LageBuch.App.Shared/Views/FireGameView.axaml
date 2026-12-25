@@ -108,7 +108,7 @@
 
             <StackPanel x:Name="IdlePanel" Spacing="10" IsVisible="{Binding IsIdle}">
               <TextBlock x:Name="ResultText" Text="{Binding ResultText}" TextWrapping="Wrap"
-                         FontWeight="SemiBold" Foreground="{DynamicResource AmberBrush}"
+                         FontWeight="SemiBold" Foreground="{DynamicResource AmberTextBrush}"
                          IsVisible="{Binding IsOver}" />
               <TextBlock Classes="secondary" TextWrapping="Wrap"
                          Text="Brennende Fenster antippen. Früh gelöscht zählt mehr. Sechs Brände zugleich sind Vollbrand." />

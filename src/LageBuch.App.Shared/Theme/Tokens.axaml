@@ -6,7 +6,7 @@
        emergency accent, tactical monospace for time & call-signs.
 
        Colours, type sizes and metrics are copies from CodeForFire/brand (Theme/Brand, see
-       brand.json). What only Lagebuch needs is in Dark.axaml. -->
+       brand.json). What only Lagebuch needs is in Dark.axaml and Light.axaml. -->
 
   <!-- Typography -->
 
@@ -18,6 +18,7 @@
        DynamicResource, never StaticResource, or it keeps the colours it was built with. -->
   <ResourceDictionary.ThemeDictionaries>
     <ResourceInclude x:Key="Dark" Source="avares://LageBuch.App.Shared/Theme/Dark.axaml" />
+    <ResourceInclude x:Key="Light" Source="avares://LageBuch.App.Shared/Theme/Light.axaml" />
   </ResourceDictionary.ThemeDictionaries>
 
   <!-- Type sizes, radii, shadows and the touch height -->

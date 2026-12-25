@@ -130,7 +130,7 @@
       <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
     </Style>
 
     <!-- Moving a card. Over a card's head it lands before that card, which a bar down the card's
@@ -215,11 +215,11 @@
       <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
     </Style>
     <!-- A Funkgruppe the level above lacks (#878) reads amber, like the board's other hints. -->
     <Style Selector="SelectableTextBlock.field-value.not-shared">
-      <Setter Property="Foreground" Value="{DynamicResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
     </Style>
 
     <!-- Why AUFLÖSEN is off. The desktop says it in the button's tooltip; a phone has no hover, so
@@ -436,7 +436,7 @@
                   AutomationProperties.Name="{Binding MarkName}"
                   Data="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
         <PathIcon Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center"
-                  Foreground="{DynamicResource AmberBrush}" IsVisible="{Binding IsMarkedNotShared}"
+                  Foreground="{DynamicResource AmberTextBrush}" IsVisible="{Binding IsMarkedNotShared}"
                   AutomationProperties.Name="{Binding MarkName}"
                   Data="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
         <ContentControl Grid.Column="1" ClipToBounds="False" Content="{Binding}" ContentTemplate="{StaticResource FunkgruppeChipTemplate}" />

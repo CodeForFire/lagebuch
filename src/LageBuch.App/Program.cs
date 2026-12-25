@@ -111,7 +111,8 @@ internal static class Program
             mapNightMode: new MapNightMode(AppPaths.MapNightJsonPath),
             weather: new BrightSkyClient(http),
             dispatchInbox: new JsonDispatchInboxStore(AppPaths.DispatchInboxJsonPath),
-            luftbild: new LdbvImageryClient(http));
+            luftbild: new LdbvImageryClient(http),
+            theme: new ThemeSetting(AppPaths.ThemeJsonPath));
         OpenLaunchedFile(mainViewModel);
         return mainViewModel;
     }
