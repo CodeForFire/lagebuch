@@ -329,6 +329,49 @@ memory. The rules below are the ones this app has learned the hard way.
 - **Views are shared with Android.** Anything in `App.Shared` must also work
   on a phone. A desktop-only API goes behind a service interface
   implemented in `App` and `App.Android`, the way the file dialogs are.
+- **Colours and text sizes come from tokens.**
+  - A colour in a view is a `DynamicResource` brush that exists in both
+    `Theme/Brand/Palette.Dark.axaml` and `Palette.Light.axaml`, or for a
+    colour only Lagebuch has, in both `Theme/Dark.axaml` and `Light.axaml`. Look at
+    a changed view in both themes: `RENDER_THEME=light` renders the light one.
+  - A text size is a step of the `FontSize…` ramp through `DynamicResource`,
+    never a number and never below `FontSizeTiny`. Android multiplies the ramp
+    by the device's font size, so a fixed `Width` or `Height` around text cuts
+    it off; `DeviceLayoutTests` checks every module at 130 % and 200 %.
+
+## Material Design on Android
+
+The Android app follows [Material 3](https://m3.material.io/) as far as
+Avalonia 12 with the Fluent theme allows: touch targets, typography and colour
+roles, states, motion and accessibility. Where Avalonia cannot do what Material
+asks, get as close as the theme tokens allow and name the gap in the pull
+request. The desktop app keeps the conventions of a desktop: controls 36 high,
+hover, keyboard shortcuts, visible focus and the system's title bar.
+
+A concrete rule in this file wins over Material. These deviations are
+deliberate, so nobody "fixes" them:
+
+- **Upper-case button labels** (`NEUER EINSATZ`), not Material's sentence case.
+- **Our own fonts**, Oswald, Barlow and JetBrains Mono, not Roboto.
+- **Our own palette**, not dynamic colour (Material You).
+- **No hover, right click or long press as the only way** to anything in the
+  phone layout, even where Material offers them.
+
+The views are shared, so what only a touch device needs hangs on a class that
+`MainView` carries, never on a second view:
+
+| Material 3 | Here |
+|---|---|
+| Minimum touch target 48 dp | `ControlHeightTouch`, applied by the `touch` class |
+| Type scale | the `FontSize…` ramp, scaled by `Theme/TypeScale.cs` |
+| Text at the device's font size | the `large-text` and `wide-window` classes |
+| Colour roles | the brushes of the two palettes |
+| Shape | `RadiusSm`, `RadiusMd`, `RadiusLg` |
+| Elevation | `PanelShadow`, `OverlayShadow` |
+| Reduced motion | the `reduce-motion` class; a view with `Transitions` of its own needs its own rule |
+
+There is no Material theme package here (no `Material.Avalonia`): it would be a
+third-party dependency and end the shared look of the CodeForFire apps.
 
 ## Security
 
@@ -422,6 +465,8 @@ standing replacement for the persona prompts.
   automation names?
 - Is the wording German and uses *Lagebuchführer*?
 - Does it still work on Android?
+- Does it read in both themes, and does the Android layout follow Material 3 or
+  name its deviation?
 - Is there a before/after screenshot pair ready for the PR?
 
 **Evidence**
