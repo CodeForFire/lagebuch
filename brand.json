@@ -14,6 +14,7 @@
     { "from": "dist/icons/lagebuch/icon-512.png", "to": "src/LageBuch.App.Shared/Assets/lagebuch-icon.png" },
     { "from": "dist/icons/lagebuch/icon-48.png", "to": "src/LageBuch.App.Shared/Assets/lagebuch-icon-small.png" },
     { "from": "dist/logo/on-dark-256.png", "to": "src/LageBuch.App.Shared/Assets/codeforfire-helmet.png" },
+    { "from": "dist/logo/on-light-256.png", "to": "src/LageBuch.App.Shared/Assets/codeforfire-helmet-on-light.png" },
     { "from": "dist/icons/lagebuch/icon-512.png", "to": "docs/logo/lagebuch-icon.png" },
     { "from": "dist/icons/lagebuch/icon.ico", "to": "src/LageBuch.App/Assets/icon.ico" },
     { "from": "dist/icons/lagebuch/icon.svg", "to": "src/LageBuch.App/Assets/icon.svg" },

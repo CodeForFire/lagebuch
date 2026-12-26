@@ -18,6 +18,7 @@
     <AvaloniaResource Include="Assets\lagebuch-icon.png" />
     <AvaloniaResource Include="Assets\lagebuch-icon-small.png" />
     <AvaloniaResource Include="Assets\codeforfire-helmet.png" />
+    <AvaloniaResource Include="Assets\codeforfire-helmet-on-light.png" />
     <!-- The spoken voice-*.wav cues (see VoiceClips), shared so the Android head plays them too. -->
     <AvaloniaResource Include="Assets\*.wav" />
   </ItemGroup>

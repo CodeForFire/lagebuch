@@ -826,6 +826,7 @@
   </Style>
 
   <Style Selector="RadioButton">
+    <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
   </Style>
   <Style Selector="CheckBox /template/ ContentPresenter#PART_ContentPresenter">

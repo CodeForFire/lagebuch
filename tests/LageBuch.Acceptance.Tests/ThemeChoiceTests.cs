@@ -39,12 +39,20 @@ public class ThemeChoiceTests
             var text = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Ein Projekt von CodeForFire");
             var dark = Assert.IsAssignableFrom<ISolidColorBrush>(text.Foreground).Color;
 
+            var helmet = window.GetVisualDescendants().OfType<Image>().Single(i => i.Name == "CodeForFireMark");
+            var helmetOnDark = helmet.Source;
+            Assert.NotNull(helmetOnDark);
+
             window.GetVisualDescendants().OfType<RadioButton>().Single(r => r.Name == "ThemeLight").IsChecked = true;
             Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(AppTheme.Light, setting.Theme);
             Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
             Assert.NotEqual(dark, Assert.IsAssignableFrom<ISolidColorBrush>(text.Foreground).Color);
+
+            // The helmet for a dark ground is white and would vanish on the light card.
+            Assert.NotNull(helmet.Source);
+            Assert.NotSame(helmetOnDark, helmet.Source);
             window.Close();
         }
         finally

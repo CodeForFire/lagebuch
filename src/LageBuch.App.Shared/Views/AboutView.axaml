@@ -66,7 +66,7 @@
             <!-- Publisher row: the CodeForFire helmet beside the link to the repository. -->
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
               <Image x:Name="CodeForFireMark"
-                     Source="avares://LageBuch.App.Shared/Assets/codeforfire-helmet.png"
+                     Source="{DynamicResource CodeForFireHelmet}"
                      RenderOptions.BitmapInterpolationMode="HighQuality"
                      Width="30" Height="30" Stretch="Uniform" VerticalAlignment="Center" />
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">

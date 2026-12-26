@@ -61,6 +61,8 @@
   <SolidColorBrush x:Key="LinkFadedBrush" Color="{StaticResource LinkFadedColor}" />
   <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
   <SolidColorBrush x:Key="ScrimBrush" Color="{StaticResource ScrimColor}" />
+  <!-- The CodeForFire helmet, as the brand draws it for this ground. -->
+  <Bitmap x:Key="CodeForFireHelmet">avares://LageBuch.App.Shared/Assets/codeforfire-helmet.png</Bitmap>
   <SolidColorBrush x:Key="AmberTextBrush" Color="{StaticResource AmberTextColor}" />
   <SolidColorBrush x:Key="OnSignalBrush" Color="{StaticResource OnSignalColor}" />
   <SolidColorBrush x:Key="OnErrorBrush" Color="{StaticResource OnErrorColor}" />
