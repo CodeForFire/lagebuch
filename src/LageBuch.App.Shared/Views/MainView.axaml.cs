@@ -12,6 +12,7 @@ public partial class MainView : UserControl
     public MainView()
     {
         InitializeComponent();
+        Classes.Set("large-text", LayoutBreakpoints.IsLargeText);
 
         // The shell's own width decides the layout. The container queries in the .axaml fold the
         // command bar, at widths of their own (#648); this forwards the phone breakpoint, because
@@ -23,9 +24,11 @@ public partial class MainView : UserControl
 
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
     {
+        // For what large text must not take from a tablet, which IsNarrow then calls narrow too.
+        Classes.Set("wide-window", e.NewSize.Width > LayoutBreakpoints.Narrow);
         if (_viewModel is not null)
         {
-            _viewModel.IsNarrow = e.NewSize.Width <= LayoutBreakpoints.Narrow;
+            _viewModel.IsNarrow = LayoutBreakpoints.IsNarrow(e.NewSize.Width);
         }
     }
 
@@ -57,7 +60,7 @@ public partial class MainView : UserControl
         // not fire again for a size that did not change — so seed the flag from what we have.
         if (Bounds.Width > 0)
         {
-            _viewModel.IsNarrow = Bounds.Width <= LayoutBreakpoints.Narrow;
+            _viewModel.IsNarrow = LayoutBreakpoints.IsNarrow(Bounds.Width);
         }
 
         // A prompt may already be pending if the caller primed the view model before attaching.

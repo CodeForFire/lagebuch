@@ -316,7 +316,7 @@
                        IsVisible="{Binding RecentFilesError, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
             <TextBlock Classes="secondary" FontSize="{DynamicResource FontSizeSmall}"
-                       IsVisible="{Binding !RecentFiles.Count}"
+                       IsVisible="{Binding !RecentFiles.Count}" TextWrapping="Wrap"
                        Text="Noch keine Einsätze. Beginne oben rechts mit „Neuer Einsatz“." />
             <StackPanel x:Name="RecentFilesHint" Orientation="Horizontal" Spacing="6" Opacity="0.7"
                         IsVisible="{Binding RecentFiles.Count}">

@@ -549,13 +549,12 @@
                   </Grid>
 
                   <!-- The one value a Lagebuchführer looks for first. -->
-                  <Grid ColumnDefinitions="Auto,*">
-                    <TextBlock Grid.Column="0" Text="RESTZEIT" Classes="overline"
-                               VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <TextBlock Grid.Column="1" Text="{Binding RemainingDisplay}" VerticalAlignment="Center"
+                  <WrapPanel ItemSpacing="10">
+                    <TextBlock Text="RESTZEIT" Classes="overline" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding RemainingDisplay}" VerticalAlignment="Center"
                                FontFamily="{StaticResource MonoFont}" FontWeight="Medium"
                                Classes="scbaStatus size-display" Classes.alarm="{Binding IsAlarm}" />
-                  </Grid>
+                  </WrapPanel>
 
                   <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="2">
                     <StackPanel Orientation="Horizontal">

@@ -113,6 +113,13 @@
         <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}" />
         <Setter Property="MaxWidth" Value="240" />
       </Style>
+      <!-- Large text gives the Stichwort a line of its own on a phone, and a tablet has the room. -->
+      <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow TextBlock#EinsatznummerValue">
+        <Setter Property="MaxWidth" Value="380" />
+      </Style>
+      <Style Selector=":is(Control).large-text.wide-window Panel#WorkspaceRoot.narrow TextBlock#EinsatznummerValue">
+        <Setter Property="MaxWidth" Value="640" />
+      </Style>
       <Style Selector="Panel#WorkspaceRoot.narrow TextBlock#IncidentNumberChip">
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
       </Style>
@@ -138,7 +145,7 @@
             <Style Selector="PathIcon.meldung-chevron">
               <Setter Property="IsVisible" Value="False" />
             </Style>
-            <Style Selector="TextBlock.meldung-readout-label">
+            <Style Selector="TextBlock.meldung-readout-label, TextBlock.operator-label">
               <Setter Property="IsVisible" Value="False" />
             </Style>
             <Style Selector="TextBlock.meldung-readout-short">
@@ -164,7 +171,8 @@
                wraps the status group, right-aligned, onto a second line when they don't — a *,Auto
                Grid here used to draw them on top of each other on a narrower window. -->
           <ctrl:LeadTrailPanel x:Name="HeaderIdentityLine" ItemSpacing="24" LineSpacing="8">
-            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+            <!-- WrapPanels, so that nothing leaves a phone's screen; on a wider window they are one line. -->
+            <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="4" VerticalAlignment="Center">
               <!-- Trimmed rather than unbounded: a long Stichwort would otherwise push the status
                    group onto its own line and still run past the window edge. -->
               <TextBlock x:Name="EinsatznummerValue" Classes="metric" Text="{Binding HeroText}"
@@ -194,28 +202,31 @@
               <Button x:Name="AddIncidentDataButton" Classes="ghost" Content="+ Einsatzdaten ergänzen"
                       IsVisible="{Binding !HasIncidentData}"
                       Command="{Binding EditIncidentDataCommand}" />
-            </StackPanel>
+            </WrapPanel>
 
-            <StackPanel x:Name="HeaderStatusGroup" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <WrapPanel x:Name="HeaderStatusGroup" Orientation="Horizontal" ItemSpacing="12" LineSpacing="4" VerticalAlignment="Center">
               <!-- Who documents on this device, and the handover to the next Lagebuchführer (#469).
                    Each element gates its own IsVisible, for the same zero-width reason as the
                    sharing row below: OperatorDisplay arrives in the same update that shows it. -->
-              <StackPanel x:Name="OperatorReadout" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <TextBlock Text="LAGEBUCHFÜHRER" Classes="overline" VerticalAlignment="Center"
-                           IsVisible="{Binding OperatorDisplay, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBlock x:Name="OperatorValue" Classes="body" VerticalAlignment="Center"
+              <Grid x:Name="OperatorReadout" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" VerticalAlignment="Center">
+                <!-- The binding sits on a Border of its own, so that the phone's style can hide the label. -->
+                <Border VerticalAlignment="Center"
+                        IsVisible="{Binding OperatorDisplay, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <TextBlock Text="LAGEBUCHFÜHRER" Classes="overline operator-label" />
+                </Border>
+                <TextBlock Grid.Column="1" x:Name="OperatorValue" Classes="body" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextPrimaryBrush}"
                            MaxWidth="320" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding OperatorDisplay}"
                            Text="{Binding OperatorDisplay}"
                            IsVisible="{Binding OperatorDisplay, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <Button x:Name="ChangeOperatorButton" Classes="ghost" ToolTip.Tip="Lagebuchführer wechseln"
+                <Button Grid.Column="2" x:Name="ChangeOperatorButton" Classes="ghost" ToolTip.Tip="Lagebuchführer wechseln"
                         AutomationProperties.Name="Lagebuchführer wechseln"
                         IsVisible="{Binding OperatorDisplay, Converter={x:Static ObjectConverters.IsNotNull}}"
                         Command="{Binding ChangeOperatorCommand}">
                   <PathIcon Width="13" Height="13" VerticalAlignment="Center"
                             Data="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z" />
                 </Button>
-              </StackPanel>
+              </Grid>
 
               <Border Width="1" Height="18" Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center"
                       IsVisible="{Binding OperatorDisplay, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -300,7 +311,7 @@
                    Narrower than the operator readout so both still fit one line at 800px. -->
               <TextBlock x:Name="ConnectedHostReadout" Classes="body" VerticalAlignment="Center"
                          Foreground="{DynamicResource TextSecondaryBrush}"
-                         MaxWidth="216" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ConnectedHostText}"
+                         MaxWidth="200" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ConnectedHostText}"
                          Text="{Binding ConnectedHostText}"
                          IsVisible="{Binding ShowConnectedHost}" />
 
@@ -313,7 +324,7 @@
                            Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                            Text="{Binding StatusDisplay}" />
               </StackPanel>
-            </StackPanel>
+            </WrapPanel>
           </ctrl:LeadTrailPanel>
 
           <!-- ===================== Meldungen =====================

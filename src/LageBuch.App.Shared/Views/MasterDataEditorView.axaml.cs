@@ -24,7 +24,7 @@ public partial class MasterDataEditorView : UserControl
     {
         if (DataContext is MasterDataEditorViewModel vm && width > 0)
         {
-            vm.IsNarrow = width <= LayoutBreakpoints.Narrow;
+            vm.IsNarrow = LayoutBreakpoints.IsNarrow(width);
         }
     }
 }

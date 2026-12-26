@@ -36,6 +36,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
     // user-requested and must keep the dialog open, rather than closing it as if the join had won.
     private bool _joinCancelledByUser;
 
+    /// <summary>Whether fingers are the pointer here: every control is then at least 48 dp high (#1062).</summary>
+    public bool IsTouch { get; init; }
+
+    /// <summary>Whether the device asks for no animations (#1061). The host sets it, and may change it.</summary>
+    [ObservableProperty]
+    private bool _reduceMotion;
+
     public MainWindowViewModel(HomeViewModel home, MasterDataEditorViewModel editor, IFileDialogService dialogs, string appVersion, IAlarmService? alarm = null, AlarmMute? alarmMute = null, IUiDispatcher? uiDispatcher = null, ThemeSetting? theme = null)
     {
         _home = home;

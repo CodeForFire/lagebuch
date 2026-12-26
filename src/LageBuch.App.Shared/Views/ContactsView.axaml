@@ -163,7 +163,7 @@
                                    b:HighlightedText.Segments="{Binding NameSegments}" />
                         <SelectableTextBlock x:Name="ContactCaption" Text="{Binding Entry.Caption}" VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <SelectableTextBlock x:Name="ContactCallSign" Classes="mono" Text="{Binding Entry.CallSign}" VerticalAlignment="Center" />
+                        <SelectableTextBlock x:Name="ContactCallSign" Classes="mono" Text="{Binding Entry.CallSign}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         <!-- #458: somebody from a neighbouring brigade. A quiet tag, not a colour: it
                              explains a surprise ("why can't I pick them as Lagebuchführer?") rather
                              than warning about anything. -->

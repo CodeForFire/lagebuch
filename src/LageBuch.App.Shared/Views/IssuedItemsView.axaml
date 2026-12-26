@@ -95,6 +95,15 @@
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="Height" Value="{StaticResource ControlHeightTouch}" />
     </Style>
+    <Style Selector="Grid.card-field > :is(Control).card-input">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <!-- Large text leaves no room for a field beside its label on a phone. -->
+    <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow Grid.card-field > :is(Control).card-input">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
   </UserControl.Styles>
 
   <!-- Tab follows the screen, top to bottom (#695): each child is its own tab group, ranked by
@@ -349,59 +358,91 @@
                     <!-- Each field pushes on LostFocus: the row rebuilds after every accepted write,
                          so a per-keystroke push would rewrite the Einsatzdatei on every character
                          and throw focus out of the box (#33). -->
-                    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Grid.Row="0" Grid.Column="0" Text="GERÄT" Classes="overline"
-                                 VerticalAlignment="Center" Margin="0,0,12,0" />
-                      <TextBox Grid.Row="0" Grid.Column="1" FontWeight="SemiBold"
-                               AutomationProperties.Name="Gerät"
-                               MaxLength="{x:Static vm:IssuedItemsViewModel.MaxDeviceLength}"
-                               Text="{Binding Device, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               IsReadOnly="{Binding IsReadOnly}" />
-                      <TextBlock Grid.Row="1" Grid.Column="0" Text="AUSGEGEBEN AN" Classes="overline"
-                                 VerticalAlignment="Center" Margin="0,0,12,0" />
-                      <TextBox Grid.Row="1" Grid.Column="1"
-                               AutomationProperties.Name="Ausgegeben an"
-                               MaxLength="{x:Static vm:IssuedItemsViewModel.MaxIssuedToLength}"
-                               Text="{Binding IssuedTo, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               IsReadOnly="{Binding IsReadOnly}" />
-                      <TextBlock Grid.Row="2" Grid.Column="0" Text="TELEFON" Classes="overline"
-                                 VerticalAlignment="Center" Margin="0,0,12,0" />
-                      <TextBox Grid.Row="2" Grid.Column="1" Classes="mono"
-                               AutomationProperties.Name="Telefon"
-                               MaxLength="{x:Static vm:IssuedItemsViewModel.MaxPhoneLength}"
-                               Text="{Binding IssuedToPhone, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               IsReadOnly="{Binding IsReadOnly}" />
-                      <TextBlock Grid.Row="3" Grid.Column="0" Text="ORGANISATION" Classes="overline"
-                                 VerticalAlignment="Center" Margin="0,0,12,0" />
-                      <TextBox Grid.Row="3" Grid.Column="1"
-                               AutomationProperties.Name="Organisation / Kontakt"
-                               MaxLength="{x:Static vm:IssuedItemsViewModel.MaxDetailsLength}"
-                               Text="{Binding IssuedToDetails, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               IsReadOnly="{Binding IsReadOnly}" />
-                      <TextBlock Grid.Row="4" Grid.Column="0" Text="BEMERKUNG" Classes="overline"
-                                 VerticalAlignment="Top" Margin="0,8,12,0" />
-                      <TextBox Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" AcceptsReturn="True"
-                               AutomationProperties.Name="Bemerkung"
-                               MaxLength="{x:Static vm:IssuedItemsViewModel.MaxRemarkLength}"
-                               Text="{Binding Remark, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               IsReadOnly="{Binding IsReadOnly}" />
-                      <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="12">
-                        <TextBlock x:Name="IssuedStamp" Classes="mono quiet size-tiny"
-                                   Text="{Binding IssuedDisplay}" />
-                        <TextBlock x:Name="OutMarker" Classes="mono status-out size-tiny"
-                                   Text="NOCH AUSGEGEBEN" IsVisible="{Binding IsOut}" />
-                        <TextBlock x:Name="ReturnedStamp" Classes="mono quiet size-tiny"
-                                   Text="{Binding ReturnedDisplay}"
-                                   IsVisible="{Binding !IsOut}" />
-                      </StackPanel>
-                      <TextBlock Grid.Row="6" Grid.Column="1" Classes="field-error"
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="GERÄT" Classes="overline"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox Classes="card-input" FontWeight="SemiBold"
+                                 AutomationProperties.Name="Gerät"
+                                 MaxLength="{x:Static vm:IssuedItemsViewModel.MaxDeviceLength}"
+                                 Text="{Binding Device, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 IsReadOnly="{Binding IsReadOnly}" />
+                      </Grid>
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="AUSGEGEBEN AN" Classes="overline"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox Classes="card-input"
+                                 AutomationProperties.Name="Ausgegeben an"
+                                 MaxLength="{x:Static vm:IssuedItemsViewModel.MaxIssuedToLength}"
+                                 Text="{Binding IssuedTo, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 IsReadOnly="{Binding IsReadOnly}" />
+                      </Grid>
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="TELEFON" Classes="overline"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox Classes="card-input mono"
+                                 AutomationProperties.Name="Telefon"
+                                 MaxLength="{x:Static vm:IssuedItemsViewModel.MaxPhoneLength}"
+                                 Text="{Binding IssuedToPhone, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 IsReadOnly="{Binding IsReadOnly}" />
+                      </Grid>
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="ORGANISATION" Classes="overline"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox Classes="card-input"
+                                 AutomationProperties.Name="Organisation / Kontakt"
+                                 MaxLength="{x:Static vm:IssuedItemsViewModel.MaxDetailsLength}"
+                                 Text="{Binding IssuedToDetails, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 IsReadOnly="{Binding IsReadOnly}" />
+                      </Grid>
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="BEMERKUNG" Classes="overline"
+                                   VerticalAlignment="Top" Margin="0,8,12,0" />
+                        <TextBox Classes="card-input" TextWrapping="Wrap" AcceptsReturn="True"
+                                 AutomationProperties.Name="Bemerkung"
+                                 MaxLength="{x:Static vm:IssuedItemsViewModel.MaxRemarkLength}"
+                                 Text="{Binding Remark, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 IsReadOnly="{Binding IsReadOnly}" />
+                      </Grid>
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <WrapPanel Classes="card-input" ItemSpacing="12">
+                          <TextBlock x:Name="IssuedStamp" Classes="mono quiet size-tiny"
+                                     Text="{Binding IssuedDisplay}" />
+                          <TextBlock x:Name="OutMarker" Classes="mono status-out size-tiny"
+                                     Text="NOCH AUSGEGEBEN" IsVisible="{Binding IsOut}" />
+                          <TextBlock x:Name="ReturnedStamp" Classes="mono quiet size-tiny"
+                                     Text="{Binding ReturnedDisplay}"
+                                     IsVisible="{Binding !IsOut}" />
+                        </WrapPanel>
+                      </Grid>
+                      <TextBlock Classes="field-error"
                                  Text="{Binding Error}"
                                  IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    </Grid>
+                    </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Top" Spacing="6"
                                 IsVisible="{Binding !IsReadOnly}">
                       <!-- The one action that matters at the end of an Einsatz, so it is a word,

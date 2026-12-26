@@ -1,3 +1,6 @@
+using Avalonia;
+using LageBuch.App.Shared.Theme;
+
 namespace LageBuch.App.Shared.Views;
 
 /// <summary>
@@ -26,4 +29,24 @@ internal static class LayoutBreakpoints
 {
     /// <summary>At or below this width, lay out for a phone.</summary>
     internal const double Narrow = 640;
+
+    /// <summary>
+    /// The same decision when the device's font size is turned up (#1060). The rows, grids and forms
+    /// of the wide layout are budgeted for the brand's sizes and have nothing to give, so larger
+    /// text takes the phone's cards and stacked forms up to here, measured in widths of its text.
+    /// </summary>
+    internal const double NarrowForLargeText = 1000;
+
+    /// <summary>Above this scale the text counts as large.</summary>
+    internal const double LargeTextScale = 1.1;
+
+    /// <summary>Whether the device's font size is turned up.</summary>
+    internal static bool IsLargeText => FontScale > LargeTextScale;
+
+    private static double FontScale =>
+        Application.Current?.Resources.TryGetValue(TypeScale.ScaleKey, out var scale) == true && scale is double value ? value : 1.0;
+
+    /// <summary>Whether a view this wide lays out for a phone, at the device's font size.</summary>
+    internal static bool IsNarrow(double width) =>
+        width <= Narrow || (IsLargeText && width / FontScale <= NarrowForLargeText);
 }

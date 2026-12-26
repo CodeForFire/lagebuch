@@ -816,8 +816,16 @@
        ========================================================= -->
   <Style Selector="CheckBox">
     <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <Style Selector="RadioButton">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+  </Style>
+  <Style Selector="CheckBox /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 
   <!-- =========================================================
@@ -1266,6 +1274,65 @@
   </Style>
   <Style Selector="SelectableTextBlock.size-tiny, TextBlock.size-tiny">
     <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
+  </Style>
+
+  <!-- Android (#1062): MainView has the class there. MinHeight outranks the Height a control is
+       given above or in a view, so the desktop keeps its denser sizes. -->
+  <Style Selector=":is(Control).touch">
+    <Style Selector="^ :is(Button), ^ TextBox, ^ ComboBox, ^ AutoCompleteBox, ^ NumericUpDown, ^ ListBox.triage Border.seg">
+      <Setter Property="MinHeight" Value="{StaticResource ControlHeightTouch}" />
+    </Style>
+    <Style Selector="^ ToggleButton">
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <!-- Fluent draws the box at the top; at this height it belongs beside its text. -->
+    <Style Selector="^ CheckBox, ^ RadioButton">
+      <Setter Property="Padding" Value="8,0,0,0" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="^ CheckBox /template/ Grid > Grid, ^ RadioButton /template/ Grid > Grid">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="^ Button.icon-btn, ^ ToggleButton.icon-btn, ^ Button.card-action, ^ Button.ghost">
+      <Setter Property="MinWidth" Value="{StaticResource ControlHeightTouch}" />
+    </Style>
+  </Style>
+
+  <!-- MainView has the class while the device's font size is turned up (#1060). The keys go first:
+       they are for a keyboard, and the text they sit beside needs the room. -->
+  <Style Selector=":is(Control).large-text TextBlock.key-hint">
+    <!-- Not IsVisible: the hints bind that themselves, and a binding outranks a style. -->
+    <Setter Property="MaxWidth" Value="0" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="Button.wraps /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector=":is(Control).large-text Button.wraps, :is(Control).large-text Button.navcell">
+    <Setter Property="Height" Value="NaN" />
+    <Setter Property="MinHeight" Value="{StaticResource ControlHeightTouch}" />
+  </Style>
+
+  <!-- Android's "Animationen entfernen" (#1061): MainView has the class while it is on, and a change
+       of state then just happens. Last, so that these win over the fades above, and with the parts
+       of Fluent's templates that move on their own. DeviceLayoutTests fails when one is missing. -->
+  <Style Selector=":is(Control).reduce-motion">
+    <Style Selector="^ :is(Button), ^ ListBox.triage Border.seg, ^ ListBoxItem, ^ TabItem">
+      <Setter Property="Transitions" Value="{x:Null}" />
+    </Style>
+    <Style Selector="^ :is(Button) /template/ ContentPresenter">
+      <Setter Property="Transitions" Value="{x:Null}" />
+    </Style>
+    <Style Selector="^ TextBox /template/ Border#PART_BorderElement">
+      <Setter Property="Transitions" Value="{x:Null}" />
+    </Style>
+    <Style Selector="^ :is(ScrollViewer) /template/ Panel#PART_ScrollBarsSeparator">
+      <Setter Property="Transitions" Value="{x:Null}" />
+    </Style>
+    <Style Selector="^ ScrollBar /template/ :is(Control)">
+      <Setter Property="Transitions" Value="{x:Null}" />
+    </Style>
   </Style>
 
 </Styles>

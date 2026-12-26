@@ -64,6 +64,9 @@
     <Style Selector="Panel#WorkspaceRoot.narrow StackPanel.floor-gutter">
       <Setter Property="Width" Value="56" />
     </Style>
+    <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow StackPanel.floor-gutter">
+      <Setter Property="Width" Value="96" />
+    </Style>
     <!-- Explicit rather than NaN: a ComboBox does not stretch to fill its slot, so NaN
          leaves it the width of its longest entry. -->
     <Style Selector="Panel#WorkspaceRoot.narrow ComboBox#BuildingBox">
@@ -114,12 +117,22 @@
       <Setter Property="Foreground" Value="{DynamicResource SignalBrush}" />
       <Setter Property="FontWeight" Value="Bold" />
     </Style>
+    <Style Selector="ScrollViewer#ModuleScroll">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow ScrollViewer#ModuleScroll">
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
   </UserControl.Styles>
 
   <!-- Tab follows the screen, top to bottom (#695). The DockPanel needs its bottom-docked
        children declared before the matrix that fills the rest, and declaration order alone tabbed
        the HAUS dock before the filter bar and the matrix above it. Each child that can hold focus
        is its own tab group, ranked by TabIndex in the order it appears on screen. -->
+  <!-- Large text leaves the matrix no height beside its filters and the HAUS dock on a phone, so
+       there the module scrolls as a whole (#1060). Disabled lays out as if this were not here. -->
+  <ScrollViewer x:Name="ModuleScroll">
   <DockPanel KeyboardNavigation.TabNavigation="Local">
     <!-- Title: every other tab leads with one at this same position (DockPanel.Dock="Top",
          Margin bottom 14) — this view was missing it (#137). -->
@@ -555,14 +568,14 @@
          on a large building, plus the status filter. Sits above the matrix because it's read first
          and read most. -->
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="3" DockPanel.Dock="Top" IsVisible="{Binding HasBuildings}" Margin="0,0,0,14">
-      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-        <StackPanel Grid.Column="0" Spacing="6">
-          <StackPanel Orientation="Horizontal" Spacing="10">
+      <ctrl:LeadTrailPanel ItemSpacing="12" LineSpacing="10">
+        <StackPanel Spacing="6" VerticalAlignment="Top">
+          <WrapPanel ItemSpacing="10" LineSpacing="2">
             <SelectableTextBlock x:Name="CoBuildingName" Text="{Binding SelectedBuildingName}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeBody}"
                        Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-            <SelectableTextBlock x:Name="CoSummaryLine" Text="{Binding SummaryLine}" FontSize="{DynamicResource FontSizeSmall}"
+            <SelectableTextBlock x:Name="CoSummaryLine" Text="{Binding SummaryLine}" FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap"
                        Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
-          </StackPanel>
+          </WrapPanel>
           <!-- Segmented, not a single percentage: "wie viel ist erledigt" and "wie viel ist
                betroffen" are different questions and the red segment must never be mistaken for
                progress. -->
@@ -573,7 +586,7 @@
           </StackPanel>
         </StackPanel>
 
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <WrapPanel ItemSpacing="6" LineSpacing="6" VerticalAlignment="Center">
           <Button Content="ALLE" FontSize="{DynamicResource FontSizeTiny}" Command="{Binding ShowAllCommand}"
                   Classes.chipon="{Binding IsFilterAll}" />
           <Button Content="OFFEN" FontSize="{DynamicResource FontSizeTiny}" Command="{Binding ShowOpenCommand}"
@@ -586,8 +599,8 @@
                for the rest of the incident. -->
           <ToggleButton Content="STRUKTUR" FontSize="{DynamicResource FontSizeTiny}" IsChecked="{Binding IsStructureMode}"
                         IsEnabled="{Binding CanModify}" />
-        </StackPanel>
-      </Grid>
+        </WrapPanel>
+      </ctrl:LeadTrailPanel>
     </Border>
 
     <!-- Structure toolbar: only while STRUKTUR is on, next to the per-floor Wohnungen counts that
@@ -663,7 +676,7 @@
          rightmost unit of every floor. Reserving the 16px keeps the tiles clear of it. -->
     <!-- ShowMatrix, not just HasBuildings: on a phone the Wohnung editor takes the whole width,
          so the matrix stands aside while it is open rather than being squeezed to nothing. -->
-    <ScrollViewer KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="6" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+    <ScrollViewer x:Name="MatrixScroll" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="6" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                   AllowAutoHide="False"
                   IsVisible="{Binding ShowMatrix}">
       <!-- Arrow keys walk the tiles (#543): ← → within a floor, ↑ ↓ between floors. -->
@@ -830,4 +843,5 @@
     </ScrollViewer>
 
   </DockPanel>
+  </ScrollViewer>
 </UserControl>

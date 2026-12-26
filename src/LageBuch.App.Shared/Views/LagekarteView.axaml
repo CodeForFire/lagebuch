@@ -24,6 +24,24 @@
       <Setter Property="MaxHeight" Value="360" />
       <Setter Property="Margin" Value="0,12,0,0" />
     </Style>
+    <!-- Large text (#1060): on a phone the panel scrolls as a whole and leaves the map its half; a
+         tablet, narrow only by its text, keeps the panel beside the map. -->
+    <Style Selector="ScrollViewer#UnitPanelScroll">
+      <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow ScrollViewer#UnitPanelScroll">
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow Border#UnitPanel">
+      <Setter Property="MaxHeight" Value="240" />
+    </Style>
+    <Style Selector=":is(Control).large-text.wide-window Panel#WorkspaceRoot.narrow Border#UnitPanel">
+      <Setter Property="DockPanel.Dock" Value="Right" />
+      <Setter Property="Width" Value="440" />
+      <Setter Property="MaxHeight" Value="Infinity" />
+      <Setter Property="Margin" Value="12,0,0,0" />
+    </Style>
     <!-- The EBENEN list, unfolded, shares the panel with EINHEITEN. On a phone the panel is 360 px
          tall, so the list gives up all but about one Ebene and scrolls; EINHEITEN keeps its room. -->
     <Style Selector="ScrollViewer#OverlayScroll">
@@ -108,6 +126,15 @@
     <Style Selector="Panel#WorkspaceRoot.narrow Border#WaterLegend">
       <Setter Property="MaxWidth" Value="180" />
     </Style>
+    <Style Selector=":is(Control).large-text.wide-window Panel#WorkspaceRoot.narrow Border#WaterLegend">
+      <Setter Property="MaxWidth" Value="320" />
+    </Style>
+    <!-- On a phone with large text the legend would cover the whole map. Not IsVisible, which is bound. -->
+    <Style Selector=":is(Control).large-text:not(.wide-window) Panel#WorkspaceRoot.narrow Border#WaterLegend">
+      <Setter Property="MaxHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
     <!-- What floats over the map in the map's own colours: light by day, dark with NACHTKARTE. -->
     <Style Selector="Border#WaterLegend">
       <Setter Property="Background" Value="#E6FFFFFF" />
@@ -163,24 +190,27 @@
     <Border x:Name="UnitPanel" Background="{DynamicResource SurfaceBrush}"
             BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="12">
+      <ScrollViewer x:Name="UnitPanelScroll">
       <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="EINSATZORT" Classes="overline" Margin="0,0,0,6" />
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,14">
-          <Button Grid.Column="0" x:Name="PlaceEinsatzortButton" Classes="signal" HorizontalAlignment="Left"
+        <c:LeadTrailPanel DockPanel.Dock="Top" LineSpacing="4" Margin="0,0,0,14">
+          <Button x:Name="PlaceEinsatzortButton" Classes="signal" HorizontalAlignment="Left"
                   Content="{Binding EinsatzortLabel}"
                   IsEnabled="{Binding CanEdit}" Command="{Binding PlaceEinsatzortCommand}" />
-          <Button Grid.Column="1" Classes="icon-btn" ToolTip.Tip="Zum Einsatzort"
+          <StackPanel Orientation="Horizontal">
+          <Button Classes="icon-btn" ToolTip.Tip="Zum Einsatzort"
                   AutomationProperties.Name="Zum Einsatzort" IsVisible="{Binding HasEinsatzort}"
                   Command="{Binding CenterOnEinsatzortCommand}">
             <PathIcon Data="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A8.99 8.99 0 0 0 13 3.06V1h-2v2.06A8.99 8.99 0 0 0 3.06 11H1v2h2.06A8.99 8.99 0 0 0 11 20.94V23h2v-2.06A8.99 8.99 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z" />
           </Button>
-          <Button Grid.Column="2" Classes="icon-btn" Margin="4,0,0,0" ToolTip.Tip="Einsatzort von der Karte nehmen"
+          <Button Classes="icon-btn" Margin="4,0,0,0" ToolTip.Tip="Einsatzort von der Karte nehmen"
                   AutomationProperties.Name="Einsatzort von der Karte nehmen"
                   IsVisible="{Binding HasEinsatzort}" IsEnabled="{Binding CanEdit}"
                   Command="{Binding RemoveEinsatzortCommand}">
             <PathIcon Data="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
           </Button>
-        </Grid>
+          </StackPanel>
+        </c:LeadTrailPanel>
 
         <!-- Kartenebenen: imported GeoJSON, such as a DWD Ausbreitungsprognose. Which one is
              shown belongs to this screen; the Ebenen themselves are the Einsatz's. At the foot of
@@ -413,6 +443,7 @@
           </ItemsControl>
         </ScrollViewer>
       </DockPanel>
+      </ScrollViewer>
     </Border>
 
     <!-- HÖHENPROFIL: under the map rather than over it, so the map's key and marks stay in view. -->
@@ -887,7 +918,7 @@
                   IsVisible="{Binding MapAttribution, Converter={x:Static ObjectConverters.IsNotNull}}">
             <StackPanel>
               <TextBlock x:Name="AttributionText" Text="{Binding MapAttribution}" FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap" />
-              <TextBlock x:Name="WaterPointsNote" Text="{Binding WaterPointsNote}" FontSize="{DynamicResource FontSizeTiny}"
+              <TextBlock x:Name="WaterPointsNote" Text="{Binding WaterPointsNote}" FontSize="{DynamicResource FontSizeTiny}" TextWrapping="Wrap"
                          IsVisible="{Binding WaterPointsNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
           </Border>

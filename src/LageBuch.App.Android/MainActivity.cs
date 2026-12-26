@@ -54,6 +54,7 @@ public class MainActivity : AvaloniaMainActivity
     private ActivityResultLauncher? _mapOverlayLauncher;
     private AndroidFileDialogService? _dialogs;
     private IncidentStore? _store;
+    private MainWindowViewModel? _main;
 
     // Per process, not per Activity: its playback thread outlives every rotation (#637).
     private static AndroidAlarmService? _alarm;
@@ -100,7 +101,7 @@ public class MainActivity : AvaloniaMainActivity
         _dialogs.OnLaunchAttachmentPicker = () => _attachmentLauncher!.Launch(AttachmentMimeTypes);
         _dialogs.OnLaunchMapOverlayPicker = () => _mapOverlayLauncher!.Launch(MapOverlayMimeTypes);
         _store = new IncidentStore();
-        SharedApp.CreateMainViewModel = () => KeepScreenOnWhileIncidentOpen(CompositionRoot.CreateMainWindowViewModel(
+        SharedApp.CreateMainViewModel = () => Attach(CompositionRoot.CreateMainWindowViewModel(
             _store,
             new MasterDataProvider(AndroidAppPaths.MasterDataDbPath(this)),
             new JsonRecentFilesStore(AndroidAppPaths.RecentFilesJsonPath(this)),
@@ -123,9 +124,25 @@ public class MainActivity : AvaloniaMainActivity
             mapNightMode: new MapNightMode(AndroidAppPaths.MapNightJsonPath(this)),
             weather: new BrightSkyClient(MapPackHttp),
             luftbild: new LdbvImageryClient(MapPackHttp),
-            theme: new ThemeSetting(AndroidAppPaths.ThemeJsonPath(this))));
+            theme: new ThemeSetting(AndroidAppPaths.ThemeJsonPath(this)),
+
+            // Avalonia lays out in dp and knows nothing of Android's font size. Android recreates
+            // the Activity when it changes, so reading it here is enough.
+            fontScale: Resources?.Configuration?.FontScale ?? 1.0,
+            isTouch: true));
 
         base.OnCreate(savedInstanceState);
+    }
+
+    // Unlike the font size, this setting does not recreate the Activity, so it is read each time the
+    // app comes to the front.
+    protected override void OnResume()
+    {
+        base.OnResume();
+        if (_main is { } main)
+        {
+            main.ReduceMotion = AndroidMotion.IsRemoved(this);
+        }
     }
 
     // Best-effort only (issue #167 P0 #1): Android can kill the process without calling OnPause at
@@ -137,13 +154,17 @@ public class MainActivity : AvaloniaMainActivity
         _ = _store?.FlushAsync();
     }
 
-    // The Atemschutz countdown and the Rückzugsalarm run on a UI-thread timer, so a device that locks
-    // its screen mid-Einsatz falls asleep and stops them without a sound. Holding the screen on while
-    // an Einsatz is open is what the ELW tablet needs anyway, and unlike a wake lock or a foreground
-    // service it asks for no permission and lapses by itself once the app leaves the foreground. The
-    // flag is cleared again on the way back to the Startseite, so an idle app still lets the device sleep.
-    private MainWindowViewModel KeepScreenOnWhileIncidentOpen(MainWindowViewModel viewModel)
+    private MainWindowViewModel Attach(MainWindowViewModel viewModel)
     {
+        // Also set here: the view model may be built after the first OnResume.
+        _main = viewModel;
+        viewModel.ReduceMotion = AndroidMotion.IsRemoved(this);
+
+        // The Atemschutz countdown and the Rückzugsalarm run on a UI-thread timer, so a device that locks
+        // its screen mid-Einsatz falls asleep and stops them without a sound. Holding the screen on while
+        // an Einsatz is open is what the ELW tablet needs anyway, and unlike a wake lock or a foreground
+        // service it asks for no permission and lapses by itself once the app leaves the foreground. The
+        // flag is cleared again on the way back to the Startseite, so an idle app still lets the device sleep.
         void Apply()
         {
             if (viewModel.IsIncidentOpen)

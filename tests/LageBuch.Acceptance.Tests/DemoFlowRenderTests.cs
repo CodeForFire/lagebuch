@@ -180,7 +180,11 @@ public sealed class DemoFlowRenderTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void One_incident_walked_through_every_module()
+    public void One_incident_walked_through_every_module() => Walk(RenderWidth, RenderHeight, Capture);
+
+    // The walk itself, for whoever wants to look at every module: seen gets the window at each stop.
+    // The classes are the ones MainView would carry, "touch" for instance.
+    internal void Walk(double width, double height, Action<Window, string> seen, params string[] classes)
     {
         var clock = new FixedClock();
         var md = LoadDemoMasterData();
@@ -209,7 +213,8 @@ public sealed class DemoFlowRenderTests : IDisposable
             new NoopAlarmService(),
             new NoopIncidentHostController(),
             mapPacks: new RegionPackLibrary(_http, regions));
-        var window = new Window { Content = new IncidentWorkspaceView { DataContext = vm }, Width = RenderWidth, Height = RenderHeight };
+        var window = new Window { Content = new IncidentWorkspaceView { DataContext = vm }, Width = width, Height = height };
+        window.Classes.AddRange(classes);
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
@@ -217,7 +222,7 @@ public sealed class DemoFlowRenderTests : IDisposable
         vm.EditIncidentDataCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Assert.NotNull(vm.PendingIncidentDataDialog);
-        Capture(window, "einsatzdaten.png");
+        seen(window, "einsatzdaten.png");
         vm.PendingIncidentDataDialog!.CancelCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Assert.Null(vm.PendingIncidentDataDialog);
@@ -230,7 +235,7 @@ public sealed class DemoFlowRenderTests : IDisposable
 
         SelectTab(window, "AUFBAU");
         Assert.Equal(3, FirstChecklist(vm).Items.Count(i => i.IsDone));
-        Capture(window, "checkliste.png");
+        seen(window, "checkliste.png");
 
         // 3) ETB: the first minutes of the incident.
         session.AddJournalEntry(EtbDirection.Incoming, "Alarmierung B 3 Zimmerbrand, Hauptstraße 12, Rauch aus dem 2. OG, Personen vermutlich noch im Gebäude", "ILS", Elw);
@@ -252,7 +257,7 @@ public sealed class DemoFlowRenderTests : IDisposable
 
         SelectTab(window, "ETB");
         Assert.True(vm.Etb.Entries.Count(e => e.DirectionValue != EtbDirection.System) >= 5);
-        Capture(window, "etb.png");
+        seen(window, "etb.png");
 
         // 3b) Lagemeldung: the next report to the ILS, drafted from the Einsatz, beside the
         //     Buchstabier-Helfer. Back to the journal afterwards, so the PDF frame shows the ETB.
@@ -268,7 +273,7 @@ public sealed class DemoFlowRenderTests : IDisposable
         vm.SituationReports.Helper.Input = "Hauptstraße";
         Dispatcher.UIThread.RunJobs();
         Assert.Single(session.Incident.SituationReports);
-        Capture(window, "lagemeldung.png");
+        seen(window, "lagemeldung.png");
         SelectModuleTab(window, "ETB", "EINSATZTAGEBUCH");
 
         // 4) Führung → Organisation: the Führungsorganisation as the A3 sheet draws it, with the
@@ -297,22 +302,22 @@ public sealed class DemoFlowRenderTests : IDisposable
         session.AssignRole("EAL", "Schmidt, Anna", callSign: Lf, from: clock.Now, nodeId: innen, slot: RoleSlot.Leiter);
         session.AssignRole("EAL", "Becker, Jonas", callSign: Lf2, from: clock.Now, nodeId: wasser, slot: RoleSlot.Leiter);
         SelectTab(window, "ORGANISATION");
-        Capture(window, "fuehrung.png");
+        seen(window, "fuehrung.png");
 
         // 4b) Kräfte: four units, one still on its way, each in its Abschnitt.
         SelectTab(window, "KRÄFTE");
         Assert.Equal(4, vm.Forces.Forces.Count);
-        Capture(window, "kraefte.png");
+        seen(window, "kraefte.png");
 
         // 5) Kontakte: the roster the demo Stammdaten describe, Funkrufname included.
         SelectTab(window, "KONTAKTE");
         Assert.Equal(6, vm.Contacts.VisibleContacts.Count);
-        Capture(window, "kontakte.png");
+        seen(window, "kontakte.png");
 
         // 6) Funktionen.
         SelectTab(window, "FUNKTIONEN");
         Assert.Equal(4, vm.Roles.Roles.Count);
-        Capture(window, "funktionen.png");
+        seen(window, "funktionen.png");
 
         // 6b) Lagekarte: the Einsatzstelle on the made-up Kartenpaket's Marktplatz, the units as
         //     taktische Zeichen around it, and the hydrants close by.
@@ -332,7 +337,7 @@ public sealed class DemoFlowRenderTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.Null(vm.Lagekarte.WaterPointsError);
         Assert.Equal(5, vm.Lagekarte.WaterPoints?.Count);
-        Capture(window, "lagekarte.png");
+        seen(window, "lagekarte.png");
 
         // 7) Atemschutz: Trupp 1 started at t0 and past its 30 minutes (Rückzugsalarm), Trupp 2
         //    started 20 minutes later and still counting down, Trupp 3 waiting. Driven through the
@@ -379,7 +384,7 @@ public sealed class DemoFlowRenderTests : IDisposable
         Assert.False(vm.Scba.Trupps[1].IsAlarm);
         Assert.Equal(sicherheitstruppId, vm.Scba.Trupps[1].SafetyTruppChoices.Single(c => c.IsCurrent).Id);
         Assert.Equal("kein Sicherheitstrupp", vm.Scba.Trupps[0].SafetyTruppHint);
-        Capture(window, "atemschutz.png");
+        seen(window, "atemschutz.png");
 
         // 8) Aufgaben: one done, one overdue, one open.
         session.AddTask("Nachbarwohnung 2. OG links kontrollieren", Lf2, TaskImportance.High, TaskUrgency.High, 10);
@@ -391,7 +396,7 @@ public sealed class DemoFlowRenderTests : IDisposable
         SelectTab(window, "AUFGABEN");
         Assert.Equal(3, session.Incident.Tasks.Count);
         Assert.Contains(vm.Tasks.Rows, r => r.IsOverdue);
-        Capture(window, "aufgaben.png");
+        seen(window, "aufgaben.png");
 
         // 9) CO-Messung: the search grid for the building, floor by floor.
         session.AddCoBuilding("Hauptstraße 12", 2, 2); // EG + 2 OG, two Wohnungen each
@@ -408,7 +413,7 @@ public sealed class DemoFlowRenderTests : IDisposable
         SelectTab(window, "GASMESSUNG");
         Assert.NotNull(vm.CoMessprotokoll.SelectedBuilding);
         Assert.NotEmpty(vm.CoMessprotokoll.MatrixRows);
-        Capture(window, "co-messung.png");
+        seen(window, "co-messung.png");
 
         // 10) Beteiligte: the people this Einsatz touches, the same fictional house the CO search
         //     just walked.
@@ -418,7 +423,7 @@ public sealed class DemoFlowRenderTests : IDisposable
         session.SetInvolvedPartyWhereabouts(session.Incident.InvolvedParties[0].Id, "RTW Rotkreuz Musterstadt 71/1");
         SelectTab(window, "BETEILIGTE");
         Assert.Equal(3, session.Incident.InvolvedParties.Count);
-        Capture(window, "beteiligte.png");
+        seen(window, "beteiligte.png");
 
         // 10b) Ausgabe: what was handed out at the Einsatzstelle, and to whom; one Gerät is back.
         session.IssueItem("Mobilteil 1", "POK Beispiel", null, "Polizei, Streife 12/3", null);
@@ -427,7 +432,7 @@ public sealed class DemoFlowRenderTests : IDisposable
         session.ReturnIssuedItem(session.Incident.IssuedItems[2].Id);
         SelectTab(window, "AUSGABE");
         Assert.Equal(3, session.Incident.IssuedItems.Count);
-        Capture(window, "ausgabe.png");
+        seen(window, "ausgabe.png");
 
         // 11) PDF export: the section picker that precedes the report.
         SelectTab(window, "ETB");
@@ -435,7 +440,7 @@ public sealed class DemoFlowRenderTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.NotNull(vm.PendingPdfExportOptions);
         Assert.All(vm.PendingPdfExportOptions!.Items, i => Assert.True(i.IsSelected));
-        Capture(window, "pdf-export.png");
+        seen(window, "pdf-export.png");
         vm.PendingPdfExportOptions!.CancelCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Assert.Null(vm.PendingPdfExportOptions);

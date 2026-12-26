@@ -189,6 +189,7 @@
          at 11 and with only a little tracking. The display font at 10, widely tracked, blurred into
          a grey line (field report). -->
     <Style Selector="TextBlock.field-label">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
       <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="LetterSpacing" Value="0.4" />
@@ -361,6 +362,10 @@
       <Setter Property="Height" Value="36" />
       <Setter Property="Padding" Value="12,0" />
     </Style>
+    <!-- "Animationen entfernen" (#1061); here, because these outrank the app's own styles. -->
+    <Style Selector=":is(Control).reduce-motion Border.funk-chip, :is(Control).reduce-motion Border.funk-chip > SelectableTextBlock">
+      <Setter Property="Transitions" Value="{x:Null}" />
+    </Style>
   </UserControl.Styles>
 
   <UserControl.Resources>
@@ -486,7 +491,12 @@
             </Border>
           </StackPanel>
 
-          <Grid ColumnDefinitions="96,*,Auto" ColumnSpacing="6">
+          <Grid ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="96" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="EL" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" x:Name="ElLeiterText"
                        Text="{Binding Leiter.Text, FallbackValue='—', TargetNullValue='—'}" />
@@ -495,7 +505,12 @@
                     Command="{Binding SetLeiterCommand}" />
           </Grid>
 
-          <Grid ColumnDefinitions="96,*,Auto" ColumnSpacing="6">
+          <Grid ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="96" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="MELDER" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" x:Name="ElMelderText"
                        Text="{Binding Melder.Text, FallbackValue='—', TargetNullValue='—'}" />
@@ -528,12 +543,20 @@
 
           <!-- A second Leiter or Melder typed on FUNKTIONEN without an Abschnitt (an EAL beside the
                EL): shown, so nobody the Bericht prints is missing from the board. -->
-          <Grid x:Name="ElFurther" ColumnDefinitions="96,*" ColumnSpacing="6" IsVisible="{Binding HasFurther}">
+          <Grid x:Name="ElFurther" ColumnSpacing="6" IsVisible="{Binding HasFurther}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="96" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="WEITERE" VerticalAlignment="Top" Margin="0,4,0,0" />
             <ItemsControl Grid.Column="1" ItemsSource="{Binding Further}" ItemTemplate="{StaticResource PersonRowTemplate}" />
           </Grid>
 
-          <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="2" ColumnSpacing="6">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="2" ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="96" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Classes="field-label" Text="STANDORT" />
             <SelectableTextBlock Grid.Row="0" Grid.Column="1" Classes="field-value" Text="{Binding Standort, TargetNullValue='—'}" />
             <!-- The Führungsfahrzeug's Funkrufname (#829). -->
@@ -633,35 +656,59 @@
           <!-- The node's Funkgruppen (#828, #878), one per line, each marked against the level
                above; the hint says which kind has none in common. These rows sit below AUFLÖSEN,
                not beside it: beside it the value column was too narrow for "FW_FFB (KW: 2062)". -->
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0" IsVisible="{Binding HasTmo}">
+          <Grid Margin="0,3,0,0" IsVisible="{Binding HasTmo}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="TMO" VerticalAlignment="Top" />
             <ItemsControl Grid.Column="1" x:Name="NodeTmo" Classes="funk-lines" ItemsSource="{Binding TmoLines}"
                           ItemTemplate="{StaticResource FunkgruppeLineTemplate}" />
           </Grid>
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0" IsVisible="{Binding HasDmo}">
+          <Grid Margin="0,3,0,0" IsVisible="{Binding HasDmo}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="DMO" VerticalAlignment="Top" />
             <ItemsControl Grid.Column="1" x:Name="NodeDmo" Classes="funk-lines" ItemsSource="{Binding DmoLines}"
                           ItemTemplate="{StaticResource FunkgruppeLineTemplate}" />
           </Grid>
           <TextBlock x:Name="NodeFunkHint" Classes="board-hint" Margin="0,3,0,0" Text="{Binding FunkHint}"
                      IsVisible="{Binding FunkHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0"
+          <Grid Margin="0,3,0,0"
                 IsVisible="{Binding Rufname, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="RUFNAME" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" Text="{Binding Rufname}" />
           </Grid>
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0"
+          <Grid Margin="0,3,0,0"
                 IsVisible="{Binding Standort, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="STANDORT" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" Text="{Binding Standort}" />
           </Grid>
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0"
+          <Grid Margin="0,3,0,0"
                 IsVisible="{Binding Fuehrungsfahrzeug, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="FAHRZEUG" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" x:Name="NodeFahrzeug" Text="{Binding Fuehrungsfahrzeug}" />
           </Grid>
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0"
+          <Grid Margin="0,3,0,0"
                 IsVisible="{Binding Telefon, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="TELEFON" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" Text="{Binding Telefon}" />
           </Grid>
@@ -670,7 +717,12 @@
           </Border>
 
 
-          <Grid ColumnDefinitions="76,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="6">
+          <Grid RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Classes="field-label" Text="{Binding LeiterLabel}" />
             <SelectableTextBlock Grid.Row="0" Grid.Column="1" Classes="field-value"
                        Text="{Binding Leiter.Text, FallbackValue='—', TargetNullValue='—'}" />

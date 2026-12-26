@@ -4,6 +4,8 @@
              xmlns:b="clr-namespace:LageBuch.App.Shared.Behaviors"
              x:Class="LageBuch.App.Shared.Views.MainView"
              x:DataType="vm:MainWindowViewModel"
+             Classes.touch="{Binding IsTouch}"
+             Classes.reduce-motion="{Binding ReduceMotion}"
              Background="{DynamicResource AppBackgroundBrush}">
   <!-- The shell is the container every narrow-layout query in this view is measured against.
        It sits on the root Panel rather than on the command bar, because a container query styles
@@ -64,6 +66,14 @@
               <Setter Property="Height" Value="56" />
             </Style>
           </ContainerQuery>
+          <!-- The widths above are measured at the brand's text size. Larger text folds the bar at
+               every width, and the icon stands for the wordmark (#1060). -->
+          <Style Selector=":is(Control).large-text TextBlock#Wordmark, :is(Control).large-text TextBlock#BrandDescriptor, :is(Control).large-text Border#BrandDivider, :is(Control).large-text StackPanel#WideActions, :is(Control).large-text StackPanel#WideTrailingActions">
+            <Setter Property="IsVisible" Value="False" />
+          </Style>
+          <Style Selector=":is(Control).large-text Button#MoreActionsButton">
+            <Setter Property="IsVisible" Value="True" />
+          </Style>
         </Border.Styles>
         <Grid Margin="0,0,16,0" ColumnDefinitions="Auto,*,Auto">
           <!-- Brand mark: signal bar + wordmark. One baseline, one voice: LAGEBUCH is the single
@@ -75,7 +85,7 @@
               <Image x:Name="BrandIcon" Source="avares://LageBuch.App.Shared/Assets/lagebuch-icon-small.png"
                      RenderOptions.BitmapInterpolationMode="HighQuality"
                      Width="32" Height="32" Stretch="Uniform" VerticalAlignment="Center" />
-              <TextBlock Text="LAGEBUCH" FontFamily="{StaticResource DisplayFont}"
+              <TextBlock x:Name="Wordmark" Text="LAGEBUCH" FontFamily="{StaticResource DisplayFont}"
                          FontSize="{DynamicResource FontSizeLarge}" FontWeight="SemiBold" LetterSpacing="3" VerticalAlignment="Center"
                          Foreground="{DynamicResource TextPrimaryBrush}" />
               <Border x:Name="BrandDivider" Width="1" Height="18"

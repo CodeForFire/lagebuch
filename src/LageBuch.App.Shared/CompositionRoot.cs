@@ -45,7 +45,9 @@ public static class CompositionRoot
         IWeatherSource? weather = null,
         IDispatchInboxStore? dispatchInbox = null,
         LdbvImageryClient? luftbild = null,
-        ThemeSetting? theme = null)
+        ThemeSetting? theme = null,
+        double fontScale = 1.0,
+        bool isTouch = false)
     {
         // Every cue goes through the device's mute switch (#699); without a file to keep it in,
         // the switch still works for this run.
@@ -57,6 +59,7 @@ public static class CompositionRoot
         if (Avalonia.Application.Current is { } app)
         {
             ThemeChoice.Follow(app, theme);
+            TypeScale.Apply(app, fontScale);
         }
 
         var dispatch = dispatchInbox is null
@@ -64,6 +67,6 @@ public static class CompositionRoot
             : new DispatchInboxViewModel(dispatchInbox, masterData, dialogs, clock, ticker, uiDispatcher, work => _ = Task.Run(work));
         var home = new HomeViewModel(store, masterData, recent, dialogs, clock, ticker, alarm, hostController, appVersion, uiDispatcher, lastSaveFolder, attachmentCacheRoot, trustStore: trustStore, pdfExporter: pdfExporter, lastPdfExport: lastPdfExport, lastConnection: lastConnection, mailComposer: mailComposer, runInBackground: work => _ = Task.Run(work), lastCrashReport: lastCrashReport, alarmMute: alarmMute, mapPacks: mapPacks, mapNightMode: mapNightMode, weather: weather, dispatch: dispatch, luftbild: luftbild);
         var editor = new MasterDataEditorViewModel(masterData, dialogs, masterDataFileService, mapPacks);
-        return new MainWindowViewModel(home, editor, dialogs, appVersion, alarm, alarmMute, uiDispatcher, theme);
+        return new MainWindowViewModel(home, editor, dialogs, appVersion, alarm, alarmMute, uiDispatcher, theme) { IsTouch = isTouch };
     }
 }

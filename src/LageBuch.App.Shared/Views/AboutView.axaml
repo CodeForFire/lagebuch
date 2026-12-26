@@ -64,21 +64,21 @@
             <Separator Margin="0,6,0,6" />
 
             <!-- Publisher row: the CodeForFire helmet beside the link to the repository. -->
-            <StackPanel Orientation="Horizontal" Spacing="10">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
               <Image x:Name="CodeForFireMark"
                      Source="avares://LageBuch.App.Shared/Assets/codeforfire-helmet.png"
                      RenderOptions.BitmapInterpolationMode="HighQuality"
                      Width="30" Height="30" Stretch="Uniform" VerticalAlignment="Center" />
-              <StackPanel VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="Ein Projekt von CodeForFire" Foreground="{DynamicResource TextPrimaryBrush}" />
-                <Button x:Name="RepoLink" Classes="ghost" Padding="0" HorizontalAlignment="Left"
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                <TextBlock Text="Ein Projekt von CodeForFire" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <Button x:Name="RepoLink" Classes="ghost wraps" Padding="0" HorizontalAlignment="Left"
                         Content="{Binding RepositoryUrl}" Command="{Binding OpenRepositoryCommand}" />
               </StackPanel>
-            </StackPanel>
+            </Grid>
 
             <StackPanel Spacing="1" Margin="0,4,0,0">
-              <TextBlock Text="{Binding LicenseLine}" Classes="secondary" />
-              <TextBlock Text="{Binding CopyrightLine}" Classes="secondary" />
+              <TextBlock Text="{Binding LicenseLine}" Classes="secondary" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding CopyrightLine}" Classes="secondary" TextWrapping="Wrap" />
             </StackPanel>
 
             <!-- The theme: a device setting, not part of the Einsatz. -->

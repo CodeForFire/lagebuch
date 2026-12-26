@@ -32,7 +32,7 @@ public partial class IncidentWorkspaceView : UserControl
     {
         if (_vm is not null && width > 0)
         {
-            _vm.IsNarrow = width <= LayoutBreakpoints.Narrow;
+            _vm.IsNarrow = LayoutBreakpoints.IsNarrow(width);
         }
     }
 
