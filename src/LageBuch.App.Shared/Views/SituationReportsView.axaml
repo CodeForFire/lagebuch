@@ -50,7 +50,7 @@
             Command="{Binding OpenHelperCommand}" />
 
     <Border x:Name="ReportListPanel"
-            Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
       <DockPanel>
         <Button DockPanel.Dock="Top" x:Name="NewReportButton" Classes="signal dock-action"
@@ -61,7 +61,7 @@
                 Command="{Binding NewReportCommand}" />
         <TextBlock DockPanel.Dock="Top" x:Name="EmptyText" Margin="12,8" TextWrapping="Wrap"
                    Text="Noch keine Lagemeldung."
-                   Foreground="{StaticResource TextSecondaryBrush}"
+                   Foreground="{DynamicResource TextSecondaryBrush}"
                    IsVisible="{Binding !HasReports}" />
         <!-- A handful of reports per Einsatz: a plain StackPanel, so every row is realized and
              can be brought into view, as in the Stammdaten editor's category list. -->
@@ -79,11 +79,10 @@
               <StackPanel Spacing="2" Margin="0,2">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Grid.Column="0" Text="{Binding Title}" FontWeight="SemiBold" />
-                  <TextBlock Grid.Column="1" Text="{Binding TimeText}" Classes="mono"
-                             Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding TimeText}" Classes="mono" />
                 </Grid>
-                <TextBlock Text="{Binding Summary}" FontSize="12" TextTrimming="CharacterEllipsis"
-                           Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBlock Text="{Binding Summary}" FontSize="{DynamicResource FontSizeSmall}" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -92,7 +91,7 @@
     </Border>
 
     <Border x:Name="HelperPanel" IsVisible="{Binding ShowHelper}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <DockPanel>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
@@ -112,7 +111,7 @@
 
     <TextBlock x:Name="NoSelectionText" TextWrapping="Wrap" Margin="4,0"
                Text="NEUE LAGEMELDUNG beginnt eine Meldung an die Leitstelle, vorbefüllt mit Funkrufname, Einsatzstelle und Kräften."
-               Foreground="{StaticResource TextSecondaryBrush}"
+               Foreground="{DynamicResource TextSecondaryBrush}"
                IsVisible="{Binding !HasSelection}" />
 
     <!-- The editor. Every field follows each keystroke so the Funkspruch below does too; the
@@ -122,8 +121,8 @@
                   HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="10" Margin="0,0,4,0">
         <StackPanel Spacing="2">
-          <TextBlock x:Name="EditorHeaderText" Text="{Binding EditorHeader}" Classes="display" FontSize="18" />
-          <TextBlock x:Name="SentInfoText" Text="{Binding SentInfo}" Foreground="{StaticResource TextSecondaryBrush}"
+          <TextBlock x:Name="EditorHeaderText" Text="{Binding EditorHeader}" Classes="display" FontSize="{DynamicResource FontSizeHeading}" />
+          <TextBlock x:Name="SentInfoText" Text="{Binding SentInfo}" Foreground="{DynamicResource TextSecondaryBrush}"
                      IsVisible="{Binding SentInfo, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
 
@@ -206,12 +205,12 @@
         <!-- What is read out over the radio, in the order it is said. -->
         <Border x:Name="FunkspruchCard" Classes="row-card">
           <StackPanel Spacing="6">
-            <TextBlock Text="FUNKSPRUCH" Classes="overline" FontSize="10" />
+            <TextBlock Text="FUNKSPRUCH" Classes="overline" />
             <SelectableTextBlock x:Name="FunkspruchText" Text="{Binding FunkspruchPreview}"
-                                 FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                                 FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold" TextWrapping="Wrap"
                                  AutomationProperties.Name="Funkspruch" />
             <TextBlock Text="Noch leer: Einsatzstelle, Lage, Maßnahmen, Einheiten oder Nachforderungen eintragen."
-                       TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"
+                       TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
                        IsVisible="{Binding !FunkspruchPreview.Length}" />
           </StackPanel>
         </Border>

@@ -22,7 +22,7 @@ public class FocusEdgeTests
 {
     private static Color FocusColor()
     {
-        Assert.True(Application.Current!.TryFindResource("FocusColor", out var value));
+        Assert.True(Application.Current!.TryFindResource("FocusColor", Application.Current!.ActualThemeVariant, out var value));
         return Assert.IsType<Color>(value);
     }
 

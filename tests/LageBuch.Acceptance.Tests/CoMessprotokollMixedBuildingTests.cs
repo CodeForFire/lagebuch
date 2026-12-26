@@ -250,7 +250,7 @@ public class CoMessprotokollMixedBuildingTests
         var (window, _) = Scenario(height: 560);
 
         var scroller = window.GetVisualDescendants().OfType<ScrollViewer>()
-            .First(s => s.GetVisualDescendants().OfType<EqualWidthWrapPanel>().Any());
+            .Single(s => s.Name == "MatrixScroll");
         var bar = scroller.GetVisualDescendants().OfType<ScrollBar>()
             .Single(b => b.Orientation == Orientation.Vertical);
         Assert.True(bar.IsEffectivelyVisible, "the matrix should be scrolling for this test to mean anything.");

@@ -7,15 +7,15 @@
   <!-- The shortcut overview (#544), on F1 or the command bar's TASTENKÜRZEL. Every row comes from
        ShortcutRegistry, the table the key handler dispatches on. Sized like the About card:
        MaxWidth and Stretch, so it shrinks on a phone instead of clipping. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{DynamicResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CloseCommand}" b:Overlay.InitialFocus="{Binding #CloseButton}">
     <Border MaxWidth="460" VerticalAlignment="Center" HorizontalAlignment="Stretch"
-            Background="{StaticResource SurfaceRaisedBrush}"
-            BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusLg}"
             BoxShadow="{StaticResource OverlayShadow}">
       <DockPanel>
-        <Border DockPanel.Dock="Top" Height="4" Background="{StaticResource SignalGradientBrush}"
+        <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}"
                 CornerRadius="12,12,0,0" />
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="26,22,26,24" Spacing="10">
@@ -30,10 +30,9 @@
                       <ColumnDefinition Width="Auto" SharedSizeGroup="ShortcutKeys" />
                       <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Classes="mono" Margin="0,0,18,0" VerticalAlignment="Center"
-                               Foreground="{StaticResource TextPrimaryBrush}" Text="{Binding Keys}" />
+                    <TextBlock Grid.Column="0" Classes="mono bright" Margin="0,0,18,0" VerticalAlignment="Center" Text="{Binding Keys}" />
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap"
-                               Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Description}" />
+                               Foreground="{DynamicResource TextSecondaryBrush}" Text="{Binding Description}" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

@@ -12,23 +12,23 @@
       <Setter Property="Padding" Value="0" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="CornerRadius" Value="4" />
-      <Setter Property="Foreground" Value="{StaticResource AmberInkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberInkBrush}" />
     </Style>
     <Style Selector="Button.firewindow /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#0E131B" />
-      <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
     </Style>
     <Style Selector="Button.firewindow.small /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource AmberBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AmberBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AmberBrush}" />
     </Style>
     <Style Selector="Button.firewindow.medium /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource SignalHotBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource SignalHotBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SignalHotBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SignalHotBrush}" />
     </Style>
     <Style Selector="Button.firewindow.large /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource SignalGradientBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource SignalHotBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SignalGradientBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SignalHotBrush}" />
     </Style>
     <Style Selector="Button.firewindow PathIcon">
       <Setter Property="IsVisible" Value="False" />
@@ -38,7 +38,7 @@
       <Setter Property="IsVisible" Value="True" />
       <Setter Property="Width" Value="16" />
       <Setter Property="Height" Value="16" />
-      <Setter Property="Foreground" Value="{StaticResource AmberInkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberInkBrush}" />
     </Style>
     <Style Selector="Button.firewindow.medium PathIcon">
       <Setter Property="IsVisible" Value="True" />
@@ -54,15 +54,15 @@
 
   <!-- The easter egg behind the Über card's logo. Sized like the About card: MaxWidth and
        Stretch, so it shrinks on a phone instead of clipping. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{DynamicResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CloseCommand}" b:Overlay.InitialFocus="{Binding #StartButton}">
     <Border MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Stretch"
-            Background="{StaticResource SurfaceRaisedBrush}"
-            BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusLg}"
             BoxShadow="{StaticResource OverlayShadow}">
       <DockPanel>
-        <Border DockPanel.Dock="Top" Height="4" Background="{StaticResource SignalGradientBrush}"
+        <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}"
                 CornerRadius="12,12,0,0" />
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="26,22,26,24" Spacing="12">
@@ -70,22 +70,22 @@
 
             <Grid ColumnDefinitions="*,*,*">
               <StackPanel Grid.Column="0" Spacing="1">
-                <TextBlock Text="PUNKTE" Classes="overline" FontSize="10" />
-                <TextBlock x:Name="ScoreText" Classes="mono" FontSize="20" Text="{Binding Score}" />
+                <TextBlock Text="PUNKTE" Classes="overline" />
+                <TextBlock x:Name="ScoreText" Classes="mono" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding Score}" />
               </StackPanel>
               <StackPanel Grid.Column="1" Spacing="1">
-                <TextBlock Text="ZEIT" Classes="overline" FontSize="10" />
-                <TextBlock x:Name="TimeText" Classes="mono" FontSize="20" Text="{Binding RemainingSeconds, StringFormat='{}{0} s'}" />
+                <TextBlock Text="ZEIT" Classes="overline" />
+                <TextBlock x:Name="TimeText" Classes="mono" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding RemainingSeconds, StringFormat='{}{0} s'}" />
               </StackPanel>
               <StackPanel Grid.Column="2" Spacing="1">
-                <TextBlock Text="BESTWERT" Classes="overline" FontSize="10" />
-                <TextBlock x:Name="BestText" Classes="mono" FontSize="20" Text="{Binding BestScore}" />
+                <TextBlock Text="BESTWERT" Classes="overline" />
+                <TextBlock x:Name="BestText" Classes="mono" FontSize="{DynamicResource FontSizeLarge}" Text="{Binding BestScore}" />
               </StackPanel>
             </Grid>
 
             <!-- The house front: three windows wide, four floors high. -->
-            <Border Background="{StaticResource SurfaceTopBrush}" CornerRadius="6" Padding="10"
-                    BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
+            <Border Background="{DynamicResource SurfaceTopBrush}" CornerRadius="6" Padding="10"
+                    BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
               <ItemsControl x:Name="HouseFront" ItemsSource="{Binding Windows}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
@@ -108,7 +108,7 @@
 
             <StackPanel x:Name="IdlePanel" Spacing="10" IsVisible="{Binding IsIdle}">
               <TextBlock x:Name="ResultText" Text="{Binding ResultText}" TextWrapping="Wrap"
-                         FontWeight="SemiBold" Foreground="{StaticResource AmberBrush}"
+                         FontWeight="SemiBold" Foreground="{DynamicResource AmberTextBrush}"
                          IsVisible="{Binding IsOver}" />
               <TextBlock Classes="secondary" TextWrapping="Wrap"
                          Text="Brennende Fenster antippen. Früh gelöscht zählt mehr. Sechs Brände zugleich sind Vollbrand." />

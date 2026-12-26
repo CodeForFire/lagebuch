@@ -75,7 +75,7 @@
     </Style>
     <!-- A Messgas row GasesSection names as a conflict: the name is what makes it one. -->
     <Style Selector="Grid.pick-row.invalid > TextBox.row-name">
-      <Setter Property="BorderBrush" Value="{StaticResource ErrorBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
     </Style>
     <Style Selector="Grid.pick-row > :is(Control).row-note">
       <Setter Property="Grid.Row" Value="0" />
@@ -100,7 +100,7 @@
     <Style Selector="Border.row-rule">
       <Setter Property="IsVisible" Value="False" />
       <Setter Property="Height" Value="1" />
-      <Setter Property="Background" Value="{StaticResource HairlineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource HairlineBrush}" />
       <Setter Property="Margin" Value="0,10,0,4" />
     </Style>
     <Style Selector="Panel#EditorRoot.narrow Border.row-rule">
@@ -158,7 +158,7 @@
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="Panel#EditorRoot.narrow TextBlock#EditorTitle">
-      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeLarge}" />
     </Style>
     <!-- An Auto column never shrinks, so the four actions ran off the right edge rather than
          wrapping. On a phone they take a row of their own under the title. -->
@@ -175,50 +175,50 @@
       <Grid x:Name="EditorHeader" DockPanel.Dock="Top" ColumnDefinitions="*,Auto"
             RowDefinitions="Auto,Auto" Margin="0,0,0,18">
         <WrapPanel Grid.Column="0" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6" VerticalAlignment="Center">
-          <TextBlock x:Name="EditorTitle" Text="STAMMDATEN" Classes="display" FontSize="26" />
+          <TextBlock x:Name="EditorTitle" Text="STAMMDATEN" Classes="display" FontSize="{DynamicResource FontSizeMetric}" />
           <Border x:Name="DirtyDot" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#241608" BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+                  Background="{DynamicResource AmberWashBrush}" BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                   Padding="8,3" IsVisible="{Binding IsDirty}">
-            <TextBlock Text="Nicht gespeichert" FontSize="11" FontWeight="SemiBold"
-                       Foreground="{StaticResource AmberBrush}" />
+            <TextBlock Text="Nicht gespeichert" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold"
+                       Foreground="{DynamicResource AmberTextBrush}" />
           </Border>
           <Border x:Name="FileErrorBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#2A1013" BorderBrush="#F87171" BorderThickness="1" Padding="8,3"
+                  Background="{DynamicResource ErrorWashBrush}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding FileError, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock Text="{Binding FileError}" FontSize="11" FontWeight="SemiBold" Foreground="#F87171" />
+            <TextBlock Text="{Binding FileError}" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" />
           </Border>
           <!-- Hinweis, kein Fehler: Wachen/Funkrufnamen aus einer älteren Datei, zu denen kein
                Fahrzeug und keine Person gehört, werden nicht übernommen und hier benannt. -->
           <Border x:Name="FileNoticeBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#241608" BorderBrush="{StaticResource AmberBrush}" BorderThickness="1" Padding="8,3"
+                  Background="{DynamicResource AmberWashBrush}" BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding FileNotice, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock Text="{Binding FileNotice}" FontSize="11" FontWeight="SemiBold"
-                       Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" MaxWidth="520" />
+            <TextBlock Text="{Binding FileNotice}" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold"
+                       Foreground="{DynamicResource AmberTextBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
           <!-- Fahrzeuge sind eindeutig (#76 follow-up): doppelte Funkrufnamen blockieren das
                Speichern, die Meldung nennt die Konflikte. -->
           <Border x:Name="VehicleConflictsBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#2A1013" BorderBrush="#F87171" BorderThickness="1" Padding="8,3"
+                  Background="{DynamicResource ErrorWashBrush}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding VehicleConflicts, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock x:Name="VehicleConflictsText" Text="{Binding VehicleConflicts}" FontSize="11"
-                       FontWeight="SemiBold" Foreground="#F87171" TextWrapping="Wrap" MaxWidth="520" />
+            <TextBlock x:Name="VehicleConflictsText" Text="{Binding VehicleConflicts}" FontSize="{DynamicResource FontSizeTiny}"
+                       FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
           <!-- An address Lagebuch would refuse to open would be a dead button in the Kontakte tab.
                Same shape as the Funkrufname notice beside it: it names the person and blocks
                saving until the address is fixed. -->
           <Border x:Name="PersonnelConflictsBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#2A1013" BorderBrush="#F87171" BorderThickness="1" Padding="8,3"
+                  Background="{DynamicResource ErrorWashBrush}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding PersonnelConflicts, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock Text="{Binding PersonnelConflicts}" FontSize="11" FontWeight="SemiBold"
-                       Foreground="#F87171" TextWrapping="Wrap" MaxWidth="520" />
+            <TextBlock Text="{Binding PersonnelConflicts}" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold"
+                       Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
           <!-- Messgase (#410): thresholds out of order would colour a Wohnung wrongly at the next
                Einsatz. Same shape as the notices beside it: it names the gas and blocks saving. -->
           <Border x:Name="GasConflictsBanner" VerticalAlignment="Center" CornerRadius="{StaticResource RadiusSm}"
-                  Background="#2A1013" BorderBrush="#F87171" BorderThickness="1" Padding="8,3"
+                  Background="{DynamicResource ErrorWashBrush}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1" Padding="8,3"
                   IsVisible="{Binding GasConflicts, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock Text="{Binding GasConflicts}" FontSize="11" FontWeight="SemiBold"
-                       Foreground="#F87171" TextWrapping="Wrap" MaxWidth="520" />
+            <TextBlock Text="{Binding GasConflicts}" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold"
+                       Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" MaxWidth="520" />
           </Border>
         </WrapPanel>
         <WrapPanel x:Name="EditorActions" Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
@@ -233,8 +233,8 @@
       <!-- Master-detail. Auto, not a literal 220: the rail's own width is a Style now, so a
            phone can widen it to the whole screen, and a hidden rail leaves an empty column. -->
       <Grid ColumnDefinitions="Auto,*">
-        <Border x:Name="CategoryRail" Grid.Column="0" Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+        <Border x:Name="CategoryRail" Grid.Column="0" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusMd}" Padding="6"
                 IsVisible="{Binding ShowCategories}">
           <DockPanel Classes="add-below">
@@ -249,7 +249,7 @@
                     Content="+ NEUE CHECKLISTE" HorizontalAlignment="Stretch"
                     Margin="0,6,0,0" Command="{Binding AddChecklistCommand}" />
             <Border DockPanel.Dock="Bottom" Height="1" Margin="0,8,0,0"
-                    Background="{StaticResource HairlineBrush}" />
+                    Background="{DynamicResource HairlineBrush}" />
 
             <!-- ONE scroll region for the whole rail. Two lists in a 220px column each scrolling
                  themselves is how the Checklisten ended up with their own scrollbar for a single
@@ -313,9 +313,9 @@
                      library, the way the Checklisten list is when empty. -->
                 <StackPanel x:Name="DeviceGroup" IsVisible="{Binding DeviceSections.Count}">
                   <Grid ColumnDefinitions="Auto,*" Margin="6,10,6,8">
-                    <TextBlock Grid.Column="0" Text="AUF DIESEM GERÄT" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="0" Text="AUF DIESEM GERÄT" Classes="overline"
                                VerticalAlignment="Center" />
-                    <Border Grid.Column="1" Height="1" Background="{StaticResource HairlineBrush}"
+                    <Border Grid.Column="1" Height="1" Background="{DynamicResource HairlineBrush}"
                             VerticalAlignment="Center" Margin="10,0,0,0" />
                   </Grid>
                   <ListBox x:Name="DeviceSectionList"
@@ -333,13 +333,13 @@
                         <Grid ColumnDefinitions="*,Auto" Margin="0,2">
                           <StackPanel Grid.Column="0">
                             <TextBlock Text="{Binding Title}" />
-                            <TextBlock x:Name="MapPacksRailSummary" Text="{Binding RailSummary}" FontSize="12"
-                                       Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="MapPacksRailSummary" Text="{Binding RailSummary}" FontSize="{DynamicResource FontSizeSmall}"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                           </StackPanel>
                           <!-- Says what sets it apart: it fetches data. Decorative; the summary
                                line carries the meaning for a screen reader. -->
                           <PathIcon Grid.Column="1" Width="16" Height="16" VerticalAlignment="Center"
-                                    Foreground="{StaticResource TextSecondaryBrush}"
+                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                     Data="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" />
                         </Grid>
                       </DataTemplate>
@@ -349,9 +349,9 @@
 
                 <!-- Group heading: the HomeView idiom, an overline plus a hairline rule. -->
                 <Grid ColumnDefinitions="Auto,*" Margin="6,10,6,8">
-                  <TextBlock Grid.Column="0" Text="CHECKLISTEN" Classes="overline" FontSize="10"
+                  <TextBlock Grid.Column="0" Text="CHECKLISTEN" Classes="overline"
                              VerticalAlignment="Center" />
-                  <Border Grid.Column="1" Height="1" Background="{StaticResource HairlineBrush}"
+                  <Border Grid.Column="1" Height="1" Background="{DynamicResource HairlineBrush}"
                           VerticalAlignment="Center" Margin="10,0,0,0" />
                 </Grid>
 
@@ -359,7 +359,7 @@
                      alternatives, never both: a collapsed control takes no space in a StackPanel,
                      so they no longer need to share a Grid row in order to overlap. -->
                 <TextBlock x:Name="NoChecklistsText" Text="Noch keine Checkliste."
-                           Classes="secondary" FontSize="12" TextWrapping="Wrap"
+                           Classes="secondary" FontSize="{DynamicResource FontSizeSmall}" TextWrapping="Wrap"
                            Margin="6,0" IsVisible="{Binding !Checklists.Count}" />
 
                 <!-- Collapsed rather than left empty: an empty list is still a tab stop. -->
@@ -385,8 +385,8 @@
           </DockPanel>
         </Border>
 
-        <Border Grid.Column="1" Background="#0C1119"
-                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+        <Border Grid.Column="1" Background="{DynamicResource FieldBrush}"
+                BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
                 CornerRadius="{StaticResource RadiusMd}" Padding="16" ClipToBounds="True"
                 IsVisible="{Binding ShowDetail}">
           <DockPanel>
@@ -497,7 +497,7 @@
                           HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding AddCommand}" />
                   <!-- Column headers (#137): each row is unlabeled otherwise. -->
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="{Binding ColumnHeader}" Classes="overline" FontSize="10" />
+                    <TextBlock Grid.Column="0" Text="{Binding ColumnHeader}" Classes="overline" />
                   </Grid>
                   <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding Items}" b:FocusNewItem.IsEnabled="True">
@@ -543,8 +543,7 @@
                   <!-- The list's name. The overline keeps the context the rail label used to
                        carry when it read "Checkliste Aufbau" rather than just "Aufbau". Editing
                        here renames the rail entry and the Navigation row as you type. -->
-                  <TextBlock DockPanel.Dock="Top" Text="CHECKLISTE" Classes="overline"
-                             FontSize="10" Margin="0,0,0,4" />
+                  <TextBlock DockPanel.Dock="Top" Text="CHECKLISTE" Classes="overline" Margin="0,0,0,4" />
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
                     <TextBox Grid.Column="0" x:Name="ChecklistTitleBox" Text="{Binding Title}"
                              PlaceholderText="Name der Checkliste" Margin="0,0,8,0" />
@@ -556,8 +555,8 @@
 
                   <!-- Column headers (#137): each row is unlabeled otherwise. -->
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="TEXT" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="1" Text="PFLICHT" Classes="overline" FontSize="10" />
+                    <TextBlock Grid.Column="0" Text="TEXT" Classes="overline" />
+                    <TextBlock Grid.Column="1" Text="PFLICHT" Classes="overline" />
                   </Grid>
                   <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding Rows}" b:FocusNewItem.IsEnabled="True">
@@ -601,10 +600,10 @@
                    or remove here; only reorder, and switch on or off. -->
               <DataTemplate x:DataType="vm:NavigationSection">
                 <DockPanel>
-                  <TextBlock DockPanel.Dock="Top" Classes="overline" FontSize="10" Margin="0,0,0,4"
+                  <TextBlock DockPanel.Dock="Top" Classes="overline" Margin="0,0,0,4"
                              Text="REITER IM EINSATZ" />
                   <TextBlock DockPanel.Dock="Top" Margin="0,0,0,14" TextWrapping="Wrap"
-                             Foreground="{StaticResource TextSecondaryBrush}"
+                             Foreground="{DynamicResource TextSecondaryBrush}"
                              Text="Reihenfolge und Sichtbarkeit der Seitenleiste. Das ETB ist immer sichtbar." />
                   <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding Rows}">
@@ -649,7 +648,7 @@
                 <Grid x:Name="MapPacksPanel" RowDefinitions="*,*">
                   <ScrollViewer x:Name="MapPacksScroll" Classes.without-map="{Binding !HasInstalled}">
                     <StackPanel>
-                      <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"
+                      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"
                                  Margin="0,0,0,12"
                                  Text="Kartenpakete liegen auf diesem Gerät, nicht in den Stammdaten. Jedes Gerät lädt seine eigenen; die Karte braucht danach kein Internet." />
 
@@ -657,10 +656,10 @@
                            what the catalogue offers. Each row carries its own action, and a download
                            shows its progress in the row it fetches, not somewhere under the list. -->
                       <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-                        <TextBlock Grid.Column="0" Text="KARTENPAKETE" Classes="overline" FontSize="10" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="0" Text="KARTENPAKETE" Classes="overline" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                           <TextBlock x:Name="MapCatalogLoading" Text="Liste wird geladen …" VerticalAlignment="Center"
-                                     Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                                     Foreground="{DynamicResource TextMutedBrush}" FontSize="{DynamicResource FontSizeSmall}"
                                      IsVisible="{Binding IsCatalogLoading}" />
                           <Button x:Name="LoadMapCatalogButton" Classes="ghost" Content="LISTE NEU LADEN"
                                   Command="{Binding LoadCatalogCommand}" />
@@ -671,7 +670,7 @@
                       <TextBlock x:Name="MapPacksStatus" Text="{Binding Status}" TextWrapping="Wrap"
                                  Margin="0,0,0,8" IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       <TextBlock x:Name="NoMapPacksHint" Text="Noch kein Kartenpaket installiert."
-                                 Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8"
+                                 Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,8"
                                  IsVisible="{Binding !HasInstalled}" />
                       <ListBox x:Name="MapPackList" Margin="0,0,0,12"
                                AutomationProperties.Name="Kartenpakete"
@@ -699,30 +698,30 @@
                                 <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="2">
                                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                   <Border CornerRadius="{StaticResource RadiusSm}" Padding="6,1" VerticalAlignment="Center"
-                                          BorderBrush="{StaticResource ActiveBrush}" BorderThickness="1"
+                                          BorderBrush="{DynamicResource ActiveBrush}" BorderThickness="1"
                                           IsVisible="{Binding IsCurrent}">
-                                    <TextBlock Text="Installiert" FontSize="11" FontWeight="SemiBold"
-                                               Foreground="{StaticResource ActiveBrush}" />
+                                    <TextBlock Text="Installiert" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ActiveBrush}" />
                                   </Border>
                                   <Border CornerRadius="{StaticResource RadiusSm}" Padding="6,1" VerticalAlignment="Center"
-                                          BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+                                          BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                                           IsVisible="{Binding HasUpdate}">
-                                    <TextBlock Text="Update verfügbar" FontSize="11" FontWeight="SemiBold"
-                                               Foreground="{StaticResource AmberBrush}" />
+                                    <TextBlock Text="Update verfügbar" FontSize="{DynamicResource FontSizeTiny}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AmberTextBrush}" />
                                   </Border>
                                 </WrapPanel>
                                 <StackPanel IsVisible="{Binding ShowsDetail}">
-                                  <TextBlock Text="{Binding Detail}" Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                                  <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{DynamicResource FontSizeSmall}"
                                              TextWrapping="Wrap" />
-                                  <TextBlock Text="{Binding UpdateReason}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"
+                                  <TextBlock Text="{Binding UpdateReason}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="{DynamicResource FontSizeSmall}"
                                              TextWrapping="Wrap"
                                              IsVisible="{Binding UpdateReason, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 </StackPanel>
                                 <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0" IsVisible="{Binding IsDownloading}">
                                   <ProgressBar Grid.Column="0" Minimum="0" Maximum="1" Value="{Binding Progress}"
                                                VerticalAlignment="Center" AutomationProperties.Name="Fortschritt" />
-                                  <TextBlock Grid.Column="1" Text="{Binding ProgressText}" Margin="10,0,0,0" FontSize="12"
-                                             Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                  <TextBlock Grid.Column="1" Text="{Binding ProgressText}" Margin="10,0,0,0" FontSize="{DynamicResource FontSizeSmall}"
+                                             Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                                 </Grid>
                               </StackPanel>
                               <!-- ReflectionBinding: the section's commands live on the ListBox's
@@ -751,7 +750,7 @@
 
                   <!-- A look at the selected pack. Only Ctrl+wheel zooms, so a wheel turned while
                        scrolling the list never zooms the map when the pointer drifts onto it. -->
-                  <Border Grid.Row="1" Margin="0,12,0,0" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+                  <Border Grid.Row="1" Margin="0,12,0,0" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
                           CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True"
                           IsVisible="{Binding HasInstalled}">
                     <Grid>
@@ -765,7 +764,7 @@
                                           ViewChangedCommand="{Binding Preview.ChangeViewCommand}" />
                       <!-- On the app's dark surface, so the buttons stand out against a light map. -->
                       <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Spacing="4"
-                                  Background="{StaticResource SurfaceRaisedBrush}">
+                                  Background="{DynamicResource SurfaceRaisedBrush}">
                         <Button Classes="icon-btn" ToolTip.Tip="Vergrößern" AutomationProperties.Name="Vergrößern"
                                 Command="{Binding Preview.ZoomInCommand}">
                           <PathIcon Data="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
@@ -781,14 +780,14 @@
                       </StackPanel>
                       <!-- A pack picked that is not on the device yet has nothing to show. -->
                       <Border x:Name="NoMapPreviewHint" HorizontalAlignment="Center" VerticalAlignment="Center"
-                              Background="{StaticResource SurfaceRaisedBrush}" CornerRadius="{StaticResource RadiusSm}"
+                              Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="{StaticResource RadiusSm}"
                               Padding="12,6" IsVisible="{Binding HasNoPreview}">
-                        <TextBlock Text="Vorschau nach dem Herunterladen." Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="Vorschau nach dem Herunterladen." Foreground="{DynamicResource TextSecondaryBrush}" />
                       </Border>
                       <!-- ODbL: every map drawn from OSM data names its source. -->
-                      <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="#CCFFFFFF" Padding="4,1">
-                        <TextBlock x:Name="MapAttribution" Text="{Binding Preview.Attribution}" FontSize="10"
-                                   Foreground="#FF333333" TextWrapping="Wrap" />
+                      <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="{DynamicResource MapPaperBrush}" Padding="4,1">
+                        <TextBlock x:Name="MapAttribution" Text="{Binding Preview.Attribution}" FontSize="{DynamicResource FontSizeTiny}"
+                                   Foreground="{DynamicResource MapPaperInkBrush}" TextWrapping="Wrap" />
                       </Border>
                     </Grid>
                   </Border>
@@ -803,9 +802,9 @@
                        are fixed to the row's icon buttons for the reason given on the vehicles
                        header below: "Auto" would size to this Grid's own empty cells. -->
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*,*,28,32,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="NAME" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="1" Text="URL" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="2" Text="GRUPPE" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="0" Text="NAME" Classes="overline" />
+                    <TextBlock Grid.Column="1" Text="URL" Classes="overline" />
+                    <TextBlock Grid.Column="2" Text="GRUPPE" Classes="overline"
                                ToolTip.Tip="Optional — gleichnamige Links stehen im Einsatz unter einer Überschrift" />
                   </Grid>
                   <ScrollViewer>
@@ -830,7 +829,7 @@
                               <!-- Chevron affordance (#259), see OperatorPromptView for rationale. -->
                               <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Margin="0,0,9,0" IsHitTestVisible="False"
-                                        Foreground="{StaticResource TextMutedBrush}"
+                                        Foreground="{DynamicResource TextMutedBrush}"
                                         Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                             </Grid>
                             <!-- ReflectionBinding: the section commands live on the parent ItemsControl's
@@ -866,14 +865,14 @@
                    columns and a remove button; the order means nothing, so rows do not move. -->
               <DataTemplate x:DataType="vm:DispatchPlaceNamesSection">
                 <DockPanel Classes="add-below">
-                  <TextBlock x:Name="DispatchPlaceNamesHint" DockPanel.Dock="Top" Classes="secondary" FontSize="12"
+                  <TextBlock x:Name="DispatchPlaceNamesHint" DockPanel.Dock="Top" Classes="secondary size-small"
                              TextWrapping="Wrap" Margin="0,0,0,10"
                              Text="Schreibt die Leitstelle einen Ort aus, den die Funkrufnamen abkürzen, findet die Alarm-Mail ihre Fahrzeuge hiermit: „Florian Musterstadt 2/40/1“ wird zu „MST 2/40/1“." />
                   <Button DockPanel.Dock="Bottom" Classes="signal add-row" Content="+ HINZUFÜGEN"
                           HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding AddCommand}" />
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="ORT IN DER ALARMIERUNG" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="1" Text="KÜRZEL IM FUNKRUFNAMEN" Classes="overline" FontSize="10" />
+                    <TextBlock Grid.Column="0" Text="ORT IN DER ALARMIERUNG" Classes="overline" />
+                    <TextBlock Grid.Column="1" Text="KÜRZEL IM FUNKRUFNAMEN" Classes="overline" />
                   </Grid>
                   <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding Rows}" b:FocusNewItem.IsEnabled="True">
@@ -908,14 +907,14 @@
                    repeated Kennung makes the order matter, so rows do not move. -->
               <DataTemplate x:DataType="vm:VehicleTypeCodesSection">
                 <DockPanel Classes="add-below">
-                  <TextBlock x:Name="VehicleTypeCodesHint" DockPanel.Dock="Top" Classes="secondary" FontSize="12"
+                  <TextBlock x:Name="VehicleTypeCodesHint" DockPanel.Dock="Top" Classes="secondary size-small"
                              TextWrapping="Wrap" Margin="0,0,0,10"
                              Text="Die mittlere Zahl im Funkrufnamen nennt den Fahrzeugtyp: „FFB 1/12/1“ hat die Kennung 12. Ein Fahrzeug ohne Typ erhält ihn hiermit, sobald sein Funkrufname eingetragen ist. Ein gewählter Typ bleibt." />
                   <Button DockPanel.Dock="Bottom" Classes="signal add-row" Content="+ HINZUFÜGEN"
                           HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding AddCommand}" />
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="120,*,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="KENNUNG" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="1" Text="FAHRZEUGTYP" Classes="overline" FontSize="10" />
+                    <TextBlock Grid.Column="0" Text="KENNUNG" Classes="overline" />
+                    <TextBlock Grid.Column="1" Text="FAHRZEUGTYP" Classes="overline" />
                   </Grid>
                   <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding Rows}" b:FocusNewItem.IsEnabled="True">
@@ -934,7 +933,7 @@
                                                Text="{Binding VehicleType}" />
                               <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Margin="0,0,9,0" IsHitTestVisible="False"
-                                        Foreground="{StaticResource TextMutedBrush}"
+                                        Foreground="{DynamicResource TextMutedBrush}"
                                         Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                             </Grid>
                             <!-- ReflectionBinding: see the Links rows. -->
@@ -964,20 +963,20 @@
                        template's buttons, leaving the header and row Grids to disagree on width
                        and dragging SITZPLÄTZE/ZF/EIGEN out of alignment with their columns. -->
                   <Grid x:Name="VehiclesHeader" DockPanel.Dock="Top" ColumnDefinitions="*,*,100,*,*,150,70,70,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="WACHE" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="0" Text="WACHE" Classes="overline"
                                TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
-                    <TextBlock Grid.Column="1" Text="FUNKRUFNAME" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="1" Text="FUNKRUFNAME" Classes="overline"
                                TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
-                    <TextBlock Grid.Column="2" Text="TYP" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="2" Text="TYP" Classes="overline"
                                TextTrimming="CharacterEllipsis" Margin="0,0,6,0" ToolTip.Tip="Fahrzeugtyp für das taktische Zeichen auf der Lagekarte" />
-                    <TextBlock Grid.Column="3" Text="TELEFON" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="3" Text="TELEFON" Classes="overline"
                                TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
-                    <TextBlock Grid.Column="4" Text="E-MAIL" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="4" Text="E-MAIL" Classes="overline"
                                TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
-                    <TextBlock Grid.Column="5" Text="SITZPLÄTZE" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="6" Text="ZF" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="5" Text="SITZPLÄTZE" Classes="overline" />
+                    <TextBlock Grid.Column="6" Text="ZF" Classes="overline"
                                ToolTip.Tip="Zugführerfahrzeug" />
-                    <TextBlock Grid.Column="7" Text="EIGEN" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="7" Text="EIGEN" Classes="overline"
                                ToolTip.Tip="Eigenes Fahrzeug" />
                   </Grid>
                   <ScrollViewer>
@@ -1006,7 +1005,7 @@
                                 <!-- Chevron affordance (#259), see OperatorPromptView for rationale. -->
                                 <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           Margin="0,0,9,0" IsHitTestVisible="False"
-                                          Foreground="{StaticResource TextMutedBrush}"
+                                          Foreground="{DynamicResource TextMutedBrush}"
                                           Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                               </Grid>
                               <Grid Grid.Column="1" Margin="0,0,6,0">
@@ -1016,7 +1015,7 @@
                                                  Text="{Binding CallSign}" />
                                 <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           Margin="0,0,9,0" IsHitTestVisible="False"
-                                          Foreground="{StaticResource TextMutedBrush}"
+                                          Foreground="{DynamicResource TextMutedBrush}"
                                           Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                               </Grid>
                               <!-- The Fahrzeugtyp picks the taktisches Zeichen on the Lagekarte. Suggestions,
@@ -1028,7 +1027,7 @@
                                                  Text="{Binding VehicleType}" />
                                 <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           Margin="0,0,9,0" IsHitTestVisible="False"
-                                          Foreground="{StaticResource TextMutedBrush}"
+                                          Foreground="{DynamicResource TextMutedBrush}"
                                           Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                               </Grid>
                               <!-- The Fahrzeugtelefon: a vehicle with one is listed in the Kontakte tab. -->
@@ -1074,7 +1073,7 @@
                                                      Text="{Binding Wache}" />
                                     <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                               Margin="0,0,9,0" IsHitTestVisible="False"
-                                              Foreground="{StaticResource TextMutedBrush}"
+                                              Foreground="{DynamicResource TextMutedBrush}"
                                               Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                                   </Grid>
                                 </HeaderedContentControl>
@@ -1087,7 +1086,7 @@
                                                      Text="{Binding CallSign}" />
                                     <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                               Margin="0,0,9,0" IsHitTestVisible="False"
-                                              Foreground="{StaticResource TextMutedBrush}"
+                                              Foreground="{DynamicResource TextMutedBrush}"
                                               Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                                   </Grid>
                                 </HeaderedContentControl>
@@ -1113,7 +1112,7 @@
                                                      Text="{Binding VehicleType}" />
                                     <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                               Margin="0,0,9,0" IsHitTestVisible="False"
-                                              Foreground="{StaticResource TextMutedBrush}"
+                                              Foreground="{DynamicResource TextMutedBrush}"
                                               Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                                   </Grid>
                                 </HeaderedContentControl>
@@ -1145,13 +1144,13 @@
                        Fahrzeuge template above: "Auto" would size to this Grid's own empty content.
                        The headers trim rather than run into each other at phone width. -->
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="2*,*,80,*,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="STRASSE" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="0" Text="STRASSE" Classes="overline"
                                TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
-                    <TextBlock Grid.Column="1" Text="ORTSTEIL" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="1" Text="ORTSTEIL" Classes="overline"
                                TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
-                    <TextBlock Grid.Column="2" Text="PLZ" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="2" Text="PLZ" Classes="overline"
                                TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
-                    <TextBlock Grid.Column="3" Text="ORT" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="3" Text="ORT" Classes="overline"
                                TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
                   </Grid>
                   <ScrollViewer>
@@ -1174,7 +1173,7 @@
                                                Text="{Binding District}" />
                               <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Margin="0,0,9,0" IsHitTestVisible="False"
-                                        Foreground="{StaticResource TextMutedBrush}"
+                                        Foreground="{DynamicResource TextMutedBrush}"
                                         Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                             </Grid>
                             <TextBox Grid.Column="2" Margin="0,0,6,0" Text="{Binding PostalCode}"
@@ -1204,16 +1203,16 @@
                           HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding AddCommand}" />
                   <!-- A fixed trailing width matching the row's icon-btn button, as in the Fahrzeuge template. -->
                   <Grid DockPanel.Dock="Top" Classes="pick-header" ColumnDefinitions="*,Auto,*,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="NAME" Classes="overline" FontSize="10" />
+                    <TextBlock Grid.Column="0" Text="NAME" Classes="overline" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                      <TextBlock Width="110" Text="KURZWAHL" Classes="overline" FontSize="10"
+                      <TextBlock Width="110" Text="KURZWAHL" Classes="overline"
                                  ToolTip.Tip="Kurzwahl der Gruppe am Funkgerät" />
-                      <TextBlock Width="100" Text="BETRIEBSART" Classes="overline" FontSize="10"
+                      <TextBlock Width="100" Text="BETRIEBSART" Classes="overline"
                                  ToolTip.Tip="Netzbetrieb (TMO) oder Direktbetrieb (DMO)" />
-                      <TextBlock Width="70" Text="FAVORIT" Classes="overline" FontSize="10"
+                      <TextBlock Width="70" Text="FAVORIT" Classes="overline"
                                  ToolTip.Tip="Favoriten stehen in der Auswahl oben" />
                     </StackPanel>
-                    <TextBlock Grid.Column="2" Text="NOTIZ" Classes="overline" FontSize="10" />
+                    <TextBlock Grid.Column="2" Text="NOTIZ" Classes="overline" />
                   </Grid>
                   <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding Rows}" b:FocusNewItem.IsEnabled="True">
@@ -1225,12 +1224,12 @@
                                      PlaceholderText="FW_MUSTER" MaxLength="200" AutomationProperties.Name="Name der Funkgruppe" />
                             <WrapPanel Classes="row-extras">
                               <StackPanel Width="110">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="KURZWAHL" />
+                                <TextBlock Classes="overline narrow-label" Text="KURZWAHL" />
                                 <TextBox Margin="0,0,6,0" Text="{Binding Number}"
                                          AutomationProperties.Name="Kurzwahl der Funkgruppe" />
                               </StackPanel>
                               <StackPanel Width="100">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="BETRIEBSART" />
+                                <TextBlock Classes="overline narrow-label" Text="BETRIEBSART" />
                                 <ComboBox Margin="0,0,6,0" HorizontalAlignment="Stretch" ItemsSource="{Binding KindOptions}"
                                           SelectedValue="{Binding Kind}"
                                           SelectedValueBinding="{Binding Value}"
@@ -1242,14 +1241,14 @@
                               </StackPanel>
                               <!-- Favourites lead every Funkgruppen picker (#833). -->
                               <StackPanel Width="70" VerticalAlignment="Center">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="FAVORIT" />
+                                <TextBlock Classes="overline narrow-label" Text="FAVORIT" />
                                 <CheckBox IsChecked="{Binding IsFavorite}" Margin="0,0,6,0"
                                           ToolTip.Tip="Favoriten stehen in der Auswahl oben"
                                           AutomationProperties.Name="Favorit" />
                               </StackPanel>
                             </WrapPanel>
                             <StackPanel Classes="row-note">
-                              <TextBlock Classes="overline narrow-label" FontSize="10" Text="NOTIZ" />
+                              <TextBlock Classes="overline narrow-label" Text="NOTIZ" />
                               <TextBox Margin="0,0,6,0" Text="{Binding Note}"
                                        AutomationProperties.Name="Notiz zur Funkgruppe" />
                             </StackPanel>
@@ -1282,22 +1281,22 @@
                              TextWrapping="Wrap" Margin="0,8,0,0" Text="{Binding ConflictMessage}"
                              IsVisible="{Binding ConflictMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <!-- #791 review: crews know their meter's A1 / A2 / A3, not the band names. -->
-                  <TextBlock x:Name="GasBandsHint" DockPanel.Dock="Top" Classes="secondary" FontSize="12"
+                  <TextBlock x:Name="GasBandsHint" DockPanel.Dock="Top" Classes="secondary size-small"
                              TextWrapping="Wrap" Margin="0,0,0,8"
                              Text="Erhöht ≈ A1, Gefährlich ≈ A2, Lebensgefährlich ≈ A3 des Messgeräts: Rückzug. Bänder an die eigenen Geräte anpassen. Anreicherung ab nur bei fallend, z. B. O₂ ab 23 Vol-%: gefährlich." />
                   <Grid DockPanel.Dock="Top" Classes="pick-header" ColumnDefinitions="*,Auto,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="GAS" Classes="overline" FontSize="10" />
+                    <TextBlock Grid.Column="0" Text="GAS" Classes="overline" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                      <TextBlock Width="96" Text="EINHEIT" Classes="overline" FontSize="10" />
-                      <TextBlock Width="124" Text="RICHTUNG" Classes="overline" FontSize="10"
+                      <TextBlock Width="96" Text="EINHEIT" Classes="overline" />
+                      <TextBlock Width="124" Text="RICHTUNG" Classes="overline"
                                  ToolTip.Tip="steigend: höher ist schlimmer. fallend: niedriger ist schlimmer (O₂)." />
-                      <TextBlock Width="92" Text="ERHÖHT" Classes="overline" FontSize="10" ToolTip.Tip="Erhöht ab" />
-                      <TextBlock Width="92" Text="GEFÄHRLICH" Classes="overline" FontSize="10" ToolTip.Tip="Gefährlich ab" />
-                      <TextBlock Width="92" Text="LEBENSGEF." Classes="overline" FontSize="10" ToolTip.Tip="Lebensgefährlich ab" />
-                      <TextBlock Width="92" Text="PLAUSIBEL BIS" Classes="overline" FontSize="10"
+                      <TextBlock Width="92" Text="ERHÖHT" Classes="overline" ToolTip.Tip="Erhöht ab" />
+                      <TextBlock Width="92" Text="GEFÄHRLICH" Classes="overline" ToolTip.Tip="Gefährlich ab" />
+                      <TextBlock Width="92" Text="LEBENSGEF." Classes="overline" ToolTip.Tip="Lebensgefährlich ab" />
+                      <TextBlock Width="92" Text="PLAUSIBEL BIS" Classes="overline"
                                  ToolTip.Tip="Darüber fragt die Gasmessung nach einem Tippfehler" />
                       <!-- PLAUSIBEL BIS runs past its 92px; the margin keeps the two apart. -->
-                      <TextBlock Width="116" Margin="6,0,0,0" Text="ANREICHERUNG AB" Classes="overline" FontSize="10"
+                      <TextBlock Width="116" Margin="6,0,0,0" Text="ANREICHERUNG AB" Classes="overline"
                                  ToolTip.Tip="Nur bei fallend: ab hier gefährlich, z. B. O₂-Anreicherung ab 23 Vol-%" />
                     </StackPanel>
                   </Grid>
@@ -1313,7 +1312,7 @@
                                      AutomationProperties.Name="Name des Messgases" />
                             <WrapPanel Classes="row-extras">
                               <StackPanel Width="96">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="EINHEIT" />
+                                <TextBlock Classes="overline narrow-label" Text="EINHEIT" />
                                 <!-- A dropdown like the Fahrzeugtyp's, still free text: FilterMode None
                                      lists every unit, not just the one the row already holds. -->
                                 <Grid Margin="0,0,6,0">
@@ -1323,12 +1322,12 @@
                                                    AutomationProperties.Name="Einheit des Messgases" />
                                   <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                             Margin="0,0,9,0" IsHitTestVisible="False"
-                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Foreground="{DynamicResource TextMutedBrush}"
                                             Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                                 </Grid>
                               </StackPanel>
                               <StackPanel Width="124">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="RICHTUNG" />
+                                <TextBlock Classes="overline narrow-label" Text="RICHTUNG" />
                                 <ComboBox Margin="0,0,6,0" HorizontalAlignment="Stretch" ItemsSource="{Binding DirectionOptions}"
                                           SelectedValue="{Binding Direction}"
                                           SelectedValueBinding="{Binding Value}"
@@ -1339,25 +1338,25 @@
                                 </ComboBox>
                               </StackPanel>
                               <StackPanel Width="92">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="ERHÖHT" />
+                                <TextBlock Classes="overline narrow-label" Text="ERHÖHT" />
                                 <NumericUpDown Classes="decimal" Margin="0,0,6,0" Minimum="0" Maximum="{x:Static vm:GasRow.MaxValue}"
                                                ClipValueToMinMax="True" Value="{Binding Elevated}"
                                                AutomationProperties.Name="Erhöht ab" />
                               </StackPanel>
                               <StackPanel Width="92">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="GEFÄHRLICH" />
+                                <TextBlock Classes="overline narrow-label" Text="GEFÄHRLICH" />
                                 <NumericUpDown Classes="decimal" Margin="0,0,6,0" Minimum="0" Maximum="{x:Static vm:GasRow.MaxValue}"
                                                ClipValueToMinMax="True" Value="{Binding Dangerous}"
                                                AutomationProperties.Name="Gefährlich ab" />
                               </StackPanel>
                               <StackPanel Width="92">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="LEBENSGEF." />
+                                <TextBlock Classes="overline narrow-label" Text="LEBENSGEF." />
                                 <NumericUpDown Classes="decimal" Margin="0,0,6,0" Minimum="0" Maximum="{x:Static vm:GasRow.MaxValue}"
                                                ClipValueToMinMax="True" Value="{Binding Lethal}"
                                                AutomationProperties.Name="Lebensgefährlich ab" />
                               </StackPanel>
                               <StackPanel Width="92">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="PLAUSIBEL BIS" />
+                                <TextBlock Classes="overline narrow-label" Text="PLAUSIBEL BIS" />
                                 <NumericUpDown Classes="decimal" Margin="0,0,6,0" Minimum="0" Maximum="{x:Static vm:GasRow.MaxValue}"
                                                ClipValueToMinMax="True" Value="{Binding PlausibleUpTo}"
                                                AutomationProperties.Name="Plausibel bis" />
@@ -1367,7 +1366,7 @@
                                    own Grid, so a narrower Auto column would push its fields right. -->
                               <StackPanel Width="122">
                                 <StackPanel IsVisible="{Binding IsFalling}">
-                                  <TextBlock Classes="overline narrow-label" FontSize="10" Text="ANREICHERUNG AB" />
+                                  <TextBlock Classes="overline narrow-label" Text="ANREICHERUNG AB" />
                                   <NumericUpDown x:Name="GasUpperAlarmInput" Classes="decimal" Margin="0,0,6,0" Minimum="0"
                                                  Maximum="{x:Static vm:GasRow.MaxValue}"
                                                  ClipValueToMinMax="True" Value="{Binding UpperAlarm}"
@@ -1404,13 +1403,13 @@
                        which 350px of fixed columns would otherwise squeeze to nothing. The
                        empty Auto column stands where Funkgruppen have their note. -->
                   <Grid DockPanel.Dock="Top" Classes="pick-header" ColumnDefinitions="*,Auto,Auto,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="TYP" Classes="overline" FontSize="10" />
+                    <TextBlock Grid.Column="0" Text="TYP" Classes="overline" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                      <TextBlock Width="110" Text="STÄRKE" Classes="overline" FontSize="10"
+                      <TextBlock Width="110" Text="STÄRKE" Classes="overline"
                                  ToolTip.Tip="Personen im Trupp: 2, oder 3 mit zweitem Truppmann" />
-                      <TextBlock Width="150" Text="EINSATZZEIT" Classes="overline" FontSize="10"
+                      <TextBlock Width="150" Text="EINSATZZEIT" Classes="overline"
                                  ToolTip.Tip="Vorgeschlagene Einsatzzeit bei der Anmeldung" />
-                      <TextBlock Width="90" Text="NUMMER" Classes="overline" FontSize="10"
+                      <TextBlock Width="90" Text="NUMMER" Classes="overline"
                                  ToolTip.Tip="Funkrufname aus Nummer, z. B. „CSA-Trupp 1“" />
                     </StackPanel>
                   </Grid>
@@ -1426,14 +1425,14 @@
                               <!-- Bounds are bound, not written in: a Trupp has as many positions as
                                    TruppRole has, and the control must never drift from it. -->
                               <StackPanel Width="110" VerticalAlignment="Center">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="STÄRKE" />
+                                <TextBlock Classes="overline narrow-label" Text="STÄRKE" />
                                 <NumericUpDown Width="90" HorizontalAlignment="Left" Increment="1" FormatString="0"
                                                Minimum="{Binding MinMemberCount}"
                                                Maximum="{Binding MaxMemberCount}"
                                                Value="{Binding MemberCount}" />
                               </StackPanel>
                               <StackPanel Width="150" VerticalAlignment="Center">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="EINSATZZEIT" />
+                                <TextBlock Classes="overline narrow-label" Text="EINSATZZEIT" />
                                 <NumericUpDown Width="110" HorizontalAlignment="Left" Minimum="1" Increment="1"
                                                Maximum="{Binding MaxDurationLimitMinutes}"
                                                FormatString="0" Value="{Binding MaxDurationMinutes}" />
@@ -1441,7 +1440,7 @@
                               <!-- #995: the Trupp is called by a number, "CSA-Trupp 1", rather than
                                    by a vehicle's Funkrufname. -->
                               <StackPanel Width="90" VerticalAlignment="Center">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="NUMMER" />
+                                <TextBlock Classes="overline narrow-label" Text="NUMMER" />
                                 <CheckBox IsChecked="{Binding NamedByNumber}"
                                           ToolTip.Tip="Funkrufname aus Nummer, z. B. „CSA-Trupp 1“"
                                           AutomationProperties.Name="Funkrufname aus Nummer" />
@@ -1471,8 +1470,8 @@
                   <!-- A fixed trailing width matching the row template's icon-btn button, as in the
                        Fahrzeuge template above: "Auto" would size to this Grid's own empty content. -->
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="*,110,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="GERÄT" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="1" Text="ANZAHL" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="0" Text="GERÄT" Classes="overline" />
+                    <TextBlock Grid.Column="1" Text="ANZAHL" Classes="overline"
                                ToolTip.Tip="Wie viele davon vorhanden sind. 0 = nicht gezählt" />
                   </Grid>
                   <ScrollViewer>
@@ -1612,11 +1611,11 @@
                   <!-- A fixed trailing width matching the row template's icon-btn button, as in the
                        Trupp-Typen template above: "Auto" would size to this Grid's own empty content. -->
                   <Grid DockPanel.Dock="Top" Classes="pick-header" ColumnDefinitions="*,Auto,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="ROLLE" Classes="overline" FontSize="10" />
+                    <TextBlock Grid.Column="0" Text="ROLLE" Classes="overline" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                      <TextBlock Width="180" Text="EINDEUTIGKEIT" Classes="overline" FontSize="10"
+                      <TextBlock Width="180" Text="EINDEUTIGKEIT" Classes="overline"
                                  ToolTip.Tip="Wie oft die Funktion besetzt werden darf" />
-                      <TextBlock Width="200" Margin="6,0,0,0" Text="FÜHRUNGS-ORGANISATION" Classes="overline" FontSize="10"
+                      <TextBlock Width="200" Margin="6,0,0,0" Text="FÜHRUNGS-ORGANISATION" Classes="overline"
                                  ToolTip.Tip="Welchen Platz die Funktion in der Führungs-Organisation einnimmt" />
                     </StackPanel>
                   </Grid>
@@ -1630,7 +1629,7 @@
                                      PlaceholderText="Einsatzleiter" AutomationProperties.Name="Name der Funktion" />
                             <WrapPanel Classes="row-extras">
                               <StackPanel Width="180">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="EINDEUTIGKEIT" />
+                                <TextBlock Classes="overline narrow-label" Text="EINDEUTIGKEIT" />
                                 <!-- Options rather than bare ComboBoxItems: an enum cannot be matched
                                      against a ComboBoxItem's content text, so SelectedItem would have
                                      nothing to select and the picker would render blank. The item
@@ -1647,7 +1646,7 @@
                               </StackPanel>
                               <!-- Same shape as the Eindeutigkeit picker: options carry the label. -->
                               <StackPanel Classes="slot-cell" Width="200">
-                                <TextBlock Classes="overline narrow-label" FontSize="10" Text="FÜHRUNGS-ORGANISATION" />
+                                <TextBlock Classes="overline narrow-label" Text="FÜHRUNGS-ORGANISATION" />
                                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding SlotOptions}"
                                           SelectedValue="{Binding Slot}"
                                           SelectedValueBinding="{Binding Value}"
@@ -1689,14 +1688,14 @@
                        Funktionen template above. ETB and AUFGABEN are the areas that offer the
                        Textbaustein; a further area is one more column. -->
                   <Grid DockPanel.Dock="Top" ColumnDefinitions="110,*,170,56,80,28,32,32" Margin="0,0,0,6">
-                    <TextBlock Grid.Column="0" Text="KÜRZEL" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="0" Text="KÜRZEL" Classes="overline"
                                ToolTip.Tip="Im Text „::“ und das Kürzel tippen, z. B. ::stl" />
-                    <TextBlock Grid.Column="1" Text="TEXT" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="1" Text="TEXT" Classes="overline"
                                ToolTip.Tip="[…] markiert eine Lücke, die nach dem Einfügen markiert ist" />
-                    <TextBlock Grid.Column="2" Text="KATEGORIE" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="3" Text="ETB" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="2" Text="KATEGORIE" Classes="overline" />
+                    <TextBlock Grid.Column="3" Text="ETB" Classes="overline"
                                ToolTip.Tip="Im Einsatztagebuch anbieten" />
-                    <TextBlock Grid.Column="4" Text="AUFGABEN" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="4" Text="AUFGABEN" Classes="overline"
                                ToolTip.Tip="Bei den Aufgaben anbieten" />
                   </Grid>
                   <ScrollViewer>
@@ -1718,7 +1717,7 @@
                                                Text="{Binding Category}" />
                               <PathIcon Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Margin="0,0,9,0" IsHitTestVisible="False"
-                                        Foreground="{StaticResource TextMutedBrush}"
+                                        Foreground="{DynamicResource TextMutedBrush}"
                                         Data="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
                             </Grid>
                             <CheckBox Grid.Column="3" IsChecked="{Binding ForEtb}"
@@ -1767,17 +1766,17 @@
                        card's padding plus its border, so every label sits over its field. -->
                   <Grid x:Name="PersonnelHeader" DockPanel.Dock="Top" Margin="13,0,13,6"
                         ColumnDefinitions="*,*,110,120,150,70,28" RowDefinitions="Auto,Auto" RowSpacing="4">
-                    <TextBlock Grid.Column="0" Text="NACHNAME" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="1" Text="VORNAME" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="2" Text="ROLLE" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="3" Text="RUFNAME" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="4" Text="TELEFON" Classes="overline" FontSize="10" />
-                    <TextBlock Grid.Column="5" Text="EIGEN" Classes="overline" FontSize="10"
+                    <TextBlock Grid.Column="0" Text="NACHNAME" Classes="overline" />
+                    <TextBlock Grid.Column="1" Text="VORNAME" Classes="overline" />
+                    <TextBlock Grid.Column="2" Text="ROLLE" Classes="overline" />
+                    <TextBlock Grid.Column="3" Text="RUFNAME" Classes="overline" />
+                    <TextBlock Grid.Column="4" Text="TELEFON" Classes="overline" />
+                    <TextBlock Grid.Column="5" Text="EIGEN" Classes="overline"
                                ToolTip.Tip="Eigenes Personal" />
                     <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="E-MAIL"
-                               Classes="overline" FontSize="10" />
+                               Classes="overline" />
                     <TextBlock Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="4" Text="NOTIZ / ZUSTÄNDIGKEIT"
-                               Classes="overline" FontSize="10" />
+                               Classes="overline" />
                   </Grid>
                   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                     <!-- Only the rows on screen are built, as for the Fahrzeuge above. -->

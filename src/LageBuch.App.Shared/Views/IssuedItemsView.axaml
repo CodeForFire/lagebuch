@@ -34,27 +34,27 @@
     <!-- A Gerät still out is what the end of an Einsatz is about: amber, the colour the app uses
          for work still due, on the card's edge and in its status line. -->
     <Style Selector="Border.row-card.out">
-      <Setter Property="BorderBrush" Value="{StaticResource AmberBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AmberBrush}" />
       <Setter Property="BorderThickness" Value="3,1,1,1" />
     </Style>
     <Style Selector="TextBlock.status-out">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <!-- Both colours are Style setters: a local Foreground would outrank the .out style. -->
     <Style Selector="TextBlock#SummaryText">
-      <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="TextBlock#SummaryText.out">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <!-- The stock hint under GERÄT, amber once none is left. -->
     <Style Selector="TextBlock#DeviceStockText">
-      <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="TextBlock#DeviceStockText.out">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
@@ -95,6 +95,15 @@
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="Height" Value="{StaticResource ControlHeightTouch}" />
     </Style>
+    <Style Selector="Grid.card-field > :is(Control).card-input">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <!-- Large text leaves no room for a field beside its label on a phone. -->
+    <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow Grid.card-field > :is(Control).card-input">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
   </UserControl.Styles>
 
   <!-- Tab follows the screen, top to bottom (#695): each child is its own tab group, ranked by
@@ -102,7 +111,7 @@
   <DockPanel KeyboardNavigation.TabNavigation="Local">
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
       <TextBlock Grid.Column="0" x:Name="IssuedItemsTitle" Text="AUSGABELISTE" Classes="overline" />
-      <TextBlock Grid.Column="1" x:Name="SummaryText" Classes="mono" FontSize="12"
+      <TextBlock Grid.Column="1" x:Name="SummaryText" Classes="mono" FontSize="{DynamicResource FontSizeSmall}"
                  Classes.out="{Binding HasItemsOut}"
                  Text="{Binding Summary}"
                  IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -121,7 +130,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddCommand}"
             b:EntryForm.FirstField="{Binding #NewDeviceBox}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. Never scrolls on a wide window. -->
@@ -184,7 +193,7 @@
             <Button x:Name="IssueItemButton" Classes="signal dock-action" Content="AUSGEBEN"
                     Command="{Binding AddCommand}" VerticalAlignment="Bottom" Margin="0,0,0,7" />
           </WrapPanel>
-          <TextBlock x:Name="DeviceStockText" Classes="mono" FontSize="12" Margin="0,4,0,0"
+          <TextBlock x:Name="DeviceStockText" Classes="mono" FontSize="{DynamicResource FontSizeSmall}" Margin="0,4,0,0"
                      Classes.out="{Binding IsNewDeviceExhausted}"
                      Text="{Binding NewDeviceStock}"
                      IsVisible="{Binding NewDeviceStock, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -196,7 +205,7 @@
     </Border>
 
     <TextBlock DockPanel.Dock="Top" x:Name="EmptyText" Text="Noch keine Geräte ausgegeben."
-               Foreground="{StaticResource TextMutedBrush}"
+               Foreground="{DynamicResource TextMutedBrush}"
                IsVisible="{Binding !Items.Count}" />
 
     <!-- A table on a wide window, one line per Gerät (#839), and cards on the phone, as Kräfte and
@@ -209,12 +218,12 @@
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0"
            IsVisible="{Binding Items.Count}">
       <Border x:Name="IssuedItemsPanel"
-              Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+              Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True"
               Grid.IsSharedSizeScope="True">
         <DockPanel>
           <Border DockPanel.Dock="Top" x:Name="IssuedItemsHeader" Padding="11,8,8,6"
-                  BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1">
+                  BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1">
             <Grid ColumnSpacing="8">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Nr" />
@@ -226,12 +235,12 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Stamp" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="Actions" />
               </Grid.ColumnDefinitions>
-              <TextBlock Grid.Column="0" Text="NR" Classes="overline" FontSize="10" />
-              <TextBlock Grid.Column="1" Text="GERÄT" Classes="overline" FontSize="10" Margin="12,0,0,0" />
-              <TextBlock Grid.Column="2" Text="AUSGEGEBEN AN" Classes="overline" FontSize="10" Margin="12,0,0,0" />
-              <TextBlock Grid.Column="3" Text="TELEFON" Classes="overline" FontSize="10" Margin="12,0,0,0" />
-              <TextBlock Grid.Column="4" Text="ORGANISATION" Classes="overline" FontSize="10" Margin="12,0,0,0" />
-              <TextBlock Grid.Column="5" Text="BEMERKUNG" Classes="overline" FontSize="10" Margin="12,0,0,0" />
+              <TextBlock Grid.Column="0" Text="NR" Classes="overline" />
+              <TextBlock Grid.Column="1" Text="GERÄT" Classes="overline" Margin="12,0,0,0" />
+              <TextBlock Grid.Column="2" Text="AUSGEGEBEN AN" Classes="overline" Margin="12,0,0,0" />
+              <TextBlock Grid.Column="3" Text="TELEFON" Classes="overline" Margin="12,0,0,0" />
+              <TextBlock Grid.Column="4" Text="ORGANISATION" Classes="overline" Margin="12,0,0,0" />
+              <TextBlock Grid.Column="5" Text="BEMERKUNG" Classes="overline" Margin="12,0,0,0" />
             </Grid>
           </Border>
           <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -241,7 +250,7 @@
                   <!-- The amber edge is a strip of its own rather than a wider left border, so a
                        Gerät still out does not push its cells 2px off the header's columns. -->
                   <Panel>
-                    <Border Padding="11,4,8,4" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,0,1">
+                    <Border Padding="11,4,8,4" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1">
                       <Grid ColumnSpacing="8" RowDefinitions="Auto,Auto">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Nr" />
@@ -253,9 +262,8 @@
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Stamp" />
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Actions" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Classes="mono" FontSize="13" FontWeight="SemiBold"
+                        <TextBlock Grid.Column="0" Classes="mono" FontWeight="SemiBold"
                                    VerticalAlignment="Top" Margin="0,9,0,0"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
                                    Text="{Binding Number}" />
                         <!-- Each field pushes on LostFocus: the row rebuilds after every accepted
                              write, so a per-keystroke push would rewrite the Einsatzdatei on every
@@ -288,13 +296,11 @@
                                  Text="{Binding Remark, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                  IsReadOnly="{Binding IsReadOnly}" />
                         <StackPanel Grid.Column="6" VerticalAlignment="Top" Margin="0,2,0,0" Spacing="1">
-                          <TextBlock x:Name="IssuedStamp" Classes="mono" FontSize="11"
-                                     Foreground="{StaticResource TextMutedBrush}"
+                          <TextBlock x:Name="IssuedStamp" Classes="mono quiet size-tiny"
                                      Text="{Binding IssuedDisplay}" />
-                          <TextBlock x:Name="OutMarker" Classes="mono status-out" FontSize="11"
+                          <TextBlock x:Name="OutMarker" Classes="mono status-out size-tiny"
                                      Text="NOCH AUSGEGEBEN" IsVisible="{Binding IsOut}" />
-                          <TextBlock x:Name="ReturnedStamp" Classes="mono" FontSize="11"
-                                     Foreground="{StaticResource TextMutedBrush}"
+                          <TextBlock x:Name="ReturnedStamp" Classes="mono quiet size-tiny"
                                      Text="{Binding ReturnedDisplay}"
                                      IsVisible="{Binding !IsOut}" />
                         </StackPanel>
@@ -326,7 +332,7 @@
                       </Grid>
                     </Border>
                     <Border x:Name="OutEdge" Width="3" HorizontalAlignment="Left"
-                            Background="{StaticResource AmberBrush}"
+                            Background="{DynamicResource AmberBrush}"
                             IsVisible="{Binding IsOut}" />
                   </Panel>
                 </DataTemplate>
@@ -337,7 +343,7 @@
       </Border>
       <!-- The phone: the same Geräte as cards, the fields stacked under their labels. -->
       <Border x:Name="IssuedItemsCardPanel" Classes="narrow-only"
-              Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+              Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
           <ItemsControl x:Name="IssuedItemsCards" ItemsSource="{Binding Items}" Margin="8"
@@ -346,68 +352,97 @@
               <DataTemplate x:DataType="vm:IssuedItemRow">
                 <Border Classes="row-card" Classes.out="{Binding IsOut}">
                   <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                    <TextBlock Grid.Column="0" Classes="mono" FontSize="13" FontWeight="SemiBold"
+                    <TextBlock Grid.Column="0" Classes="mono" FontWeight="SemiBold"
                                VerticalAlignment="Top" Margin="0,7,0,0"
-                               Foreground="{StaticResource TextSecondaryBrush}"
                                Text="{Binding Number}" />
                     <!-- Each field pushes on LostFocus: the row rebuilds after every accepted write,
                          so a per-keystroke push would rewrite the Einsatzdatei on every character
                          and throw focus out of the box (#33). -->
-                    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Grid.Row="0" Grid.Column="0" Text="GERÄT" Classes="overline" FontSize="10"
-                                 VerticalAlignment="Center" Margin="0,0,12,0" />
-                      <TextBox Grid.Row="0" Grid.Column="1" FontWeight="SemiBold"
-                               AutomationProperties.Name="Gerät"
-                               MaxLength="{x:Static vm:IssuedItemsViewModel.MaxDeviceLength}"
-                               Text="{Binding Device, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               IsReadOnly="{Binding IsReadOnly}" />
-                      <TextBlock Grid.Row="1" Grid.Column="0" Text="AUSGEGEBEN AN" Classes="overline" FontSize="10"
-                                 VerticalAlignment="Center" Margin="0,0,12,0" />
-                      <TextBox Grid.Row="1" Grid.Column="1"
-                               AutomationProperties.Name="Ausgegeben an"
-                               MaxLength="{x:Static vm:IssuedItemsViewModel.MaxIssuedToLength}"
-                               Text="{Binding IssuedTo, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               IsReadOnly="{Binding IsReadOnly}" />
-                      <TextBlock Grid.Row="2" Grid.Column="0" Text="TELEFON" Classes="overline" FontSize="10"
-                                 VerticalAlignment="Center" Margin="0,0,12,0" />
-                      <TextBox Grid.Row="2" Grid.Column="1" Classes="mono"
-                               AutomationProperties.Name="Telefon"
-                               MaxLength="{x:Static vm:IssuedItemsViewModel.MaxPhoneLength}"
-                               Text="{Binding IssuedToPhone, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               IsReadOnly="{Binding IsReadOnly}" />
-                      <TextBlock Grid.Row="3" Grid.Column="0" Text="ORGANISATION" Classes="overline" FontSize="10"
-                                 VerticalAlignment="Center" Margin="0,0,12,0" />
-                      <TextBox Grid.Row="3" Grid.Column="1"
-                               AutomationProperties.Name="Organisation / Kontakt"
-                               MaxLength="{x:Static vm:IssuedItemsViewModel.MaxDetailsLength}"
-                               Text="{Binding IssuedToDetails, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               IsReadOnly="{Binding IsReadOnly}" />
-                      <TextBlock Grid.Row="4" Grid.Column="0" Text="BEMERKUNG" Classes="overline" FontSize="10"
-                                 VerticalAlignment="Top" Margin="0,8,12,0" />
-                      <TextBox Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" AcceptsReturn="True"
-                               AutomationProperties.Name="Bemerkung"
-                               MaxLength="{x:Static vm:IssuedItemsViewModel.MaxRemarkLength}"
-                               Text="{Binding Remark, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
-                               IsReadOnly="{Binding IsReadOnly}" />
-                      <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="12">
-                        <TextBlock x:Name="IssuedStamp" Classes="mono" FontSize="11"
-                                   Foreground="{StaticResource TextMutedBrush}"
-                                   Text="{Binding IssuedDisplay}" />
-                        <TextBlock x:Name="OutMarker" Classes="mono status-out" FontSize="11"
-                                   Text="NOCH AUSGEGEBEN" IsVisible="{Binding IsOut}" />
-                        <TextBlock x:Name="ReturnedStamp" Classes="mono" FontSize="11"
-                                   Foreground="{StaticResource TextMutedBrush}"
-                                   Text="{Binding ReturnedDisplay}"
-                                   IsVisible="{Binding !IsOut}" />
-                      </StackPanel>
-                      <TextBlock Grid.Row="6" Grid.Column="1" Classes="field-error"
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="GERÄT" Classes="overline"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox Classes="card-input" FontWeight="SemiBold"
+                                 AutomationProperties.Name="Gerät"
+                                 MaxLength="{x:Static vm:IssuedItemsViewModel.MaxDeviceLength}"
+                                 Text="{Binding Device, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 IsReadOnly="{Binding IsReadOnly}" />
+                      </Grid>
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="AUSGEGEBEN AN" Classes="overline"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox Classes="card-input"
+                                 AutomationProperties.Name="Ausgegeben an"
+                                 MaxLength="{x:Static vm:IssuedItemsViewModel.MaxIssuedToLength}"
+                                 Text="{Binding IssuedTo, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 IsReadOnly="{Binding IsReadOnly}" />
+                      </Grid>
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="TELEFON" Classes="overline"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox Classes="card-input mono"
+                                 AutomationProperties.Name="Telefon"
+                                 MaxLength="{x:Static vm:IssuedItemsViewModel.MaxPhoneLength}"
+                                 Text="{Binding IssuedToPhone, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 IsReadOnly="{Binding IsReadOnly}" />
+                      </Grid>
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="ORGANISATION" Classes="overline"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBox Classes="card-input"
+                                 AutomationProperties.Name="Organisation / Kontakt"
+                                 MaxLength="{x:Static vm:IssuedItemsViewModel.MaxDetailsLength}"
+                                 Text="{Binding IssuedToDetails, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 IsReadOnly="{Binding IsReadOnly}" />
+                      </Grid>
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="BEMERKUNG" Classes="overline"
+                                   VerticalAlignment="Top" Margin="0,8,12,0" />
+                        <TextBox Classes="card-input" TextWrapping="Wrap" AcceptsReturn="True"
+                                 AutomationProperties.Name="Bemerkung"
+                                 MaxLength="{x:Static vm:IssuedItemsViewModel.MaxRemarkLength}"
+                                 Text="{Binding Remark, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                 IsReadOnly="{Binding IsReadOnly}" />
+                      </Grid>
+                      <Grid Classes="card-field" RowDefinitions="Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <WrapPanel Classes="card-input" ItemSpacing="12">
+                          <TextBlock x:Name="IssuedStamp" Classes="mono quiet size-tiny"
+                                     Text="{Binding IssuedDisplay}" />
+                          <TextBlock x:Name="OutMarker" Classes="mono status-out size-tiny"
+                                     Text="NOCH AUSGEGEBEN" IsVisible="{Binding IsOut}" />
+                          <TextBlock x:Name="ReturnedStamp" Classes="mono quiet size-tiny"
+                                     Text="{Binding ReturnedDisplay}"
+                                     IsVisible="{Binding !IsOut}" />
+                        </WrapPanel>
+                      </Grid>
+                      <TextBlock Classes="field-error"
                                  Text="{Binding Error}"
                                  IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    </Grid>
+                    </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Top" Spacing="6"
                                 IsVisible="{Binding !IsReadOnly}">
                       <!-- The one action that matters at the end of an Einsatz, so it is a word,

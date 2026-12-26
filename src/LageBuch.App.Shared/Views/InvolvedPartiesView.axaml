@@ -59,6 +59,15 @@
     <Style Selector="Grid.party-field">
       <Setter Property="Margin" Value="0,0,0,6" />
     </Style>
+    <Style Selector="Grid.party-field > :is(Control).party-input">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <!-- Large text leaves no room for a field beside its label on a phone. -->
+    <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow Grid.party-field > :is(Control).party-input">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
     <Style Selector="Grid.party-name">
       <Setter Property="Grid.Row" Value="0" />
       <Setter Property="Grid.Column" Value="0" />
@@ -139,12 +148,12 @@
                AutomationProperties.Name="Beteiligte durchsuchen"
                IsVisible="{Binding Parties.Count}">
         <TextBox.InnerLeftContent>
-          <PathIcon Width="14" Height="14" Margin="10,0,0,0" Foreground="{StaticResource TextSecondaryBrush}"
+          <PathIcon Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
                     Data="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
         </TextBox.InnerLeftContent>
         <TextBox.InnerRightContent>
           <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsFiltered}">
-            <TextBlock x:Name="InvolvedPartyMatchCountText" Classes="mono" FontSize="12" VerticalAlignment="Center"
+            <TextBlock x:Name="InvolvedPartyMatchCountText" Classes="mono" FontSize="{DynamicResource FontSizeSmall}" VerticalAlignment="Center"
                        Text="{Binding MatchCountText}" />
             <Button x:Name="ClearInvolvedPartySearchButton" Classes="icon-btn" ToolTip.Tip="Suche zurücksetzen"
                     AutomationProperties.Name="Suche zurücksetzen"
@@ -172,7 +181,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddCommand}"
             b:EntryForm.FirstField="{Binding #NewNameBox}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. Never scrolls on a wide window. -->
@@ -222,13 +231,13 @@
     </Border>
 
     <TextBlock DockPanel.Dock="Top" x:Name="EmptyText" Text="Noch keine Beteiligten erfasst."
-               Foreground="{StaticResource TextMutedBrush}"
+               Foreground="{DynamicResource TextMutedBrush}"
                IsVisible="{Binding !Parties.Count}" />
 
     <!-- One card per person on every width: an address book is read entry by entry. Stretch,
          never a centred MaxWidth column, so the list cannot change width while it scrolls. -->
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1" x:Name="InvolvedPartiesPanel"
-            Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True"
             IsVisible="{Binding Parties.Count}">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -236,7 +245,7 @@
           <!-- Distinct from EmptyText: there are Beteiligte, the search just found none. Inside the
                panel so the frame doesn't collapse mid-keystroke, as on Kontakte. -->
           <TextBlock x:Name="NoMatchesText" Text="{Binding NoMatchesMessage}" Margin="6"
-                     Foreground="{StaticResource TextSecondaryBrush}"
+                     Foreground="{DynamicResource TextSecondaryBrush}"
                      IsVisible="{Binding !VisibleParties.Count}" />
           <ItemsControl x:Name="InvolvedPartiesList" ItemsSource="{Binding VisibleParties}"
                         Grid.IsSharedSizeScope="True">
@@ -251,27 +260,27 @@
                          column shares one size group, so the boxes line up across cards, and still
                          do when a phone stacks the right-hand cells under the left-hand ones. -->
                     <Grid Grid.Column="0" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
-                      <Grid Classes="party-field party-name">
+                      <Grid Classes="party-field party-name" RowDefinitions="Auto,Auto">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="NAME" Classes="overline" FontSize="10"
+                        <TextBlock Grid.Column="0" Text="NAME" Classes="overline"
                                    VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <TextBox Grid.Column="1" FontWeight="SemiBold"
+                        <TextBox Classes="party-input" FontWeight="SemiBold"
                                  AutomationProperties.Name="Name"
                                  MaxLength="{x:Static vm:InvolvedPartiesViewModel.MaxNameLength}"
                                  Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                  IsReadOnly="{Binding IsReadOnly}" />
                       </Grid>
-                      <Grid Classes="party-field party-phone">
+                      <Grid Classes="party-field party-phone" RowDefinitions="Auto,Auto">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="TELEFON" Classes="overline" FontSize="10"
+                        <TextBlock Grid.Column="0" Text="TELEFON" Classes="overline"
                                    VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <TextBox Grid.Column="1" Classes="mono"
+                        <TextBox Classes="party-input mono"
                                  AutomationProperties.Name="Telefon"
                                  MaxLength="{x:Static vm:InvolvedPartiesViewModel.MaxPhoneLength}"
                                  Text="{Binding Phone, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
@@ -279,37 +288,36 @@
                       </Grid>
                       <!-- Where this person is now, after the evacuation, with the time it was last
                            changed: the first thing asked when someone comes looking for them. -->
-                      <Grid Classes="party-field party-whereabouts">
+                      <Grid Classes="party-field party-whereabouts" RowDefinitions="Auto,Auto">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                           <ColumnDefinition Width="*" />
                           <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="AUFENTHALTSORT" Classes="overline" FontSize="10"
+                        <TextBlock Grid.Column="0" Text="AUFENTHALTSORT" Classes="overline"
                                    VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <TextBox Grid.Column="1" x:Name="WhereaboutsBox"
+                        <TextBox Classes="party-input" x:Name="WhereaboutsBox"
                                  AutomationProperties.Name="Aufenthaltsort"
                                  PlaceholderText="{x:Static md:AnonymizedExampleData.WhereaboutsPlaceholder}"
                                  MaxLength="{x:Static vm:InvolvedPartiesViewModel.MaxWhereaboutsLength}"
                                  Text="{Binding Whereabouts, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                  IsReadOnly="{Binding IsReadOnly}" />
-                        <TextBlock Grid.Column="2" x:Name="WhereaboutsStand" Classes="mono" FontSize="11"
+                        <TextBlock Grid.Column="2" x:Name="WhereaboutsStand" Classes="mono quiet size-tiny"
                                    VerticalAlignment="Center" Margin="8,0,0,0"
-                                   Foreground="{StaticResource TextMutedBrush}"
                                    Text="{Binding WhereaboutsStand}"
                                    IsVisible="{Binding WhereaboutsStand, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       </Grid>
                       <!-- #702: the CO-Messung's Wohnung this person was found in. A Button and a
                            Flyout, not a ComboBox, for the reason ScbaView's Sicherheitstrupp picker
                            gives. Only shown once there is a Wohnung to pick or a link to show. -->
-                      <Grid Classes="party-field party-dwelling" IsVisible="{Binding HasDwellingPicker}">
+                      <Grid Classes="party-field party-dwelling" IsVisible="{Binding HasDwellingPicker}" RowDefinitions="Auto,Auto">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="WOHNUNG" Classes="overline" FontSize="10"
+                        <TextBlock Grid.Column="0" Text="WOHNUNG" Classes="overline"
                                    VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <Button Grid.Column="1" x:Name="DwellingButton"
+                        <Button Classes="party-input" x:Name="DwellingButton"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                 Content="{Binding DwellingButtonText}"
                                 IsEnabled="{Binding !IsReadOnly}"
@@ -338,14 +346,14 @@
                       </Grid>
                       <!-- The Notiz is prose, so it gets the card's whole width: one line while it is
                            short, wrapping as it grows. -->
-                      <Grid Classes="party-field party-notes">
+                      <Grid Classes="party-field party-notes" RowDefinitions="Auto,Auto">
                         <Grid.ColumnDefinitions>
                           <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="NOTIZ" Classes="overline" FontSize="10"
+                        <TextBlock Grid.Column="0" Text="NOTIZ" Classes="overline"
                                    VerticalAlignment="Top" Margin="0,8,12,0" />
-                        <TextBox Grid.Column="1" TextWrapping="Wrap" AcceptsReturn="True"
+                        <TextBox Classes="party-input" TextWrapping="Wrap" AcceptsReturn="True"
                                  AutomationProperties.Name="Notiz"
                                  MaxLength="{x:Static vm:InvolvedPartiesViewModel.MaxNotesLength}"
                                  Text="{Binding Notes, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"

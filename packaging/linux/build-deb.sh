@@ -2,7 +2,7 @@
 # Build a .deb from a published self-contained Lagebuch. Reproducible on any Linux box with
 # dpkg-deb, so the CI leg and a local smoke test run the exact same steps.
 #
-#   build-deb.sh <version> <publish-dir> <icon-png> <icon-svg> <document-png> <out-dir>
+#   build-deb.sh <version> <publish-dir> <icon-svg> <icon-small-svg> <document-png> <out-dir>
 #
 # <version> is the semver spelling, e.g. 0.6.0 or 0.6.0-rc.2. The two spellings a .deb needs are
 # derived from it here rather than by the caller, so the file name and the control field cannot
@@ -22,8 +22,8 @@ VERSION="$1"
 # own pre-releases. apt reads this field, never the file name.
 DEB_VERSION="${VERSION//-/\~}"
 PUBLISH_DIR="$2"
-ICON_PNG="$3"
-ICON_SVG="$4"
+ICON_SVG="$3"
+ICON_SMALL_SVG="$4"
 DOCUMENT_PNG="$5"
 OUT_DIR="$6"
 
@@ -51,48 +51,42 @@ chmod +x "$ROOT/usr/bin/$PKG"
 # size it is not, and was the single candidate for every consumer: the panel asking for 16-24px,
 # menus 24-32, docks 48-64, the GNOME app grid 96. Each of them was decoding a megapixel PNG and
 # downscaling it. Ship one real file per declared size instead.
-# Generated rather than committed: icon-1024.png is itself a render of icon.svg, so committing a
-# dozen derivatives would be a dozen files free to drift from the master. Same call the macOS leg
-# already makes when it builds its .icns from this very PNG with sips.
+# Generated rather than committed: a dozen derivatives would be a dozen files free to drift from
+# the vector masters.
+#
+# Up to 48 px the icon comes from the grey-edged master, which keeps its outline readable at that
+# size on a dark or a light panel; from 64 px on it comes from the plain one. That is the brand's
+# rule, and icon.ico follows it too.
 ICON_SIZES="16 22 24 32 36 48 64 72 96 128 192 256 512"
 
-RENDERER=""
-for candidate in magick convert rsvg-convert; do
-    command -v "$candidate" >/dev/null 2>&1 && { RENDERER="$candidate"; break; }
+command -v rsvg-convert >/dev/null 2>&1 || {
+    echo "error: need rsvg-convert to render the app icon sizes" >&2
+    echo "       Debian/Ubuntu: apt-get install -y librsvg2-bin" >&2
+    exit 1
+}
+MAGICK=""
+for candidate in magick convert; do
+    command -v "$candidate" >/dev/null 2>&1 && { MAGICK="$candidate"; break; }
 done
-[ -n "$RENDERER" ] || {
-    echo "error: need magick, convert or rsvg-convert to render the icon sizes" >&2
+[ -n "$MAGICK" ] || {
+    echo "error: need magick or convert to render the document icon sizes" >&2
     echo "       Debian/Ubuntu: apt-get install -y imagemagick" >&2
     exit 1
 }
 
 for size in $ICON_SIZES; do
-    DEST="$ROOT/usr/share/icons/hicolor/${size}x${size}/apps/$PKG.png"
-    install -d "$(dirname "$DEST")"
-    # PNG32 because a palette PNG collapses the antialiased tile edge to 1-bit alpha, and Lanczos
-    # because the default filter visibly softens the flame's inner highlight at 16-32px — the
-    # same two traps packaging/logo/build-logo-assets.sh documents.
-    case "$RENDERER" in
-        magick|convert) "$RENDERER" "$ICON_PNG" -filter Lanczos -resize "${size}x${size}" \
-                            -strip "PNG32:$DEST" ;;
-        rsvg-convert)   rsvg-convert -w "$size" -h "$size" "$ICON_SVG" -o "$DEST" ;;
-    esac
-    chmod 644 "$DEST"
-done
+    APP="$ROOT/usr/share/icons/hicolor/${size}x${size}/apps/$PKG.png"
+    # The Einsatzdatei's document icon, under the name the MIME type below gives it. From a PNG
+    # master, as there is no vector one. PNG32 because a palette PNG collapses the antialiased edge
+    # to 1-bit alpha, and Lanczos because the default filter visibly softens 16-32 px.
+    DOC="$ROOT/usr/share/icons/hicolor/${size}x${size}/mimetypes/application-x-lagebuch.png"
+    install -d "$(dirname "$APP")" "$(dirname "$DOC")"
 
-# The Einsatzdatei's document icon, under the name the MIME type below gives it. From the PNG
-# master only, as there is no vector one, so this is the one icon rsvg-convert cannot render.
-case "$RENDERER" in
-    magick|convert) ;;
-    *) echo "error: need magick or convert to render the document icon" >&2
-       echo "       Debian/Ubuntu: apt-get install -y imagemagick" >&2
-       exit 1 ;;
-esac
-for size in $ICON_SIZES; do
-    DEST="$ROOT/usr/share/icons/hicolor/${size}x${size}/mimetypes/application-x-lagebuch.png"
-    install -d "$(dirname "$DEST")"
-    "$RENDERER" "$DOCUMENT_PNG" -filter Lanczos -resize "${size}x${size}" -strip "PNG32:$DEST"
-    chmod 644 "$DEST"
+    MASTER="$ICON_SVG"
+    [ "$size" -le 48 ] && MASTER="$ICON_SMALL_SVG"
+    rsvg-convert -w "$size" -h "$size" "$MASTER" -o "$APP"
+    "$MAGICK" "$DOCUMENT_PNG" -filter Lanczos -resize "${size}x${size}" -strip "PNG32:$DOC"
+    chmod 644 "$APP" "$DOC"
 done
 
 # The vector master too: KDE prefers scalable, and a size hicolor does not declare (40, 80, ...)

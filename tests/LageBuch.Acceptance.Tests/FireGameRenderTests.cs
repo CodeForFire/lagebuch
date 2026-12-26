@@ -101,7 +101,7 @@ public class FireGameRenderTests
         Dispatcher.UIThread.RunJobs();
 
         var badge = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "BrandBadgeButton");
-        Assert.Equal("Lagebuch-Logo", AutomationProperties.GetName(badge));
+        Assert.Equal("Lagebuch-Symbol", AutomationProperties.GetName(badge));
         Assert.False(badge.Focusable);
     }
 

@@ -23,9 +23,11 @@ public partial class MainView : UserControl
 
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
     {
+        // For what large text must not take from a tablet, which IsNarrow then calls narrow too.
+        Classes.Set("wide-window", e.NewSize.Width > LayoutBreakpoints.Narrow);
         if (_viewModel is not null)
         {
-            _viewModel.IsNarrow = e.NewSize.Width <= LayoutBreakpoints.Narrow;
+            _viewModel.IsNarrow = LayoutBreakpoints.IsNarrow(e.NewSize.Width);
         }
     }
 
@@ -48,6 +50,10 @@ public partial class MainView : UserControl
             _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         }
 
+        // Here, not in the constructor: Android builds this view before the composition root has
+        // taken the device's font size.
+        Classes.Set("large-text", LayoutBreakpoints.IsLargeText);
+
         DetachPrompt();
         _viewModel = viewModel;
         DataContext = viewModel;
@@ -57,7 +63,7 @@ public partial class MainView : UserControl
         // not fire again for a size that did not change — so seed the flag from what we have.
         if (Bounds.Width > 0)
         {
-            _viewModel.IsNarrow = Bounds.Width <= LayoutBreakpoints.Narrow;
+            _viewModel.IsNarrow = LayoutBreakpoints.IsNarrow(Bounds.Width);
         }
 
         // A prompt may already be pending if the caller primed the view model before attaching.

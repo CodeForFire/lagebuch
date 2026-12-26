@@ -14,11 +14,11 @@
       <Setter Property="BorderThickness" Value="2" />
     </Style>
     <Style Selector="Border#FilesDropZone.drag-over">
-      <Setter Property="BorderBrush" Value="{StaticResource SignalBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SignalBrush}" />
       <Setter Property="BorderThickness" Value="2" />
     </Style>
     <Style Selector="Border#FilesListFrame">
-      <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
     </Style>
     <Style Selector="Border#FilesDropZone.drag-over Border#FilesListFrame">
       <Setter Property="BorderBrush" Value="Transparent" />
@@ -64,31 +64,31 @@
     <!-- #221: the add-entry affordance lives at the lower-left on every tab, matching Kräfte/
          Atemschutz/Funktionen's input docks; this was the odd one out at the upper-right. -->
     <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2" x:Name="InputDock" DockPanel.Dock="Bottom" Margin="0,16,0,0" IsVisible="{Binding !IsReadOnly}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6" VerticalAlignment="Center">
         <Button x:Name="AddFileButton" Classes="signal" Content="DATEI HINZUFÜGEN"
                 Command="{Binding AddFileCommand}" />
-        <TextBlock x:Name="MaxFileSizeHint" Classes="secondary mono" FontSize="11" Opacity="0.7"
+        <TextBlock x:Name="MaxFileSizeHint" Classes="secondary mono" FontSize="{DynamicResource FontSizeTiny}" Opacity="0.7"
                    VerticalAlignment="Center" Text="{Binding MaxFileSizeHint}" />
         <!-- #421: the paste path has no button of its own, so the dock names it. Hidden on a phone,
              which has no Strg key to press. -->
-        <TextBlock x:Name="PasteHint" Classes="secondary mono" FontSize="11" Opacity="0.7"
+        <TextBlock x:Name="PasteHint" Classes="secondary mono" FontSize="{DynamicResource FontSizeTiny}" Opacity="0.7"
                    VerticalAlignment="Center" Text="· Strg+V fügt ein Bild ein" />
       </WrapPanel>
     </Border>
 
     <!-- Upload/open failure banner: same shape as Home's OpenErrorBanner -->
-    <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0" DockPanel.Dock="Top" x:Name="ErrorBanner" Background="#241608" Margin="0,0,0,14"
-            BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+    <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0" DockPanel.Dock="Top" x:Name="ErrorBanner" Background="{DynamicResource AmberWashBrush}" Margin="0,0,0,14"
+            BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
             IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Grid ColumnDefinitions="Auto,*">
         <PathIcon Grid.Column="0" Width="15" Height="15" VerticalAlignment="Top" Margin="0,0,12,0"
-                  Foreground="{StaticResource AmberBrush}"
+                  Foreground="{DynamicResource AmberTextBrush}"
                   Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
         <TextBlock Grid.Column="1" x:Name="ErrorMessageText" Text="{Binding ErrorMessage}"
-                   FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource AmberBrush}" />
+                   FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource AmberTextBrush}" />
       </Grid>
     </Border>
 
@@ -100,12 +100,12 @@
       <DockPanel>
         <StackPanel x:Name="EmptyStatePanel" DockPanel.Dock="Top" Spacing="6" IsVisible="{Binding !Files.Count}">
           <TextBlock x:Name="EmptyText" Text="Keine Dateien angehängt."
-                     Foreground="{StaticResource TextMutedBrush}" />
+                     Foreground="{DynamicResource TextMutedBrush}" />
           <TextBlock x:Name="EmptyInstructionText" Text="Dateien hierher ziehen oder über „Datei hinzufügen“ anhängen."
-                     Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"
                      IsVisible="{Binding !IsReadOnly}" />
         </StackPanel>
-        <Border x:Name="FilesListFrame" Background="#0C1119" Padding="14" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}"
+        <Border x:Name="FilesListFrame" Background="{DynamicResource FieldBrush}" Padding="14" BorderThickness="1" CornerRadius="{StaticResource RadiusMd}"
                 IsVisible="{Binding Files.Count}">
           <StackPanel Grid.IsSharedSizeScope="True">
             <!-- Column headers: the rename box below has no other visible label (#137). Columns share
@@ -120,10 +120,10 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="FilesAction" />
                 <ColumnDefinition Width="Auto" SharedSizeGroup="FilesRemove" />
               </Grid.ColumnDefinitions>
-              <TextBlock Grid.Column="0" Text="NAME" Classes="overline" FontSize="10" />
-              <TextBlock Grid.Column="1" Text="GRÖSSE" Classes="overline" FontSize="10" Margin="10,0" />
-              <TextBlock Grid.Column="2" Text="HINZUGEFÜGT" Classes="overline" FontSize="10" Margin="10,0" />
-              <TextBlock Grid.Column="3" Text="VON" Classes="overline" FontSize="10" Margin="10,0" />
+              <TextBlock Grid.Column="0" Text="NAME" Classes="overline" />
+              <TextBlock Grid.Column="1" Text="GRÖSSE" Classes="overline" Margin="10,0" />
+              <TextBlock Grid.Column="2" Text="HINZUGEFÜGT" Classes="overline" Margin="10,0" />
+              <TextBlock Grid.Column="3" Text="VON" Classes="overline" Margin="10,0" />
             </Grid>
             <ScrollViewer>
             <ItemsControl x:Name="FilesList" ItemsSource="{Binding Files}">
@@ -155,9 +155,9 @@
                          columns to live in. Default hidden; the narrow style above shows it. -->
                     <WrapPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="6" Classes="file-meta-line"
                                Orientation="Horizontal" ItemSpacing="12" LineSpacing="2" Margin="0,2,0,0">
-                      <TextBlock Classes="mono" FontSize="11" Text="{Binding SizeDisplay}" />
-                      <TextBlock Classes="mono" FontSize="11" Text="{Binding AddedAtDisplay}" />
-                      <TextBlock Classes="secondary" FontSize="11" Text="{Binding AddedBy}" />
+                      <TextBlock Classes="mono size-tiny" Text="{Binding SizeDisplay}" />
+                      <TextBlock Classes="mono size-tiny" Text="{Binding AddedAtDisplay}" />
+                      <TextBlock Classes="secondary size-tiny" Text="{Binding AddedBy}" />
                     </WrapPanel>
                     <!-- ReflectionBinding: OpenFileCommand lives on the parent ItemsControl's
                          DataContext (FilesViewModel), whose static type is object under compiled

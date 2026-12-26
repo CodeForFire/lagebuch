@@ -72,7 +72,7 @@ public class ScbaAlarmRowTests
         var selected = Fill(alarming);
 
         // Still the signal hue (red dominant), and still told apart from the unselected alarm row.
-        Assert.True(selected.R > selected.G * 2 && selected.R > selected.B * 2, $"selected alarm fill {selected} is not red");
+        Assert.True(selected.R - selected.G >= 40 && selected.R - selected.B >= 40, $"selected alarm fill {selected} is not red");
         Assert.NotEqual(unselected, selected);
     }
 

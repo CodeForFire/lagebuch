@@ -39,12 +39,12 @@
       </Setter>
     </Style>
     <Style Selector="Border#ElCard">
-      <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
     </Style>
 
     <Style Selector="Border.board-card">
-      <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="{StaticResource RadiusMd}" />
       <Setter Property="Padding" Value="12,10" />
@@ -55,8 +55,8 @@
          leads, not that anything is wrong. -->
     <!-- The Leitstelle badge keeps its look as a button: the same surface and border it had as a Border. -->
     <Style Selector="Button.dispatch-centre">
-      <Setter Property="Background" Value="{StaticResource SurfaceTopBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceTopBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
       <Setter Property="Padding" Value="12,4" />
@@ -65,25 +65,25 @@
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="Margin" Value="0,4,0,0" />
       <Setter Property="Padding" Value="6,1" />
-      <Setter Property="BorderBrush" Value="{StaticResource TextPrimaryBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
     </Style>
     <Style Selector="Border.lagefuehrung-badge > TextBlock">
-      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="LetterSpacing" Value="0.6" />
-      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="Border.board-card.unterabschnitt">
-      <Setter Property="Background" Value="{StaticResource SurfaceTopBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceTopBrush}" />
       <Setter Property="Padding" Value="10,8" />
     </Style>
     <!-- The card a dragged unit would land in, set by the code-behind during a drag. -->
     <!-- Focus cyan, not signal red: red is alarm and error in this app. The padding gives back the
          extra pixel of border, so nothing inside shifts while the pointer passes over. -->
     <Style Selector="Border.board-card.drop-target">
-      <Setter Property="BorderBrush" Value="{StaticResource FocusBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
       <Setter Property="BorderThickness" Value="2" />
       <Setter Property="Padding" Value="11,9" />
     </Style>
@@ -95,17 +95,17 @@
          lights the row that changes. The hint shares its row with "Einsatzleitung", so it has text
          only while it is shown and the card keeps its height; a hidden one is not read out. -->
     <Style Selector="TextBlock.el-drop-hint">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="LetterSpacing" Value="0.4" />
       <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="Foreground" Value="{StaticResource FocusBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource FocusBrush}" />
     </Style>
     <Style Selector="Border#ElCard.drop-target TextBlock.el-drop-hint">
       <Setter Property="Text" Value="WIRD FÜHRUNGSFAHRZEUG" />
     </Style>
     <Style Selector="Border#ElCard.drop-target SelectableTextBlock#ElFahrzeug">
-      <Setter Property="Foreground" Value="{StaticResource FocusBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource FocusBrush}" />
     </Style>
     <!-- What is held, dimmed where it came from: no drag picture follows the pointer, so this is
          how the Lagebuchführer sees which unit or card is in hand. -->
@@ -121,16 +121,16 @@
       <Setter Property="VerticalAlignment" Value="Bottom" />
       <Setter Property="Margin" Value="16,0,16,16" />
       <Setter Property="Padding" Value="14,8" />
-      <Setter Property="Background" Value="{StaticResource SurfaceTopBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceTopBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AmberBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="{StaticResource RadiusMd}" />
     </Style>
     <Style Selector="Border.drop-refusal > TextBlock">
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
     </Style>
 
     <!-- Moving a card. Over a card's head it lands before that card, which a bar down the card's
@@ -149,7 +149,7 @@
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="Margin" Value="-12,-4,0,-4" />
       <Setter Property="CornerRadius" Value="2" />
-      <Setter Property="Background" Value="{StaticResource FocusBrush}" />
+      <Setter Property="Background" Value="{DynamicResource FocusBrush}" />
     </Style>
     <Style Selector="Border.board-card.unterabschnitt > Panel > Border.drop-before-bar">
       <Setter Property="Margin" Value="-10,-2,0,-2" />
@@ -160,7 +160,7 @@
     <Style Selector="Border.node-drop-strip">
       <Setter Property="IsVisible" Value="False" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
       <Setter Property="Padding" Value="8,0" />
@@ -176,12 +176,12 @@
       <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
     <Style Selector="Border.node-drop-strip.drop-target">
-      <Setter Property="BorderBrush" Value="{StaticResource FocusBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
     </Style>
 
     <Style Selector="TextBlock.card-name, SelectableTextBlock.card-name">
       <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
-      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
       <Setter Property="FontWeight" Value="Medium" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
@@ -189,37 +189,38 @@
          at 11 and with only a little tracking. The display font at 10, widely tracked, blurred into
          a grey line (field report). -->
     <Style Selector="TextBlock.field-label">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="LetterSpacing" Value="0.4" />
-      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <!-- What a card or a Funktion is, in the words it was recorded with: mixed case, so no tracking. -->
     <Style Selector="TextBlock.card-kind">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
     <Style Selector="TextBlock.unit-title, SelectableTextBlock.unit-title">
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeLabel}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.field-value, SelectableTextBlock.field-value">
-      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.board-hint">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
     </Style>
     <!-- A Funkgruppe the level above lacks (#878) reads amber, like the board's other hints. -->
     <Style Selector="SelectableTextBlock.field-value.not-shared">
-      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
     </Style>
 
     <!-- Why AUFLÖSEN is off. The desktop says it in the button's tooltip; a phone has no hover, so
@@ -227,11 +228,11 @@
          the narrow style below can turn it on. -->
     <Style Selector="TextBlock.dissolve-reason">
       <Setter Property="IsVisible" Value="False" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="TextAlignment" Value="Right" />
-      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
 
     <!-- A Funkgruppe: with the pointer on it, every other card that has the same one lights up
@@ -240,13 +241,13 @@
          view model's (LeadershipViewModel.HighlightFunkgruppe). -->
     <Style Selector="Border.funk-chip">
       <Setter Property="HorizontalAlignment" Value="Left" />
-      <Setter Property="Background" Value="{StaticResource LinkFadedBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource LinkFadedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource LinkFadedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LinkFadedBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
       <Setter Property="Padding" Value="3,1" />
       <Setter Property="Margin" Value="-4,-2" />
-      <Setter Property="BoxShadow" Value="{StaticResource LinkGlowOff}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource LinkGlowOff}" />
       <Setter Property="Transitions">
         <Transitions>
           <BrushTransition Property="Background" Duration="0:0:0.28" Easing="CubicEaseOut" />
@@ -267,19 +268,19 @@
       </Setter>
     </Style>
     <Style Selector="Border.funk-chip.linked">
-      <Setter Property="Background" Value="{StaticResource LinkWashBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource LinkBrush}" />
-      <Setter Property="BoxShadow" Value="{StaticResource LinkGlow}" />
+      <Setter Property="Background" Value="{DynamicResource LinkWashBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LinkBrush}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource LinkGlow}" />
     </Style>
     <!-- After the not-shared amber: while lit, a line reads in the link colour like the others. -->
     <Style Selector="Border.funk-chip.linked > SelectableTextBlock">
-      <Setter Property="Foreground" Value="{StaticResource LinkInkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource LinkInkBrush}" />
     </Style>
 
     <Style Selector="Button.board-action">
       <Setter Property="Height" Value="28" />
       <Setter Property="Padding" Value="10,0" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
     </Style>
     <!-- The grip is the only place a drag starts, so it is a target, not a 9px icon: the full
          height of its row and wider than the dots, which light up under the pointer. -->
@@ -292,21 +293,21 @@
       <Setter Property="VerticalAlignment" Value="Stretch" />
     </Style>
     <Style Selector="Border.unit-grip > PathIcon">
-      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
     <Style Selector="Border.unit-grip:pointerover">
-      <Setter Property="Background" Value="{StaticResource SurfaceTopBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceTopBrush}" />
     </Style>
     <Style Selector="Border.unit-grip:pointerover > PathIcon">
-      <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <!-- A closed Einsatz is a record: nothing to pick up. -->
     <Style Selector="Border.unit-grip:disabled">
       <Setter Property="IsVisible" Value="False" />
     </Style>
     <Style Selector="Border.unit-chip">
-      <Setter Property="Background" Value="{StaticResource SurfaceTopBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource HairlineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceTopBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
       <Setter Property="Padding" Value="8,6" />
@@ -360,6 +361,10 @@
     <Style Selector="Panel#WorkspaceRoot.narrow Button.board-action">
       <Setter Property="Height" Value="36" />
       <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <!-- "Animationen entfernen" (#1061); here, because these outrank the app's own styles. -->
+    <Style Selector=":is(Control).reduce-motion Border.funk-chip, :is(Control).reduce-motion Border.funk-chip > SelectableTextBlock">
+      <Setter Property="Transitions" Value="{x:Null}" />
     </Style>
   </UserControl.Styles>
 
@@ -432,11 +437,11 @@
     <DataTemplate x:Key="FunkgruppeLineTemplate" x:DataType="vm:FunkgruppeLine">
       <Grid ColumnDefinitions="14,*" ColumnSpacing="4">
         <PathIcon Grid.Column="0" Width="11" Height="11" VerticalAlignment="Center"
-                  Foreground="{StaticResource TextSecondaryBrush}" IsVisible="{Binding IsMarkedShared}"
+                  Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding IsMarkedShared}"
                   AutomationProperties.Name="{Binding MarkName}"
                   Data="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
         <PathIcon Grid.Column="0" Width="10" Height="10" VerticalAlignment="Center"
-                  Foreground="{StaticResource AmberBrush}" IsVisible="{Binding IsMarkedNotShared}"
+                  Foreground="{DynamicResource AmberTextBrush}" IsVisible="{Binding IsMarkedNotShared}"
                   AutomationProperties.Name="{Binding MarkName}"
                   Data="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
         <ContentControl Grid.Column="1" ClipToBounds="False" Content="{Binding}" ContentTemplate="{StaticResource FunkgruppeChipTemplate}" />
@@ -486,7 +491,12 @@
             </Border>
           </StackPanel>
 
-          <Grid ColumnDefinitions="96,*,Auto" ColumnSpacing="6">
+          <Grid ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="96" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="EL" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" x:Name="ElLeiterText"
                        Text="{Binding Leiter.Text, FallbackValue='—', TargetNullValue='—'}" />
@@ -495,7 +505,12 @@
                     Command="{Binding SetLeiterCommand}" />
           </Grid>
 
-          <Grid ColumnDefinitions="96,*,Auto" ColumnSpacing="6">
+          <Grid ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="96" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="MELDER" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" x:Name="ElMelderText"
                        Text="{Binding Melder.Text, FallbackValue='—', TargetNullValue='—'}" />
@@ -528,12 +543,20 @@
 
           <!-- A second Leiter or Melder typed on FUNKTIONEN without an Abschnitt (an EAL beside the
                EL): shown, so nobody the Bericht prints is missing from the board. -->
-          <Grid x:Name="ElFurther" ColumnDefinitions="96,*" ColumnSpacing="6" IsVisible="{Binding HasFurther}">
+          <Grid x:Name="ElFurther" ColumnSpacing="6" IsVisible="{Binding HasFurther}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="96" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="WEITERE" VerticalAlignment="Top" Margin="0,4,0,0" />
             <ItemsControl Grid.Column="1" ItemsSource="{Binding Further}" ItemTemplate="{StaticResource PersonRowTemplate}" />
           </Grid>
 
-          <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="2" ColumnSpacing="6">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="2" ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="96" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Classes="field-label" Text="STANDORT" />
             <SelectableTextBlock Grid.Row="0" Grid.Column="1" Classes="field-value" Text="{Binding Standort, TargetNullValue='—'}" />
             <!-- The Führungsfahrzeug's Funkrufname (#829). -->
@@ -621,7 +644,7 @@
                       ToolTip.Tip="Diese Einsatzleitung hat die Lageführung">
                 <TextBlock Text="LAGEFÜHRUNG" />
               </Border>
-              <TextBlock Classes="secondary" FontSize="12" TextWrapping="Wrap" Text="{Binding Auftrag}"
+              <TextBlock Classes="secondary size-small" TextWrapping="Wrap" Text="{Binding Auftrag}"
                          IsVisible="{Binding Auftrag, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>
             <Button Grid.Column="1" Classes="board-action" Content="AUFLÖSEN" VerticalAlignment="Top"
@@ -633,35 +656,59 @@
           <!-- The node's Funkgruppen (#828, #878), one per line, each marked against the level
                above; the hint says which kind has none in common. These rows sit below AUFLÖSEN,
                not beside it: beside it the value column was too narrow for "FW_FFB (KW: 2062)". -->
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0" IsVisible="{Binding HasTmo}">
+          <Grid Margin="0,3,0,0" IsVisible="{Binding HasTmo}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="TMO" VerticalAlignment="Top" />
             <ItemsControl Grid.Column="1" x:Name="NodeTmo" Classes="funk-lines" ItemsSource="{Binding TmoLines}"
                           ItemTemplate="{StaticResource FunkgruppeLineTemplate}" />
           </Grid>
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0" IsVisible="{Binding HasDmo}">
+          <Grid Margin="0,3,0,0" IsVisible="{Binding HasDmo}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="DMO" VerticalAlignment="Top" />
             <ItemsControl Grid.Column="1" x:Name="NodeDmo" Classes="funk-lines" ItemsSource="{Binding DmoLines}"
                           ItemTemplate="{StaticResource FunkgruppeLineTemplate}" />
           </Grid>
           <TextBlock x:Name="NodeFunkHint" Classes="board-hint" Margin="0,3,0,0" Text="{Binding FunkHint}"
                      IsVisible="{Binding FunkHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0"
+          <Grid Margin="0,3,0,0"
                 IsVisible="{Binding Rufname, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="RUFNAME" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" Text="{Binding Rufname}" />
           </Grid>
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0"
+          <Grid Margin="0,3,0,0"
                 IsVisible="{Binding Standort, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="STANDORT" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" Text="{Binding Standort}" />
           </Grid>
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0"
+          <Grid Margin="0,3,0,0"
                 IsVisible="{Binding Fuehrungsfahrzeug, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="FAHRZEUG" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" x:Name="NodeFahrzeug" Text="{Binding Fuehrungsfahrzeug}" />
           </Grid>
-          <Grid ColumnDefinitions="76,*" Margin="0,3,0,0"
+          <Grid Margin="0,3,0,0"
                 IsVisible="{Binding Telefon, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Classes="field-label" Text="TELEFON" />
             <SelectableTextBlock Grid.Column="1" Classes="field-value" Text="{Binding Telefon}" />
           </Grid>
@@ -670,7 +717,12 @@
           </Border>
 
 
-          <Grid ColumnDefinitions="76,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="6">
+          <Grid RowDefinitions="Auto,Auto" RowSpacing="4" ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" MinWidth="76" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <TextBlock Grid.Row="0" Grid.Column="0" Classes="field-label" Text="{Binding LeiterLabel}" />
             <SelectableTextBlock Grid.Row="0" Grid.Column="1" Classes="field-value"
                        Text="{Binding Leiter.Text, FallbackValue='—', TargetNullValue='—'}" />
@@ -717,7 +769,7 @@
 
           <!-- What the card adds up to. An Abschnitt's Unterabschnitte hang below it on the chart, so
                while it has any the label says it counts them ("SUMME INKL. UA"). -->
-          <Border x:Name="NodeStrengthTotal" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0"
+          <Border x:Name="NodeStrengthTotal" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0"
                   Padding="0,5,0,0" IsVisible="{Binding HasStrengthTotal}">
             <Grid ColumnSpacing="8">
               <Grid.ColumnDefinitions>
@@ -758,7 +810,7 @@
                       Command="{Binding TakeLagefuehrungCommand}" />
             </WrapPanel>
             <Border x:Name="NodeIntoStrip" Classes="node-drop-strip node-drop-into" Classes.abschnitt="{Binding IsAbschnitt}">
-              <TextBlock Classes="secondary" FontSize="11" VerticalAlignment="Center" Text="hier als Unterabschnitt einordnen" />
+              <TextBlock Classes="secondary size-tiny" VerticalAlignment="Center" Text="hier als Unterabschnitt einordnen" />
             </Border>
           </Grid>
         </StackPanel>
@@ -787,9 +839,9 @@
               ToolTip.Tip="Kanal zur Leitstelle eintragen"
               AutomationProperties.Name="Kanal zur Leitstelle bearbeiten">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock x:Name="DispatchCentreText" Classes="mono" Foreground="{StaticResource TextPrimaryBrush}"
+          <TextBlock x:Name="DispatchCentreText" Classes="mono" Foreground="{DynamicResource TextPrimaryBrush}"
                      VerticalAlignment="Center" Text="{Binding DispatchCentreText}" />
-          <PathIcon Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}"
+          <PathIcon Width="12" Height="12" Foreground="{DynamicResource TextSecondaryBrush}"
                     Data="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
         </StackPanel>
       </Button>
@@ -799,7 +851,7 @@
            Unterabschnitte. Wider than the window it scrolls sideways on its own, so the rest of the
            board keeps the window's width. The lines come from the element right above each list. -->
       <ScrollViewer x:Name="ChartScroll" VerticalScrollBarVisibility="Disabled">
-        <ctrl:OrgChart x:Name="OrgChartLines" LineBrush="{StaticResource BorderStrongBrush}">
+        <ctrl:OrgChart x:Name="OrgChartLines" LineBrush="{DynamicResource BorderStrongBrush}">
         <StackPanel x:Name="OrgChart">
           <ItemsControl x:Name="TopRowCards" ItemsSource="{Binding TopRow}">
             <ItemsControl.ItemsPanel>
@@ -841,7 +893,7 @@
                 ToolTip.Tip="Fachberater hinzufügen" Command="{Binding AddFachberaterCommand}" />
       </WrapPanel>
       <Border x:Name="NodeEndStrip" Classes="node-drop-strip node-drop-end">
-        <TextBlock Classes="secondary" FontSize="11" VerticalAlignment="Center" Text="hier als letzten Abschnitt einordnen" />
+        <TextBlock Classes="secondary" FontSize="{DynamicResource FontSizeTiny}" VerticalAlignment="Center" Text="hier als letzten Abschnitt einordnen" />
       </Border>
       </Grid>
 
@@ -863,8 +915,8 @@
           </MultiBinding>
         </Border.IsVisible>
         <StackPanel Spacing="8">
-          <TextBlock Classes="overline" FontSize="10" Text="NICHT ZUGEORDNET" />
-          <TextBlock Classes="secondary" FontSize="12" Text="Hier ablegen, um die Einheit aus ihrem Abschnitt zu nehmen."
+          <TextBlock Classes="overline" Text="NICHT ZUGEORDNET" />
+          <TextBlock Classes="secondary" FontSize="{DynamicResource FontSizeSmall}" Text="Hier ablegen, um die Einheit aus ihrem Abschnitt zu nehmen."
                      IsVisible="{Binding !HasUnplacedUnits}" />
           <ItemsControl x:Name="UnplacedUnits" Classes="board-chips" ItemsSource="{Binding UnplacedUnits}">
             <ItemsControl.ItemTemplate>
@@ -886,7 +938,7 @@
           <DataTemplate x:DataType="vm:FreeTextSectionCard">
             <Border Classes="board-card">
               <StackPanel Spacing="6">
-                <TextBlock Classes="secondary" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" />
+                <TextBlock Classes="secondary size-label" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" />
                 <!-- ÄNDERN corrects the typed Abschnitt too, now that it is no place on the board. -->
                 <ItemsControl ItemsSource="{Binding People}" ItemTemplate="{StaticResource AssistantRowTemplate}">
                   <ItemsControl.ItemsPanel>

@@ -36,10 +36,10 @@
                      ToolTip.Tip="Internationales ICAO/NATO-Alphabet" />
       </WrapPanel>
       <Border x:Name="SpelledCard" Classes="row-card" IsVisible="{Binding HasSpelling}">
-        <SelectableTextBlock x:Name="SpelledText" Text="{Binding Spelled}" FontSize="17" FontWeight="SemiBold"
+        <SelectableTextBlock x:Name="SpelledText" Text="{Binding Spelled}" FontSize="{DynamicResource FontSizeHeading}" FontWeight="SemiBold"
                              TextWrapping="Wrap" AutomationProperties.Name="Buchstabiert" />
       </Border>
-      <TextBlock Text="TAFEL" Classes="overline" FontSize="10" Margin="0,4,0,0" />
+      <TextBlock Text="TAFEL" Classes="overline" Margin="0,4,0,0" />
     </StackPanel>
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -54,7 +54,7 @@
             <Grid Width="146" ColumnDefinitions="34,*" Margin="0,2">
               <TextBlock Grid.Column="0" Text="{Binding Source}" Classes="mono" FontWeight="SemiBold" />
               <TextBlock Grid.Column="1" Text="{Binding Word}" TextTrimming="CharacterEllipsis"
-                         Foreground="{StaticResource TextSecondaryBrush}" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" />
             </Grid>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

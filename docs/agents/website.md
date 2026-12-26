@@ -8,8 +8,7 @@ all CodeForFire apps; Lagebuch's pages live under
 *this* repository.
 
 **Some of its content is built from here.** Its build copies
-`docs/datenschutz-und-sicherheit.md`, `docs/logo/`, `docs/demo/einsatz-flow.gif`
-and `docs/screenshots/*.png` straight out of this repo. Renaming or moving any
+`docs/datenschutz-und-sicherheit.md`, `docs/demo/einsatz-flow.gif` and `docs/screenshots/*.png` straight out of this repo. Renaming or moving any
 of those breaks the site build — deliberately, so the page is never silently
 lost. If you move one, open a pull request there in the same breath. Content
 changes need nothing: the site rebuilds nightly.

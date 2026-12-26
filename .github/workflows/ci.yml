@@ -129,6 +129,19 @@ jobs:
       - name: Test
         run: dotnet test ${{ matrix.solution }} --configuration Release --no-build --verbosity normal
 
+  # The files listed in brand.json are copies from CodeForFire/brand. This fails if
+  # somebody edited one here; AGENTS.md, "Brand files", says how to change them.
+  brand-files:
+    name: brand files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the brand files
+        run: python3 scripts/brand-sync.py --check
+
   # A pull request that changes src/ carries its changelog entry as its own file
   # in changelog.d/, never as an edit to CHANGELOG.md — one file per change is
   # what keeps concurrent pull requests from conflicting over the changelog.

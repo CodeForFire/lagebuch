@@ -431,20 +431,22 @@ public class CoMessprotokollViewModelTests
     }
 
     [Fact]
-    public void DwellingCellVM_StatusBrush_MatchesStatus()
+    public void DwellingCellVM_SearchedAndAffected_FollowTheStatus()
     {
         var building = Building.Create("Haus A", 2, 3, 0);
         var dwelling = Dwelling.Create(building.Id, 0, 1);
 
         var cell = new DwellingCellViewModel(dwelling, building, false, (_, _, _) => { });
 
-        Assert.Equal("#FFC000", cell.StatusBrush); // NotSearched = Gelb
+        Assert.False(cell.IsSearched);
+        Assert.False(cell.IsAffected);
 
         cell.Status = DwellingStatus.Searched;
-        Assert.Equal("#92D050", cell.StatusBrush); // Searched = Grün
+        Assert.True(cell.IsSearched);
 
         cell.Status = DwellingStatus.Affected;
-        Assert.Equal("#FF0000", cell.StatusBrush); // Affected = Rot
+        Assert.True(cell.IsAffected);
+        Assert.False(cell.IsSearched);
     }
 
     [Fact]
@@ -1131,7 +1133,7 @@ public class CoMessprotokollViewModelTests
 
         var pending = Cell(vm, 0, 1);
         Assert.Equal(DwellingStatus.Affected, pending.Status);
-        Assert.Equal("#FF0000", pending.StatusBrush);
+        Assert.True(pending.IsAffected);
         Assert.Equal("120 ppm", pending.CoDisplay);
 
         vm.CloseEditorCommand.Execute(null);

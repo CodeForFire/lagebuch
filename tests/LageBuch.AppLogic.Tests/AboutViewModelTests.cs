@@ -141,6 +141,53 @@ public class AboutViewModelTests
     }
 
     [Fact]
+    public void Choosing_a_theme_in_Ueber_moves_the_mark_to_it()
+    {
+        var theme = new ThemeSetting();
+        var vm = new AboutViewModel(new FakeDialogs(), "0.1.0", theme: theme);
+        Assert.True(vm.CanChooseTheme);
+        Assert.True(vm.IsThemeDark);
+
+        // What a group of radio buttons writes: the new one first, then false for the old one.
+        vm.IsThemeLight = true;
+        vm.IsThemeDark = false;
+
+        Assert.Equal(AppTheme.Light, theme.Theme);
+        Assert.Equal((false, true, false), (vm.IsThemeDark, vm.IsThemeLight, vm.IsThemeSystem));
+
+        vm.IsThemeSystem = true;
+        Assert.Equal(AppTheme.System, theme.Theme);
+
+        vm.IsThemeDark = true;
+        Assert.Equal(AppTheme.Dark, theme.Theme);
+    }
+
+    [Fact]
+    public void Without_a_theme_setting_there_is_nothing_to_choose()
+    {
+        var vm = new AboutViewModel(new FakeDialogs(), "0.1.0") { IsThemeLight = true };
+
+        Assert.False(vm.CanChooseTheme);
+        Assert.False(vm.IsThemeLight);
+    }
+
+    [Fact]
+    public void A_theme_that_cannot_be_saved_is_reported_and_not_shown_as_chosen()
+    {
+        var theme = new ThemeSetting(Path.Join(Path.GetTempPath(), $"missing-{Guid.NewGuid():N}", "theme.json"));
+        var vm = new AboutViewModel(new FakeDialogs(), "0.1.0", theme: theme);
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        vm.IsThemeLight = true;
+
+        Assert.True(vm.IsThemeDark);
+        Assert.False(vm.IsThemeLight);
+        Assert.Contains(nameof(vm.IsThemeLight), raised);
+        Assert.Contains("nicht gespeichert", vm.ErrorMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_mute_that_cannot_be_saved_is_reported_and_not_shown_as_set()
     {
         var mute = new AlarmMute(Path.Join(Path.GetTempPath(), $"missing-{Guid.NewGuid():N}", "alarm-mute.json"));

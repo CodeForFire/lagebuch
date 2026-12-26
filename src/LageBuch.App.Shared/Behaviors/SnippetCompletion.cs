@@ -6,6 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Threading;
 using LageBuch.AppLogic.Services;
@@ -288,7 +289,7 @@ public static class SnippetCompletion
                             new TextBlock
                             {
                                 Text = "↑↓ wählen · Enter einfügen · Esc schließen",
-                                FontSize = 11,
+                                [!TextBlock.FontSizeProperty] = new DynamicResourceExtension("FontSizeTiny"),
                                 Foreground = Brush("TextSecondaryBrush"),
                                 Margin = new Thickness(8, 4, 8, 2),
                             },
@@ -359,7 +360,7 @@ public static class SnippetCompletion
                 {
                     Text = snippet.Category,
                     Foreground = Brush("TextSecondaryBrush"),
-                    FontSize = 12,
+                    [!TextBlock.FontSizeProperty] = new DynamicResourceExtension("FontSizeSmall"),
                     MinWidth = 90,
                     VerticalAlignment = VerticalAlignment.Center,
                 },

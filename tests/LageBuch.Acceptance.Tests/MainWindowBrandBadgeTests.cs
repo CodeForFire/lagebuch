@@ -8,12 +8,11 @@ using LageBuch.App.Shared.Views;
 namespace LageBuch.Acceptance.Tests;
 
 // The command bar's brand mark used to be a placeholder letter "L" in a colored tile.
-// It now shows the app's own flame icon (the same artwork baked into every installer),
-// so the in-app brand mark matches the icon users see in their taskbar/dock.
+// It now shows the app's own icon, so the in-app mark matches the one in the taskbar or dock.
 public class MainWindowBrandBadgeTests
 {
     [AvaloniaFact]
-    public void Brand_badge_shows_the_flame_icon_not_a_letter()
+    public void Title_bar_shows_the_app_icon()
     {
         var window = new MainWindow();
         window.Show();
@@ -22,8 +21,8 @@ public class MainWindowBrandBadgeTests
         var texts = window.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text);
         Assert.DoesNotContain("L", texts);
 
-        var badgeImage = window.GetVisualDescendants().OfType<Image>().FirstOrDefault();
-        Assert.NotNull(badgeImage);
-        Assert.IsType<Bitmap>(badgeImage!.Source);
+        var icon = window.GetVisualDescendants().OfType<Image>().Single(i => i.Name == "BrandIcon");
+        Assert.IsType<Bitmap>(icon.Source);
+        Assert.True(icon.Bounds.Width > 0, "the title bar icon has zero width -- nothing is drawn");
     }
 }

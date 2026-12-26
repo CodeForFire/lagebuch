@@ -3,7 +3,10 @@
 
   <!-- LAGEBUCH · Design Tokens
        "Dispatch console": deep charcoal surfaces, signal-red
-       emergency accent, tactical monospace for time & call-signs. -->
+       emergency accent, tactical monospace for time & call-signs.
+
+       Colours, type sizes and metrics are copies from CodeForFire/brand (Theme/Brand, see
+       brand.json). What only Lagebuch needs is in Dark.axaml and Light.axaml. -->
 
   <!-- Typography -->
 
@@ -11,146 +14,21 @@
   <FontFamily x:Key="BodyFont">avares://LageBuch.App.Shared/Assets/Fonts#Barlow</FontFamily>
   <FontFamily x:Key="MonoFont">avares://LageBuch.App.Shared/Assets/Fonts#JetBrains Mono</FontFamily>
 
-  <!-- Raw colors -->
+  <!-- Colours: one dictionary per theme, with the same keys. A view takes them through
+       DynamicResource, never StaticResource, or it keeps the colours it was built with. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceInclude x:Key="Dark" Source="avares://LageBuch.App.Shared/Theme/Dark.axaml" />
+    <ResourceInclude x:Key="Light" Source="avares://LageBuch.App.Shared/Theme/Light.axaml" />
+  </ResourceDictionary.ThemeDictionaries>
 
-  <Color x:Key="AppBgColor">#0B0E13</Color>
-  <Color x:Key="AppBgColor2">#10141C</Color>
-  <Color x:Key="SurfaceColor">#141A24</Color>
-  <Color x:Key="SurfaceRaisedColor">#1B2330</Color>
-  <Color x:Key="SurfaceTopColor">#222C3B</Color>
+  <!-- Type sizes, radii, shadows and the touch height -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://LageBuch.App.Shared/Theme/Brand/Scale.axaml" />
+  </ResourceDictionary.MergedDictionaries>
 
-  <Color x:Key="HairlineColor">#26303D</Color>
-  <Color x:Key="BorderStrongColor">#384556</Color>
-
-  <Color x:Key="TextPrimaryColor">#EEF2F8</Color>
-  <Color x:Key="TextSecondaryColor">#9AA7B8</Color>
-  <Color x:Key="TextMutedColor">#65728580</Color>
-
-  <Color x:Key="SignalColor">#FF3D2E</Color>
-  <Color x:Key="SignalHotColor">#FF5A3C</Color>
-  <Color x:Key="SignalDeepColor">#C71E12</Color>
-  <!-- SignalColor at zero alpha, for a gradient that has to fade out. Avalonia interpolates
-       gradient stops unpremultiplied, so fading to `Transparent` (which is transparent WHITE)
-       drifts the midtones through grey instead of dimming the hue. -->
-  <Color x:Key="SignalFadedColor">#00FF3D2E</Color>
-
-  <!-- Blocking red, softer than SignalColor, which is reserved for the emergency accent. Already
-       the colour of every "this cannot be saved" message in the app; now it has a name (#412). -->
-  <Color x:Key="ErrorColor">#F87171</Color>
-
-  <Color x:Key="AmberColor">#FFB23E</Color>
-  <Color x:Key="AmberDeepColor">#7A4A07</Color>
-
-  <!-- Header Meldungen: the dark "ink" set on a lit tile, and the row fills behind it. A lit
-       tile is a solid patch of its hue, so its label needs the hue's own near-black rather than
-       white, which on amber falls below 2:1. -->
-  <Color x:Key="AmberInkColor">#1F1404</Color>
-  <Color x:Key="AmberWashColor">#241608</Color>
-  <Color x:Key="ErrorInkColor">#260A0D</Color>
-  <Color x:Key="ErrorDeepColor">#7A2B31</Color>
-  <Color x:Key="ErrorWashColor">#2A1013</Color>
-  <!-- An alarming Atemschutz row or card (#669): the signal hue, dark enough that SignalColor text
-       on it still reads at 4.8:1. -->
-  <Color x:Key="SignalWashColor">#33120F</Color>
-  <!-- Keyboard focus (#541), and nothing else. Deliberately not SignalColor: a red ring roaming
-       every control would wear out the meaning of red next to a Rückzugsalarm. Keep it apart
-       from Signal, Error, Amber and Incoming, which all carry a meaning of their own. -->
-  <Color x:Key="FocusColor">#2DD4E8</Color>
-
-  <Color x:Key="ActiveColor">#37D17C</Color>
-  <Color x:Key="IncomingColor">#52ABFF</Color>
-  <!-- The same Funkgruppe elsewhere on the Führung board, lit while the pointer rests on one.
-       Violet, the one hue no state has claimed: it must not read as alarm, hint, focus or active.
-       LinkFadedColor is its zero-alpha stop, so the fade never passes through grey. -->
-  <Color x:Key="LinkColor">#B794FF</Color>
-  <Color x:Key="LinkWashColor">#2B2148</Color>
-  <Color x:Key="LinkInkColor">#E4D8FF</Color>
-  <Color x:Key="LinkFadedColor">#00B794FF</Color>
-
-  <!-- Brushes -->
-
-  <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
-  <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{StaticResource SurfaceRaisedColor}" />
-  <SolidColorBrush x:Key="SurfaceTopBrush" Color="{StaticResource SurfaceTopColor}" />
-  <SolidColorBrush x:Key="HairlineBrush" Color="{StaticResource HairlineColor}" />
-  <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
-
-  <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
-  <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
-  <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
-
-  <SolidColorBrush x:Key="SignalBrush" Color="{StaticResource SignalColor}" />
-  <SolidColorBrush x:Key="SignalHotBrush" Color="{StaticResource SignalHotColor}" />
-  <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorColor}" />
-  <SolidColorBrush x:Key="AmberBrush" Color="{StaticResource AmberColor}" />
-  <SolidColorBrush x:Key="AmberDeepBrush" Color="{StaticResource AmberDeepColor}" />
-  <SolidColorBrush x:Key="AmberInkBrush" Color="{StaticResource AmberInkColor}" />
-  <SolidColorBrush x:Key="AmberWashBrush" Color="{StaticResource AmberWashColor}" />
-  <SolidColorBrush x:Key="ErrorInkBrush" Color="{StaticResource ErrorInkColor}" />
-  <SolidColorBrush x:Key="ErrorDeepBrush" Color="{StaticResource ErrorDeepColor}" />
-  <SolidColorBrush x:Key="ErrorWashBrush" Color="{StaticResource ErrorWashColor}" />
-  <SolidColorBrush x:Key="SignalWashBrush" Color="{StaticResource SignalWashColor}" />
-  <SolidColorBrush x:Key="SignalDeepBrush" Color="{StaticResource SignalDeepColor}" />
-  <SolidColorBrush x:Key="ActiveBrush" Color="{StaticResource ActiveColor}" />
-  <SolidColorBrush x:Key="IncomingBrush" Color="{StaticResource IncomingColor}" />
-  <SolidColorBrush x:Key="FocusBrush" Color="{StaticResource FocusColor}" />
-  <SolidColorBrush x:Key="LinkBrush" Color="{StaticResource LinkColor}" />
-  <SolidColorBrush x:Key="LinkWashBrush" Color="{StaticResource LinkWashColor}" />
-  <SolidColorBrush x:Key="LinkInkBrush" Color="{StaticResource LinkInkColor}" />
-  <SolidColorBrush x:Key="LinkFadedBrush" Color="{StaticResource LinkFadedColor}" />
-
-  <!-- Fluent draws its focus adorner on every control that is :focus-visible (keyboard focus,
-       never a click or a touch): a 2px ring on the control's edge with a 1px line inside it.
-       Recolouring it here gives every control, custom templates included, the one focus edge;
-       the dark inner line keeps it readable against a selected row's fill. Only the brushes:
-       overriding SystemControlFocusVisualMargin or the thickness keys makes Fluent draw no ring
-       at all. DataGrid draws its own per-cell ring from the second pair. -->
-  <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="{StaticResource FocusColor}" />
-  <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="{StaticResource AppBgColor}" />
-  <SolidColorBrush x:Key="DataGridCellFocusVisualPrimaryBrush" Color="{StaticResource FocusColor}" />
-  <SolidColorBrush x:Key="DataGridCellFocusVisualSecondaryBrush" Color="{StaticResource AppBgColor}" />
-
-  <!-- Atmospheric app background: vertical charcoal wash -->
-  <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-    <GradientStop Color="{StaticResource AppBgColor2}" Offset="0" />
-    <GradientStop Color="{StaticResource AppBgColor}" Offset="1" />
-  </LinearGradientBrush>
-
-  <!-- Header bar: deep panel with a faint top-light sheen -->
-  <LinearGradientBrush x:Key="HeaderBarBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-    <GradientStop Color="#1A2230" Offset="0" />
-    <GradientStop Color="#10151E" Offset="1" />
-  </LinearGradientBrush>
-
-  <!-- Signal accent gradient (brand bar, primary buttons) -->
-  <LinearGradientBrush x:Key="SignalGradientBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-    <GradientStop Color="{StaticResource SignalHotColor}" Offset="0" />
-    <GradientStop Color="{StaticResource SignalDeepColor}" Offset="1" />
-  </LinearGradientBrush>
-
-  <!-- Sidebar (tab strip) wash -->
-  <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-    <GradientStop Color="#121823" Offset="0" />
-    <GradientStop Color="#0D121A" Offset="1" />
-  </LinearGradientBrush>
-
-  <!-- Metrics -->
-
-  <CornerRadius x:Key="RadiusSm">5</CornerRadius>
-  <CornerRadius x:Key="RadiusMd">8</CornerRadius>
-  <CornerRadius x:Key="RadiusLg">12</CornerRadius>
+  <!-- A mouse pointer is a pixel; a gloved thumb in a command vehicle is not. This is the desktop's
+       height. Every control a narrow layout swaps in grows to the brand's ControlHeightTouch,
+       Android's 48dp minimum, through the container queries in the views. -->
   <x:Double x:Key="ControlHeight">36</x:Double>
-
-  <!-- A mouse pointer is a pixel; a gloved thumb in a command vehicle is not. Every control a
-       narrow layout swaps in grows to Android's 48dp touch-target minimum — the phone counterpart
-       of ControlHeight above. The container queries in the views are the only things that reach
-       for it. -->
-  <x:Double x:Key="ControlHeightTouch">48</x:Double>
-
-  <BoxShadows x:Key="PanelShadow">0 8 28 -8 #99000000</BoxShadows>
-  <BoxShadows x:Key="OverlayShadow">0 24 60 -12 #CC000000</BoxShadows>
-  <!-- LinkGlowOff is LinkGlow at zero alpha, the shadow the glow fades from and back to. -->
-  <BoxShadows x:Key="LinkGlow">0 0 14 0 #73B794FF</BoxShadows>
-  <BoxShadows x:Key="LinkGlowOff">0 0 14 0 #00B794FF</BoxShadows>
 
 </ResourceDictionary>

@@ -1,10 +1,11 @@
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
+using Avalonia.Styling;
 
 namespace LageBuch.App.Shared.Views;
 
 /// <summary>
-/// Darkens the native title bar on Windows 10. Avalonia sets <c>DWMWA_USE_IMMERSIVE_DARK_MODE</c>
+/// Matches the native title bar to the theme on Windows 10. Avalonia sets <c>DWMWA_USE_IMMERSIVE_DARK_MODE</c>
 /// from the theme variant itself, but only from Windows 11 (build 22000) on, so on Windows 10 the
 /// dark app otherwise sits under a bright white caption. Windows 10 honours the same attribute —
 /// undocumented, and under id 19 before 20H1 — so this sets it by hand. Everywhere else it is a
@@ -30,9 +31,10 @@ public static class WindowsTitleBar
     };
 
     /// <summary>
-    /// Switches <paramref name="window"/>'s caption to dark on Windows 10. Call it before the
-    /// window is first shown: Windows 10 does not repaint the frame when the attribute changes
-    /// on a visible window.
+    /// Keeps <paramref name="window"/>'s caption as dark or light as its theme on Windows 10. Call
+    /// it before the window is first shown: Windows 10 does not repaint the frame when the attribute
+    /// changes on a visible window, so after a switch in ÜBER the caption follows only once the
+    /// window is next activated.
     /// </summary>
     /// <param name="window">The window whose native frame to darken.</param>
     public static void ApplyDarkMode(Window window)
@@ -43,6 +45,12 @@ public static class WindowsTitleBar
             return;
         }
 
+        Apply(window);
+        window.ActualThemeVariantChanged += (_, _) => Apply(window);
+    }
+
+    private static void Apply(Window window)
+    {
         var attribute = AttributeFor(Environment.OSVersion.Version.Build);
         var hwnd = window.TryGetPlatformHandle()?.Handle ?? nint.Zero;
         if (attribute is null || hwnd == nint.Zero)
@@ -52,7 +60,7 @@ public static class WindowsTitleBar
 
         // The HRESULT is deliberately ignored: a build that rejects the attribute keeps the
         // light caption it would have had anyway.
-        var enabled = 1;
+        var enabled = window.ActualThemeVariant == ThemeVariant.Light ? 0 : 1;
         _ = DwmSetWindowAttribute(hwnd, attribute.Value, ref enabled, sizeof(int));
     }
 

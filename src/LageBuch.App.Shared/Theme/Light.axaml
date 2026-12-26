@@ -1,0 +1,101 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- The light theme: the brand's palette, and the colours only Lagebuch needs. Dark.axaml and
+       Light.axaml hold the same keys; ThemeResourceTests fails when one misses any. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://LageBuch.App.Shared/Theme/Brand/Palette.Light.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- The same Funkgruppe elsewhere on the Führung board, lit while the pointer rests on one.
+       Violet, the one hue no state has claimed: it must not read as alarm, hint, focus or active.
+       LinkFadedColor is its zero-alpha stop, so the fade never passes through grey. -->
+  <Color x:Key="LinkColor">#6A3FC4</Color>
+  <Color x:Key="LinkWashColor">#EEE7FB</Color>
+  <Color x:Key="LinkInkColor">#3D2178</Color>
+  <Color x:Key="LinkFadedColor">#006A3FC4</Color>
+
+  <!-- The inset panel of a form, a list row or a grid header. -->
+  <Color x:Key="PanelColor">#F8F9FB</Color>
+  <!-- Dims the app behind an overlay card. -->
+  <Color x:Key="ScrimColor">#8010151D</Color>
+  <!-- Amber as text or as an icon beside it. The brand's light Amber is for lines and fills only. -->
+  <Color x:Key="AmberTextColor">#7A4A07</Color>
+  <!-- Text and icons on a signal-red fill. -->
+  <Color x:Key="OnSignalColor">#FFFFFF</Color>
+  <!-- Text and icons on the error tile, on a status button of the Gasmessung, and red text on a row in alarm. -->
+  <Color x:Key="OnErrorColor">#FFFFFF</Color>
+  <Color x:Key="OnDwellingColor">#FFFFFF</Color>
+  <Color x:Key="AlarmTextColor">#A3150B</Color>
+  <!-- Laid over a header Meldung while the pointer rests on it, whatever its colour. -->
+  <Color x:Key="BarHoverColor">#1A000000</Color>
+  <Color x:Key="BarPressedColor">#2E000000</Color>
+  <!-- The three priorities of a triage picker under the pointer. -->
+  <Color x:Key="TriageLowHoverColor">#14000000</Color>
+  <Color x:Key="TriageMediumHoverColor">#26C27400</Color>
+  <Color x:Key="TriageHighHoverColor">#26C71E12</Color>
+  <!-- Navigation: the tab or cell under the pointer, and the current one. -->
+  <Color x:Key="NavHoverColor">#E9EDF2</Color>
+  <Color x:Key="NavSelectedColor">#DDE4EC</Color>
+  <!-- Grid rows. Selection is a neutral blue-grey, because amber and red are states. -->
+  <Color x:Key="RowHoverColor">#EAF1F7</Color>
+  <Color x:Key="RowSelectedColor">#BFD6EA</Color>
+  <!-- The same two for a row in alarm, which stays in the signal hue. -->
+  <Color x:Key="AlarmRowHoverColor">#FBD9D5</Color>
+  <Color x:Key="AlarmRowSelectedColor">#F7C6C0</Color>
+  <!-- Gasmessung: the state of a dwelling, darker than on the paper form: its yellow and
+       green are invisible on white. -->
+  <Color x:Key="DwellingOpenColor">#C27400</Color>
+  <Color x:Key="DwellingSearchedColor">#107840</Color>
+  <Color x:Key="DwellingAffectedColor">#C71E12</Color>
+  <!-- The rest of a building's progress bar. -->
+  <Color x:Key="DwellingTrackColor">#CDD4DD</Color>
+  <!-- The attribution on a map preview, which is always drawn on light paper. -->
+  <Color x:Key="MapPaperColor">#CCFFFFFF</Color>
+  <Color x:Key="MapPaperInkColor">#333333</Color>
+
+  <!-- Brushes -->
+
+  <SolidColorBrush x:Key="LinkBrush" Color="{StaticResource LinkColor}" />
+  <SolidColorBrush x:Key="LinkWashBrush" Color="{StaticResource LinkWashColor}" />
+  <SolidColorBrush x:Key="LinkInkBrush" Color="{StaticResource LinkInkColor}" />
+  <SolidColorBrush x:Key="LinkFadedBrush" Color="{StaticResource LinkFadedColor}" />
+  <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
+  <SolidColorBrush x:Key="ScrimBrush" Color="{StaticResource ScrimColor}" />
+  <!-- The CodeForFire helmet, as the brand draws it for this ground. -->
+  <Bitmap x:Key="CodeForFireHelmet">avares://LageBuch.App.Shared/Assets/codeforfire-helmet-on-light.png</Bitmap>
+  <SolidColorBrush x:Key="AmberTextBrush" Color="{StaticResource AmberTextColor}" />
+  <SolidColorBrush x:Key="OnSignalBrush" Color="{StaticResource OnSignalColor}" />
+  <SolidColorBrush x:Key="OnErrorBrush" Color="{StaticResource OnErrorColor}" />
+  <SolidColorBrush x:Key="OnDwellingBrush" Color="{StaticResource OnDwellingColor}" />
+  <SolidColorBrush x:Key="AlarmTextBrush" Color="{StaticResource AlarmTextColor}" />
+  <SolidColorBrush x:Key="BarHoverBrush" Color="{StaticResource BarHoverColor}" />
+  <SolidColorBrush x:Key="BarPressedBrush" Color="{StaticResource BarPressedColor}" />
+  <SolidColorBrush x:Key="TriageLowHoverBrush" Color="{StaticResource TriageLowHoverColor}" />
+  <SolidColorBrush x:Key="TriageMediumHoverBrush" Color="{StaticResource TriageMediumHoverColor}" />
+  <SolidColorBrush x:Key="TriageHighHoverBrush" Color="{StaticResource TriageHighHoverColor}" />
+  <SolidColorBrush x:Key="NavHoverBrush" Color="{StaticResource NavHoverColor}" />
+  <SolidColorBrush x:Key="NavSelectedBrush" Color="{StaticResource NavSelectedColor}" />
+  <SolidColorBrush x:Key="RowHoverBrush" Color="{StaticResource RowHoverColor}" />
+  <SolidColorBrush x:Key="RowSelectedBrush" Color="{StaticResource RowSelectedColor}" />
+  <SolidColorBrush x:Key="AlarmRowHoverBrush" Color="{StaticResource AlarmRowHoverColor}" />
+  <SolidColorBrush x:Key="AlarmRowSelectedBrush" Color="{StaticResource AlarmRowSelectedColor}" />
+  <SolidColorBrush x:Key="DwellingOpenBrush" Color="{StaticResource DwellingOpenColor}" />
+  <SolidColorBrush x:Key="DwellingSearchedBrush" Color="{StaticResource DwellingSearchedColor}" />
+  <SolidColorBrush x:Key="DwellingAffectedBrush" Color="{StaticResource DwellingAffectedColor}" />
+  <SolidColorBrush x:Key="DwellingTrackBrush" Color="{StaticResource DwellingTrackColor}" />
+  <SolidColorBrush x:Key="MapPaperBrush" Color="{StaticResource MapPaperColor}" />
+  <SolidColorBrush x:Key="MapPaperInkBrush" Color="{StaticResource MapPaperInkColor}" />
+
+  <!-- DataGrid draws its own per-cell focus ring; the palette recolours only Fluent's. -->
+  <SolidColorBrush x:Key="DataGridCellFocusVisualPrimaryBrush" Color="{DynamicResource FocusColor}" />
+  <SolidColorBrush x:Key="DataGridCellFocusVisualSecondaryBrush" Color="{DynamicResource AppBgColor}" />
+
+  <!-- AlarmGlowOff is AlarmGlow at zero alpha, for a Rückzugsalarm that has been acknowledged. -->
+  <BoxShadows x:Key="AlarmGlow">0 0 22 -2 #66C71E12</BoxShadows>
+  <BoxShadows x:Key="AlarmGlowOff">0 0 0 0 #00C71E12</BoxShadows>
+  <!-- LinkGlowOff is LinkGlow at zero alpha, the shadow the glow fades from and back to. -->
+  <BoxShadows x:Key="LinkGlow">0 0 14 0 #736A3FC4</BoxShadows>
+  <BoxShadows x:Key="LinkGlowOff">0 0 14 0 #006A3FC4</BoxShadows>
+
+</ResourceDictionary>

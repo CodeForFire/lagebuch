@@ -9,34 +9,32 @@
        screen. Avalonia centres a Stretch element that MaxWidth has made narrower than its
        slot, so a wide window looks exactly as it did. The scrim inset drops 40 -> 16 for the
        same reason; on a desktop the card never comes near either. -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{DynamicResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CloseCommand}" b:Overlay.InitialFocus="{Binding #CloseButton}">
     <Border MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Stretch"
-            Background="{StaticResource SurfaceRaisedBrush}"
-            BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusLg}"
             BoxShadow="{StaticResource OverlayShadow}">
       <DockPanel>
         <!-- Accent header strip -->
-        <Border DockPanel.Dock="Top" Height="4" Background="{StaticResource SignalGradientBrush}"
+        <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}"
                 CornerRadius="12,12,0,0" />
-        <!-- The badge makes this card tall enough to exceed the window's MinHeight of 600, where
+        <!-- The card is tall enough to exceed the window's MinHeight of 600, where
              the overlay's own padding leaves ~520 px. Scroll rather than clip SCHLIESSEN off the
              bottom; at the default window size nothing scrolls. -->
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="26,22,26,24" Spacing="10">
             <TextBlock Text="ÜBER" Classes="overline" />
 
-            <!-- Brand block: the project badge stands alone. It already carries the wordmark, the
-                 slogan and the repository URL, so repeating any of them as text beside it would
-                 just say the same thing twice. The command bar keeps the flame + wordmark pair —
-                 that is the application's mark; this is the project's. -->
-            <!-- The badge is also a button, styled to look like none: seven quick taps open the
+            <!-- Brand block: Lagebuch's icon with its name below. The helmet further down is the
+                 mark of CodeForFire, the project behind it. -->
+            <!-- The icon is also a button, styled to look like none: seven quick taps open the
                  easter egg. Not focusable, so Tab still starts at the card's real controls. -->
             <Button x:Name="BrandBadgeButton" Classes="badge-tap" Focusable="False"
                     HorizontalAlignment="Center" Margin="0,2,0,0"
                     Command="{Binding BadgeTappedCommand}"
-                    AutomationProperties.Name="Lagebuch-Logo">
+                    AutomationProperties.Name="Lagebuch-Symbol">
               <Button.Styles>
                 <Style Selector="Button.badge-tap">
                   <Setter Property="Height" Value="NaN" />
@@ -53,34 +51,45 @@
                 </Style>
               </Button.Styles>
               <Image x:Name="BrandBadge"
-                     Source="avares://LageBuch.App.Shared/Assets/lagebuch-logo.png"
-                     Width="340" Height="340" Stretch="Uniform" />
+                     Source="avares://LageBuch.App.Shared/Assets/lagebuch-icon.png"
+                     Width="128" Height="128" Stretch="Uniform" />
             </Button>
+            <TextBlock Text="LAGEBUCH" Classes="display" HorizontalAlignment="Center" />
 
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
-              <TextBlock Text="VERSION" Classes="overline" FontSize="10" VerticalAlignment="Center" />
+              <TextBlock Text="VERSION" Classes="overline" VerticalAlignment="Center" />
               <TextBlock Classes="mono" Text="{Binding Version}" VerticalAlignment="Center" />
             </StackPanel>
 
             <Separator Margin="0,6,0,6" />
 
-            <!-- Publisher row: the CodeForFire mark links to the project repository. -->
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <Border Width="30" Height="30" CornerRadius="6" ClipToBounds="True"
-                      VerticalAlignment="Center">
-                <Image Source="avares://LageBuch.App.Shared/Assets/codeforfire.png"
-                       Width="30" Height="30" Stretch="UniformToFill" />
-              </Border>
-              <StackPanel VerticalAlignment="Center" Spacing="1">
-                <TextBlock Text="Ein Projekt von CodeForFire" Foreground="{StaticResource TextPrimaryBrush}" />
-                <Button x:Name="RepoLink" Classes="ghost" Padding="0" HorizontalAlignment="Left"
+            <!-- Publisher row: the CodeForFire helmet beside the link to the repository. -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <Image x:Name="CodeForFireMark"
+                     Source="{DynamicResource CodeForFireHelmet}"
+                     RenderOptions.BitmapInterpolationMode="HighQuality"
+                     Width="30" Height="30" Stretch="Uniform" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                <TextBlock Text="Ein Projekt von CodeForFire" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <Button x:Name="RepoLink" Classes="ghost wraps" Padding="0" HorizontalAlignment="Left"
                         Content="{Binding RepositoryUrl}" Command="{Binding OpenRepositoryCommand}" />
               </StackPanel>
-            </StackPanel>
+            </Grid>
 
             <StackPanel Spacing="1" Margin="0,4,0,0">
-              <TextBlock Text="{Binding LicenseLine}" Classes="secondary" />
-              <TextBlock Text="{Binding CopyrightLine}" Classes="secondary" />
+              <TextBlock Text="{Binding LicenseLine}" Classes="secondary" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding CopyrightLine}" Classes="secondary" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- The theme: a device setting, not part of the Einsatz. -->
+            <StackPanel x:Name="ThemePicker" Spacing="6" Margin="0,4,0,0" IsVisible="{Binding CanChooseTheme}">
+              <Separator Margin="0,2,0,4" />
+              <TextBlock Text="DARSTELLUNG" Classes="overline" />
+              <WrapPanel ItemSpacing="16">
+                <RadioButton x:Name="ThemeDark" GroupName="theme" Content="DUNKEL" IsChecked="{Binding IsThemeDark}" />
+                <RadioButton x:Name="ThemeLight" GroupName="theme" Content="HELL" IsChecked="{Binding IsThemeLight}" />
+                <RadioButton x:Name="ThemeSystem" GroupName="theme" Content="WIE SYSTEM" IsChecked="{Binding IsThemeSystem}" />
+              </WrapPanel>
             </StackPanel>
 
             <!-- Sound check (#603): the one way to know before an Einsatz that the Rückzugsalarm is
@@ -89,7 +98,7 @@
                  alarms are muted, and then says they stay silent in the Einsatz. -->
             <StackPanel x:Name="SoundTest" Spacing="6" Margin="0,4,0,0" IsVisible="{Binding CanTestSound}">
               <Separator Margin="0,2,0,4" />
-              <TextBlock Text="ALARMTON" Classes="overline" FontSize="10" />
+              <TextBlock Text="ALARMTON" Classes="overline" />
               <!-- Mute (#699): a device setting, not part of the Einsatz. The hint says in plain
                    words what it costs, and turns amber while it is on. -->
               <StackPanel x:Name="AlarmMute" Spacing="2" IsVisible="{Binding CanMuteAlarms}">
@@ -99,7 +108,7 @@
                            TextWrapping="Wrap" Classes="secondary" Classes.muted="{Binding IsAlarmMuted}">
                   <TextBlock.Styles>
                     <Style Selector="TextBlock.muted">
-                      <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+                      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
                       <Setter Property="FontWeight" Value="SemiBold" />
                     </Style>
                   </TextBlock.Styles>
@@ -112,7 +121,7 @@
                          IsVisible="{Binding SoundTestResult, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <TextBlock.Styles>
                   <Style Selector="TextBlock.failed">
-                    <Setter Property="Foreground" Value="{StaticResource AmberBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
                     <Setter Property="FontWeight" Value="SemiBold" />
                   </Style>
                 </TextBlock.Styles>
@@ -120,17 +129,17 @@
             </StackPanel>
 
             <!-- Open failure banner: same shape as Links' ErrorBanner -->
-            <Border Background="#241608" Margin="0,4,0,0"
-                    BorderBrush="{StaticResource AmberBrush}" BorderThickness="1"
+            <Border Background="{DynamicResource AmberWashBrush}" Margin="0,4,0,0"
+                    BorderBrush="{DynamicResource AmberBrush}" BorderThickness="1"
                     CornerRadius="{StaticResource RadiusSm}" Padding="14,10"
                     IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
               <Grid ColumnDefinitions="Auto,*">
                 <PathIcon x:Name="ErrorIcon"
                           Grid.Column="0" Width="15" Height="15" VerticalAlignment="Top" Margin="0,0,12,0"
-                          Foreground="{StaticResource AmberBrush}"
+                          Foreground="{DynamicResource AmberTextBrush}"
                           Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
                 <TextBlock Grid.Column="1" Text="{Binding ErrorMessage}"
-                           FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource AmberBrush}" />
+                           FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource AmberTextBrush}" />
               </Grid>
             </Border>
 

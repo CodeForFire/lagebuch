@@ -1,0 +1,32 @@
+{
+  "version": "v1.0.0",
+  "commit": "3d30af0037b777a204b0c497f7f79dd346f27085",
+  "files": [
+    { "from": "scripts/sync.py", "to": "scripts/brand-sync.py" },
+    { "from": "dist/fonts/Barlow-Medium.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Barlow-Medium.ttf" },
+    { "from": "dist/fonts/Barlow-Regular.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Barlow-Regular.ttf" },
+    { "from": "dist/fonts/Barlow-SemiBold.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Barlow-SemiBold.ttf" },
+    { "from": "dist/fonts/JetBrainsMono-Medium.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/JetBrainsMono-Medium.ttf" },
+    { "from": "dist/fonts/JetBrainsMono-Regular.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/JetBrainsMono-Regular.ttf" },
+    { "from": "dist/fonts/OFL.txt", "to": "src/LageBuch.App.Shared/Assets/Fonts/OFL.txt" },
+    { "from": "dist/fonts/Oswald-Medium.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Oswald-Medium.ttf" },
+    { "from": "dist/fonts/Oswald-SemiBold.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Oswald-SemiBold.ttf" },
+    { "from": "dist/icons/lagebuch/icon-512.png", "to": "src/LageBuch.App.Shared/Assets/lagebuch-icon.png" },
+    { "from": "dist/icons/lagebuch/icon-48.png", "to": "src/LageBuch.App.Shared/Assets/lagebuch-icon-small.png" },
+    { "from": "dist/logo/on-dark-256.png", "to": "src/LageBuch.App.Shared/Assets/codeforfire-helmet.png" },
+    { "from": "dist/logo/on-light-256.png", "to": "src/LageBuch.App.Shared/Assets/codeforfire-helmet-on-light.png" },
+    { "from": "dist/icons/lagebuch/icon-512.png", "to": "docs/logo/lagebuch-icon.png" },
+    { "from": "dist/icons/lagebuch/icon.ico", "to": "src/LageBuch.App/Assets/icon.ico" },
+    { "from": "dist/icons/lagebuch/icon.svg", "to": "src/LageBuch.App/Assets/icon.svg" },
+    { "from": "icons/lagebuch/desktop-small.svg", "to": "src/LageBuch.App/Assets/icon-small.svg" },
+    { "from": "dist/icons/lagebuch/macos-1024.png", "to": "src/LageBuch.App/Assets/icon-macos-1024.png" },
+    { "from": "dist/icons/lagebuch/android/icon_background.xml", "to": "src/LageBuch.App.Android/Resources/drawable/icon_background.xml" },
+    { "from": "dist/icons/lagebuch/android/icon_foreground.xml", "to": "src/LageBuch.App.Android/Resources/drawable/icon_foreground.xml" },
+    { "from": "dist/icons/lagebuch/android/icon_monochrome.xml", "to": "src/LageBuch.App.Android/Resources/drawable/icon_monochrome.xml" },
+    { "from": "dist/icons/lagebuch/macos-1024.png", "to": "src/LageBuch.App.Android/Resources/drawable/icon.png" },
+    { "from": "dist/icons/lagebuch/tile-512.png", "to": "docs/play/icon-512.png" },
+    { "from": "dist/avalonia/Palette.Dark.axaml", "to": "src/LageBuch.App.Shared/Theme/Brand/Palette.Dark.axaml" },
+    { "from": "dist/avalonia/Palette.Light.axaml", "to": "src/LageBuch.App.Shared/Theme/Brand/Palette.Light.axaml" },
+    { "from": "dist/avalonia/Scale.axaml", "to": "src/LageBuch.App.Shared/Theme/Brand/Scale.axaml" }
+  ]
+}

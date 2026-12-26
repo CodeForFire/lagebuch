@@ -26,47 +26,47 @@
     </Style>
     <!-- A sent Lagemeldung's Nr. on its ETB row (#592): quiet, outlined, the same weight as a time. -->
     <Style Selector="Border.lm-badge">
-      <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="5,1" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.lm-badge > TextBlock">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
     <!-- An Einsatzabschnitt (#971): the entry line's and the quick filter's buttons, and the quiet
          badge an entry filed under one carries. A chip rather than a full button, so a row of
          eight Abschnitte still reads as one choice; the chosen one is lit in the link colour. -->
     <Style Selector="Button.section-chip">
       <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
       <Setter Property="Height" Value="28" />
       <Setter Property="Padding" Value="12,0" />
       <Setter Property="CornerRadius" Value="14" />
-      <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
     <Style Selector="Button.section-chip.selected">
-      <Setter Property="Background" Value="{StaticResource LinkWashBrush}" />
-      <Setter Property="BorderBrush" Value="{StaticResource LinkBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource LinkInkBrush}" />
+      <Setter Property="Background" Value="{DynamicResource LinkWashBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LinkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource LinkInkBrush}" />
     </Style>
     <Style Selector="Panel#WorkspaceRoot.narrow Button.section-chip">
       <Setter Property="Height" Value="{StaticResource ControlHeightTouch}" />
     </Style>
     <Style Selector="Border.section-badge">
-      <Setter Property="Background" Value="{StaticResource LinkWashBrush}" />
+      <Setter Property="Background" Value="{DynamicResource LinkWashBrush}" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="5,1" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.section-badge > TextBlock">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{StaticResource LinkInkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource LinkInkBrush}" />
     </Style>
     <Style Selector="StackPanel#EditFields">
       <Setter Property="Orientation" Value="Horizontal" />
@@ -83,7 +83,7 @@
     <!-- The picker's own button keeps a local padding and size, so the label is what lines up with
          VON and AN: their 14px text, and room for the field's chevron on the right. -->
     <Style Selector="ctrl|NodeChoicePicker#SectionEntryPicker Button#PickerButton > Panel > TextBlock">
-      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
       <Setter Property="Margin" Value="3,0,24,0" />
     </Style>
     <Style Selector="TextBox#EtbTextBox">
@@ -158,12 +158,12 @@
                PlaceholderText="Eintrag, Von, An, Abschnitt, Erfasst von"
                AutomationProperties.Name="ETB durchsuchen">
         <TextBox.InnerLeftContent>
-          <PathIcon Width="14" Height="14" Margin="10,0,0,0" Foreground="{StaticResource TextSecondaryBrush}"
+          <PathIcon Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
                     Data="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
         </TextBox.InnerLeftContent>
         <TextBox.InnerRightContent>
           <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsFiltered}">
-            <TextBlock x:Name="EtbMatchCountText" Classes="mono" FontSize="12" VerticalAlignment="Center"
+            <TextBlock x:Name="EtbMatchCountText" Classes="mono" FontSize="{DynamicResource FontSizeSmall}" VerticalAlignment="Center"
                        Text="{Binding MatchCountText}" />
             <Button x:Name="ClearEtbSearchButton" Classes="icon-btn" ToolTip.Tip="Suche zurücksetzen"
                     AutomationProperties.Name="Suche zurücksetzen"
@@ -235,7 +235,7 @@
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddEntryCommand}"
             b:EntryForm.FirstField="{Binding #FromBox}"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14">
       <!-- Scrolls so a focused field can still be reached once Android's AdjustResize has taken
            the bottom half of the window for the soft keyboard. On a wide window the dock is one
@@ -309,7 +309,7 @@
          button; if a rebuild has taken that away meanwhile, to the entry field. -->
     <Border DockPanel.Dock="Bottom" x:Name="EditPanel" Margin="0,16,0,0"
             KeyboardNavigation.TabIndex="3"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14"
             IsVisible="{Binding IsEditing}"
             b:Overlay.IsInline="True"
@@ -366,7 +366,7 @@
          edit history is still reachable (a rewrite must stay auditable after the fact). -->
     <Border DockPanel.Dock="Bottom" x:Name="HistoryPanel" Margin="0,16,0,0"
             KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="2"
-            Background="#0F141D" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="14"
             IsVisible="{Binding HistoryEntry, Converter={x:Static ObjectConverters.IsNotNull}}">
       <StackPanel Spacing="10">
@@ -378,9 +378,8 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">
               <!-- No Foreground here (#438): "mono" already paints TextSecondary, and the inline
-                   override these rows used to carry pushed them down to TextMuted — a
-                   semi-transparent token (#65728580, ~40% alpha) meant for disabled text, which
-                   over the panel's #0F141D lands at roughly 1,9:1 against WCAG AA's 4,5:1. These
+                   override these rows used to carry pushed them down to TextMuted, the
+                   ink of example texts and side notes. These
                    rows are the audit trail this panel exists for: the previous wording, who
                    rewrote it and when. Same fix as the Übergabe heading in #436. -->
               <TextBlock Classes="mono" Margin="0,2" TextWrapping="Wrap" Text="{Binding}" />
@@ -392,7 +391,7 @@
 
     <!-- The wide layout: one row per entry, every column at once. -->
     <Panel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
-      <Border x:Name="EtbGridPanel" Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+      <Border x:Name="EtbGridPanel" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
         <DataGrid x:Name="EtbGrid" b:GridCopy.IsEnabled="True" b:RowKeys.IsEnabled="True" b:SelectedRowTab.IsEnabled="True" ItemsSource="{Binding Entries}" IsReadOnly="True" CanUserSortColumns="False">
           <DataGrid.Columns>
@@ -437,11 +436,10 @@
                          readable even for a System entry's neighbours or a closed incident. Its
                          amber tint is the row's only "was edited" marker: it only shows up here,
                          so a separate badge in the EINTRAG column would just repeat the same fact. -->
-                    <Button Classes="icon-btn" Command="{Binding ShowHistoryCommand}"
+                    <Button Classes="icon-btn amber" Command="{Binding ShowHistoryCommand}"
                             IsVisible="{Binding WasEdited}" ToolTip.Tip="Verlauf (bearbeitet)"
                             AutomationProperties.Name="Verlauf (bearbeitet)">
-                      <PathIcon Foreground="{StaticResource AmberBrush}"
-                                Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 6.92 6.92 0 0 1-4.95-2.05l-1.41 1.41A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z" />
+                      <PathIcon Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 6.92 6.92 0 0 1-4.95-2.05l-1.41 1.41A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z" />
                     </Button>
                     <!-- Reopens the same overlay #88 wired to the input dock's "HINZUFÜGEN & AUFGABE"
                          button, the one thing that flow left no way back to once an entry was saved
@@ -463,7 +461,7 @@
            Lagebuchführer scans for; the Eintrag is the body and wraps in full, because an entry
            trimmed to an ellipsis is an entry nobody can check against what was reported. -->
       <Border x:Name="EtbCardPanel" Classes="narrow-only"
-              Background="#0C1119" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+              Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
               CornerRadius="{StaticResource RadiusMd}" ClipToBounds="True">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
           <ItemsControl x:Name="EtbCards" b:RowKeys.IsEnabled="True" ItemsSource="{Binding Entries}" Margin="8">
@@ -471,10 +469,9 @@
               <DataTemplate x:DataType="vm:EtbEntryRow">
                 <Border Classes="row-card">
                   <StackPanel Spacing="4">
-                    <TextBlock Classes="mono" FontSize="13"
-                               Foreground="{StaticResource TextPrimaryBrush}"
+                    <TextBlock Classes="mono bright"
                                Text="{Binding Time}" />
-                    <TextBlock Classes="secondary" FontSize="13" TextWrapping="Wrap">
+                    <TextBlock Classes="secondary size-label" TextWrapping="Wrap">
                       <TextBlock.Text>
                         <MultiBinding StringFormat="{}{0} → {1}">
                           <Binding Path="From" />
@@ -490,13 +487,13 @@
                       <TextBlock Text="{Binding SituationReportLabel}" />
                     </Border>
                     <TextBlock Text="{Binding Text}" TextWrapping="Wrap"
-                               Foreground="{StaticResource TextPrimaryBrush}" />
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
                     <Button Classes="badge" Classes.open="{Binding HasOpenTasks}"
                             IsVisible="{Binding HasTasks}" IsTabStop="False" HorizontalAlignment="Left"
                             Content="{Binding TaskBadge}" Command="{Binding ShowTasksCommand}"
                             ToolTip.Tip="Die Aufgaben zu diesem Eintrag zeigen" />
                     <Grid ColumnDefinitions="*,Auto">
-                      <TextBlock Grid.Column="0" Classes="mono" FontSize="11" VerticalAlignment="Center"
+                      <TextBlock Grid.Column="0" Classes="mono size-tiny" VerticalAlignment="Center"
                                  TextTrimming="CharacterEllipsis" Text="{Binding EnteredBy}" />
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
                         <Button Classes="icon-btn card-action" Command="{Binding BeginEditCommand}" b:RowKeys.Role="Primary"
@@ -504,11 +501,10 @@
                                 AutomationProperties.Name="Bearbeiten">
                           <PathIcon Data="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                         </Button>
-                        <Button Classes="icon-btn card-action" Command="{Binding ShowHistoryCommand}"
+                        <Button Classes="icon-btn card-action amber" Command="{Binding ShowHistoryCommand}"
                                 IsVisible="{Binding WasEdited}" ToolTip.Tip="Verlauf (bearbeitet)"
                                 AutomationProperties.Name="Verlauf (bearbeitet)">
-                          <PathIcon Foreground="{StaticResource AmberBrush}"
-                                    Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 6.92 6.92 0 0 1-4.95-2.05l-1.41 1.41A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z" />
+                          <PathIcon Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 6.92 6.92 0 0 1-4.95-2.05l-1.41 1.41A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z" />
                         </Button>
                         <Button Classes="icon-btn card-action" Command="{Binding CreateTaskCommand}"
                                 IsVisible="{Binding CanCreateTask}" ToolTip.Tip="Aufgabe erstellen"
@@ -530,7 +526,7 @@
       <TextBlock x:Name="EtbNoMatchesText" Text="{Binding NoMatchesMessage}"
                  Margin="16,48,16,0" HorizontalAlignment="Center" VerticalAlignment="Top"
                  TextWrapping="Wrap" IsHitTestVisible="False"
-                 Foreground="{StaticResource TextSecondaryBrush}"
+                 Foreground="{DynamicResource TextSecondaryBrush}"
                  IsVisible="{Binding ShowNoMatches}" />
     </Panel>
   </DockPanel>

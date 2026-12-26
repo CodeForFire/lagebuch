@@ -1002,11 +1002,10 @@ public class WorkspaceAcceptanceTests
     // Issue #413, straight from the field: "Farbe der Überschrift beim Übertragen der Funktion zu
     // dunkel." The summary line carried an inline Foreground="{StaticResource TextMutedBrush}"
     // that overrode the TextSecondary its own Classes="mono" already supplies. TextMuted is
-    // #65728580 -- 8-digit ARGB, so ~40% alpha -- which over the panel's #0F141D composites to
-    // roughly 1.9:1 against WCAG AA's 4.5:1, on the one line that says which Funktion is being
+    // the ink of example texts and side notes, and this is the one line that says which Funktion is being
     // handed to whom. The arrow beside it wore the same token and is pinned here with it.
     [AvaloniaFact]
-    public void Transfer_panel_summary_and_arrow_are_not_painted_with_the_muted_disabled_token()
+    public void Transfer_panel_summary_and_arrow_are_not_painted_with_the_muted_token()
     {
         var vm = BuildWorkspace(out var session);
         session.AssignRole("EL", "Müller", callSign: "FFB 12/1", section: "Abschnitt Nord");
@@ -1019,7 +1018,7 @@ public class WorkspaceAcceptanceTests
         row.BeginTransferCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
 
-        var expected = (Color)Application.Current!.FindResource("TextSecondaryColor")!;
+        var expected = (Color)Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "TextSecondaryColor")!;
         var summary = Assert.IsAssignableFrom<ISolidColorBrush>(
             view.GetControl<TextBlock>("TransferSummaryText").Foreground).Color;
         var arrow = Assert.IsAssignableFrom<ISolidColorBrush>(
@@ -1036,12 +1035,12 @@ public class WorkspaceAcceptanceTests
 
     // Issue #438, the half #413 deferred: the Verlauf rows carried an inline
     // Foreground="{StaticResource TextMutedBrush}" that overrode the TextSecondary their own
-    // Classes="mono" already supplies. TextMuted is #65728580 -- 8-digit ARGB, so ~40% alpha --
-    // which over the panel's #0F141D lands at roughly 1.9:1 against WCAG AA's 4.5:1. These rows
+    // Classes="mono" already supplies. TextMuted is the ink of example texts and side
+    // notes. These rows
     // are the audit trail the panel exists for ("a rewrite must stay auditable after the fact"):
     // the superseded wording, who rewrote it, and when.
     [AvaloniaFact]
-    public void Etb_history_rows_are_not_painted_with_the_muted_disabled_token()
+    public void Etb_history_rows_are_not_painted_with_the_muted_token()
     {
         var vm = BuildWorkspace(out var session);
         session.AddJournalEntry(EtbDirection.Incoming, "Lagemeldung erhalten", from: "Leitstelle");
@@ -1065,7 +1064,7 @@ public class WorkspaceAcceptanceTests
         var line = Assert.Single(history.GetVisualDescendants().OfType<TextBlock>());
         Assert.Contains("Lagemeldung erhalten", line.Text, StringComparison.Ordinal);
 
-        var expected = (Color)Application.Current!.FindResource("TextSecondaryColor")!;
+        var expected = (Color)Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "TextSecondaryColor")!;
         var actual = Assert.IsAssignableFrom<ISolidColorBrush>(line.Foreground).Color;
 
         Assert.Equal(expected, actual);
@@ -1076,10 +1075,10 @@ public class WorkspaceAcceptanceTests
     }
 
     // The Lagemeldung tab had the defect #438 fixed in the Verlauf: its hint texts were painted
-    // with TextMuted (#65728580, ~40% alpha, ~1.9:1 over the dark panel). They tell the
+    // with TextMuted, the ink of side notes. They tell the
     // Lagebuchführer what NEUE LAGEMELDUNG does and that no report exists yet.
     [AvaloniaFact]
-    public void Lagemeldung_hint_texts_are_not_painted_with_the_muted_disabled_token()
+    public void Lagemeldung_hint_texts_are_not_painted_with_the_muted_token()
     {
         var vm = BuildWorkspace(out _);
         var view = new SituationReportsView { DataContext = vm.EtbTabs.SituationReports };
@@ -1094,7 +1093,7 @@ public class WorkspaceAcceptanceTests
     // The Buchstabier-Tafel's words are what gets read out over the radio, not decoration; at
     // TextMuted they were the hardest thing on the tab to read.
     [AvaloniaFact]
-    public void Spelling_table_words_are_not_painted_with_the_muted_disabled_token()
+    public void Spelling_table_words_are_not_painted_with_the_muted_token()
     {
         var view = new SpellingHelperView { DataContext = new SpellingHelperViewModel() };
         var window = new Window { Content = view, Width = 400, Height = 800 };
@@ -1110,7 +1109,7 @@ public class WorkspaceAcceptanceTests
 
     private static void AssertPaintedWithTextSecondary(TextBlock text)
     {
-        var expected = (Color)Application.Current!.FindResource("TextSecondaryColor")!;
+        var expected = (Color)Application.Current!.FindResource(Application.Current!.ActualThemeVariant, "TextSecondaryColor")!;
         var actual = Assert.IsAssignableFrom<ISolidColorBrush>(text.Foreground).Color;
 
         Assert.Equal(expected, actual);

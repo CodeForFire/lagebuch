@@ -6,18 +6,18 @@
              x:DataType="vm:DispatchChannelDialogViewModel">
   <!-- The Abschnitt dialog's shell (MaxWidth, not Width; 16px scrim inset), with one field: the
        channel the ELW reaches the Leitstelle on (#926). -->
-  <Border Background="#B3070A10" Padding="16"
+  <Border Background="{DynamicResource ScrimBrush}" Padding="16"
           b:Overlay.CancelCommand="{Binding CancelCommand}" b:Overlay.PrimaryCommand="{Binding SaveCommand}">
     <Border x:Name="DispatchChannelDialogCard" MaxWidth="420" VerticalAlignment="Center" HorizontalAlignment="Stretch"
-            Background="{StaticResource SurfaceRaisedBrush}"
-            BorderBrush="{StaticResource HairlineBrush}" BorderThickness="1"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusLg}"
             BoxShadow="{StaticResource OverlayShadow}">
       <DockPanel>
-        <Border DockPanel.Dock="Top" Height="4" Background="{StaticResource SignalGradientBrush}"
+        <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}"
                 CornerRadius="12,12,0,0" />
         <StackPanel Margin="26,22,26,24" Spacing="12">
-          <TextBlock x:Name="DispatchChannelDialogTitle" Text="{Binding Title}" Classes="display" FontSize="20"
+          <TextBlock x:Name="DispatchChannelDialogTitle" Text="{Binding Title}" Classes="display" FontSize="{DynamicResource FontSizeLarge}"
                      TextWrapping="Wrap" />
           <!-- The Stammdaten's Funkgruppen with their kind as suggestions, any other channel typed in. -->
           <HeaderedContentControl Classes="field suggest" Header="FUNKGRUPPE">
