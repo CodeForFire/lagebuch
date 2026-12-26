@@ -130,8 +130,15 @@ public class DeviceLayoutTests
 
     private static IEnumerable<string> TooSmall(Window window) =>
         Targets(window)
-            .Where(c => c.Bounds.Height < TouchHeight - 0.5 || (IsIconOnly(c) && c.Bounds.Width < TouchHeight - 0.5))
-            .Select(c => $"{Describe(c)} is {c.Bounds.Width:0}x{c.Bounds.Height:0}");
+            .Select(c => (Control: c, Size: Reachable(c)))
+            .Where(t => t.Size.Height < TouchHeight - 0.5 || (IsIconOnly(t.Control) && t.Size.Width < TouchHeight - 0.5))
+            .Select(t => $"{Describe(t.Control)} is {t.Size.Width:0}x{t.Size.Height:0}");
+
+    // A grid's row has a height of its own and cuts off what is taller.
+    private static Size Reachable(Control control) =>
+        control.FindAncestorOfType<DataGridCell>() is { } cell && control.TranslatePoint(default, cell) is { } at
+            ? new Rect(at, control.Bounds.Size).Intersect(new Rect(cell.Bounds.Size)).Size
+            : control.Bounds.Size;
 
     private static bool IsIconOnly(Control control) =>
         control is Button { Content: PathIcon };

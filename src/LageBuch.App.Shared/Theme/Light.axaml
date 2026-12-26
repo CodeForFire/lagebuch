@@ -23,6 +23,10 @@
   <Color x:Key="AmberTextColor">#7A4A07</Color>
   <!-- Text and icons on a signal-red fill. -->
   <Color x:Key="OnSignalColor">#FFFFFF</Color>
+  <!-- Text and icons on the error tile, on a status button of the Gasmessung, and red text on a row in alarm. -->
+  <Color x:Key="OnErrorColor">#FFFFFF</Color>
+  <Color x:Key="OnDwellingColor">#FFFFFF</Color>
+  <Color x:Key="AlarmTextColor">#A3150B</Color>
   <!-- Laid over a header Meldung while the pointer rests on it, whatever its colour. -->
   <Color x:Key="BarHoverColor">#1A000000</Color>
   <Color x:Key="BarPressedColor">#2E000000</Color>
@@ -60,6 +64,9 @@
   <SolidColorBrush x:Key="ScrimBrush" Color="{StaticResource ScrimColor}" />
   <SolidColorBrush x:Key="AmberTextBrush" Color="{StaticResource AmberTextColor}" />
   <SolidColorBrush x:Key="OnSignalBrush" Color="{StaticResource OnSignalColor}" />
+  <SolidColorBrush x:Key="OnErrorBrush" Color="{StaticResource OnErrorColor}" />
+  <SolidColorBrush x:Key="OnDwellingBrush" Color="{StaticResource OnDwellingColor}" />
+  <SolidColorBrush x:Key="AlarmTextBrush" Color="{StaticResource AlarmTextColor}" />
   <SolidColorBrush x:Key="BarHoverBrush" Color="{StaticResource BarHoverColor}" />
   <SolidColorBrush x:Key="BarPressedBrush" Color="{StaticResource BarPressedColor}" />
   <SolidColorBrush x:Key="TriageLowHoverBrush" Color="{StaticResource TriageLowHoverColor}" />

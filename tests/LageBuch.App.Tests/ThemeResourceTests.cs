@@ -30,6 +30,13 @@ public class ThemeResourceTests
     [InlineData("TextPrimaryColor", "NavSelectedColor", 4.5)]
     [InlineData("TextPrimaryColor", "AlarmRowSelectedColor", 4.5)]
     [InlineData("AmberTextColor", "AlarmRowSelectedColor", 4.5)]
+    [InlineData("OnErrorColor", "ErrorColor", 4.5)]
+    [InlineData("OnSignalColor", "SignalDeepColor", 4.5)]
+    [InlineData("OnDwellingColor", "DwellingSearchedColor", 1.5)] // The paper form's green, unchanged in dark.
+    [InlineData("OnDwellingColor", "DwellingAffectedColor", 3.4)] // Likewise its red.
+    [InlineData("AlarmTextColor", "SignalWashColor", 4.5)]
+    [InlineData("AlarmTextColor", "AlarmRowHoverColor", 4.5)]
+    [InlineData("AlarmTextColor", "AlarmRowSelectedColor", 4.2)] // Dark; the light one is above 5.
     [InlineData("LinkColor", "SurfaceColor", 3)]
     [InlineData("BorderStrongColor", "PanelColor", 3)]
     [InlineData("DwellingOpenColor", "SurfaceColor", 3)]
@@ -43,6 +50,18 @@ public class ThemeResourceTests
             var contrast = Contrast(colours[ink], colours[ground]);
             Assert.True(contrast >= minimum, $"{theme}: {ink} on {ground} is {contrast.ToString("0.00", CultureInfo.InvariantCulture)}:1");
         }
+    }
+
+    // The light theme is for daylight, so what the dark one inherited from the paper form does not do.
+    [Theory]
+    [InlineData("OnDwellingColor", "DwellingSearchedColor")]
+    [InlineData("OnDwellingColor", "DwellingAffectedColor")]
+    [InlineData("AlarmTextColor", "AlarmRowSelectedColor")]
+    public void The_light_theme_reads_in_daylight(string ink, string ground)
+    {
+        var colours = Brand("Light").Concat(Own("Light")).ToDictionary(StringComparer.Ordinal);
+
+        Assert.True(Contrast(colours[ink], colours[ground]) >= 4.5, $"{ink} on {ground}");
     }
 
     private static Dictionary<string, string> Own(string theme) => Resources($"{theme}.axaml");

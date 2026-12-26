@@ -311,7 +311,7 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
           <!-- Enter or F2 on the row presses this (#543): the way into the edit panel (#246). -->
-          <DataGridTemplateColumn Header="" Width="44" IsReadOnly="True">
+          <DataGridTemplateColumn Header="" Width="48" IsReadOnly="True">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:TaskRow">
                 <Button x:Name="TaskEditButton" Classes="icon-btn" HorizontalAlignment="Center"

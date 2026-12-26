@@ -31,6 +31,16 @@ public class ThemeSettingTests : IDisposable
         Assert.Equal(theme, new ThemeSetting(_path).Theme);
     }
 
+    // A colour choice must never keep the app from starting.
+    [Fact]
+    public void A_file_that_cannot_be_read_is_dark()
+    {
+        new ThemeSetting(_path).Set(AppTheme.Light);
+        using var held = new FileStream(_path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+        Assert.Equal(AppTheme.Dark, new ThemeSetting(_path).Theme);
+    }
+
     [Theory]
     [InlineData("not json")]
     [InlineData("\"Sepia\"")]

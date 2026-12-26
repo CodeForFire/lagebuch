@@ -19,7 +19,7 @@ public enum AppTheme
 /// <summary>
 /// DARSTELLUNG in ÜBER. It belongs to this device, not to an Einsatz, and is kept the way
 /// <see cref="AlarmMute"/> is: a small JSON file beside <c>recent.json</c>, never in the incident
-/// file and never on the wire. A missing or corrupt file reads as dark.
+/// file and never on the wire. A missing, corrupt or unreadable file reads as dark.
 /// </summary>
 public sealed class ThemeSetting
 {
@@ -32,12 +32,26 @@ public sealed class ThemeSetting
         if (path is not null)
         {
             _file = new JsonFileStore<AppTheme>(path);
-            Theme = _file.TryRead(out var theme) && Enum.IsDefined(theme) ? theme : AppTheme.Dark;
+            Theme = Read(_file);
         }
     }
 
     /// <summary>The chosen theme.</summary>
     public AppTheme Theme { get; private set; }
+
+    // Read while the app starts, which a colour choice must not prevent: the user sees the dark theme
+    // and can choose again, and a write that fails is reported there.
+    private static AppTheme Read(JsonFileStore<AppTheme> file)
+    {
+        try
+        {
+            return file.TryRead(out var theme) && Enum.IsDefined(theme) ? theme : AppTheme.Dark;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return AppTheme.Dark;
+        }
+    }
 
     /// <summary>Raised after <see cref="Theme"/> changed, so the app can redraw in it.</summary>
     public event EventHandler? Changed;

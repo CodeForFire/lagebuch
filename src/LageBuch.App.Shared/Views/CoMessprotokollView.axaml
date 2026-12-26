@@ -42,6 +42,13 @@
     <Style Selector="Border#DwellingEditor">
       <Setter Property="Width" Value="320" />
     </Style>
+    <!-- Under the pointer the button takes the neutral fill, and with it the usual ink. -->
+    <Style Selector="Button.on-dwelling">
+      <Setter Property="Foreground" Value="{DynamicResource OnDwellingBrush}" />
+    </Style>
+    <Style Selector="Button.on-dwelling:pointerover, Button.on-dwelling:pressed">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
     <Style Selector="StackPanel.floor-gutter">
       <Setter Property="Width" Value="104" />
     </Style>
@@ -391,10 +398,10 @@
               <Button Background="{DynamicResource DwellingOpenBrush}" Content="Noch nicht abgesucht"
                       HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
                       Command="{Binding SetEditorStatusNotSearchedCommand}" />
-              <Button Background="{DynamicResource DwellingSearchedBrush}" Content="Abgesucht – keine Personen"
+              <Button Classes="on-dwelling" Background="{DynamicResource DwellingSearchedBrush}" Content="Abgesucht – keine Personen"
                       HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
                       Command="{Binding SetEditorStatusSearchedCommand}" />
-              <Button Background="{DynamicResource DwellingAffectedBrush}" Content="Person(en) betroffen"
+              <Button Classes="on-dwelling" Background="{DynamicResource DwellingAffectedBrush}" Content="Person(en) betroffen"
                       HorizontalContentAlignment="Center" HorizontalAlignment="Stretch"
                       Command="{Binding SetEditorStatusAffectedCommand}" />
             </StackPanel>

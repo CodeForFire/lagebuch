@@ -46,7 +46,7 @@
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="TextBlock.scbaStatus.alarm">
-      <Setter Property="Foreground" Value="{DynamicResource SignalBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AlarmTextBrush}" />
     </Style>
     <Style Selector="TextBlock.scbaStatus.control">
       <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
@@ -56,7 +56,7 @@
          whole row and card carry the alarm, not just two red cells (#669). It follows IsAlarm
          alone, not the banner's acknowledgement (#654). Hover and selection stay in the signal
          hue here, or the app-wide neutral fills would mask the alarm on exactly the row someone
-         just jumped to; the selected fill still reads red text at 4.2:1, the hover at 4.5:1. -->
+         just jumped to; the red text keeps at least 4.2:1 on them (ThemeResourceTests). -->
     <Style Selector="DataGrid#TruppGrid DataGridRow.alarm /template/ Rectangle#BackgroundRectangle">
       <Setter Property="Fill" Value="{DynamicResource SignalWashBrush}" />
       <Setter Property="Opacity" Value="1" />

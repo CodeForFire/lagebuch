@@ -58,6 +58,32 @@ public class ThemeTokenTests
         Assert.Empty(overridden);
     }
 
+    // The same trap one level up: "Button.icon-btn PathIcon" paints over the icon's own colour. The
+    // amber "was edited" icon of an ETB row went grey that way.
+    [Fact]
+    public void An_icon_that_a_style_colours_by_its_parent_has_no_inline_colour_in_a_template()
+    {
+        var styled = Files([])
+            .SelectMany(f => XDocument.Load(f).Descendants().Where(e => e.Name.LocalName == "Style"))
+            .Where(s => s.Elements().Any(e => (string?)e.Attribute("Property") == "Foreground"))
+            .SelectMany(s => ((string?)s.Attribute("Selector") ?? string.Empty).Split(','))
+            .Select(s => Regex.Match(s, @"^\s*\w+\.([\w-]+)\s*>?\s*PathIcon\s*$", RegexOptions.None, TimeSpan.FromSeconds(5)))
+            .Where(m => m.Success)
+            .Select(m => m.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("icon-btn", styled);
+
+        var overridden = Files([]).SelectMany(f => XDocument.Load(f, LoadOptions.SetLineInfo)
+            .Descendants()
+            .Where(e => e.Name.LocalName == "PathIcon")
+            .Where(e => ((string?)e.Attribute("Foreground"))?.StartsWith("{DynamicResource", StringComparison.Ordinal) == true)
+            .Where(e => e.Ancestors().Any(a => a.Name.LocalName is "DataTemplate" or "ControlTemplate"))
+            .Where(e => e.Ancestors().Any(a => ((string?)a.Attribute("Classes") ?? string.Empty).Split(' ').Any(styled.Contains)))
+            .Select(e => $"{Path.GetFileName(f)}:{((System.Xml.IXmlLineInfo)e).LineNumber}"));
+
+        Assert.Empty(overridden);
+    }
+
     private static IEnumerable<string> Lines(HashSet<string> exceptions) =>
         Files(exceptions).SelectMany(f => File.ReadLines(f).Select((line, i) => $"{Path.GetFileName(f)}:{i + 1}: {line.Trim()}"));
 

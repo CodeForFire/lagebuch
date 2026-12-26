@@ -436,11 +436,10 @@
                          readable even for a System entry's neighbours or a closed incident. Its
                          amber tint is the row's only "was edited" marker: it only shows up here,
                          so a separate badge in the EINTRAG column would just repeat the same fact. -->
-                    <Button Classes="icon-btn" Command="{Binding ShowHistoryCommand}"
+                    <Button Classes="icon-btn amber" Command="{Binding ShowHistoryCommand}"
                             IsVisible="{Binding WasEdited}" ToolTip.Tip="Verlauf (bearbeitet)"
                             AutomationProperties.Name="Verlauf (bearbeitet)">
-                      <PathIcon Foreground="{DynamicResource AmberTextBrush}"
-                                Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 6.92 6.92 0 0 1-4.95-2.05l-1.41 1.41A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z" />
+                      <PathIcon Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 6.92 6.92 0 0 1-4.95-2.05l-1.41 1.41A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z" />
                     </Button>
                     <!-- Reopens the same overlay #88 wired to the input dock's "HINZUFÜGEN & AUFGABE"
                          button, the one thing that flow left no way back to once an entry was saved
@@ -502,11 +501,10 @@
                                 AutomationProperties.Name="Bearbeiten">
                           <PathIcon Data="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
                         </Button>
-                        <Button Classes="icon-btn card-action" Command="{Binding ShowHistoryCommand}"
+                        <Button Classes="icon-btn card-action amber" Command="{Binding ShowHistoryCommand}"
                                 IsVisible="{Binding WasEdited}" ToolTip.Tip="Verlauf (bearbeitet)"
                                 AutomationProperties.Name="Verlauf (bearbeitet)">
-                          <PathIcon Foreground="{DynamicResource AmberTextBrush}"
-                                    Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 6.92 6.92 0 0 1-4.95-2.05l-1.41 1.41A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z" />
+                          <PathIcon Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 7 7 6.92 6.92 0 0 1-4.95-2.05l-1.41 1.41A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z" />
                         </Button>
                         <Button Classes="icon-btn card-action" Command="{Binding CreateTaskCommand}"
                                 IsVisible="{Binding CanCreateTask}" ToolTip.Tip="Aufgabe erstellen"
