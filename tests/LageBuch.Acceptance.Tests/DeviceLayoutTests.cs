@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using LageBuch.App.Shared.Theme;
+using LageBuch.App.Shared.Views;
 
 namespace LageBuch.Acceptance.Tests;
 
@@ -40,6 +41,25 @@ public class DeviceLayoutTests
     [AvaloniaFact]
     public void Without_the_setting_a_button_still_fades() =>
         Assert.Contains(Visit(412, 915, 1.0, Moving, "touch"), m => m.Contains("Button", StringComparison.Ordinal));
+
+    // Android builds the view first; the font size arrives with the view model.
+    [AvaloniaFact]
+    public void A_shell_built_before_the_font_size_is_known_still_lays_out_for_it()
+    {
+        var shell = ShellHarness.ShowHome();
+        var view = new MainView();
+        TypeScale.Apply(Application.Current!, 1.3);
+        try
+        {
+            view.AttachViewModel(shell.Main);
+            Assert.Contains("large-text", view.Classes);
+        }
+        finally
+        {
+            TypeScale.Apply(Application.Current!, 1.0);
+            shell.Window.Close();
+        }
+    }
 
     private static List<string> Visit(double width, double height, double scale, Func<Window, IEnumerable<string>> check, params string[] classes)
     {

@@ -12,7 +12,6 @@ public partial class MainView : UserControl
     public MainView()
     {
         InitializeComponent();
-        Classes.Set("large-text", LayoutBreakpoints.IsLargeText);
 
         // The shell's own width decides the layout. The container queries in the .axaml fold the
         // command bar, at widths of their own (#648); this forwards the phone breakpoint, because
@@ -50,6 +49,10 @@ public partial class MainView : UserControl
         {
             _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         }
+
+        // Here, not in the constructor: Android builds this view before the composition root has
+        // taken the device's font size.
+        Classes.Set("large-text", LayoutBreakpoints.IsLargeText);
 
         DetachPrompt();
         _viewModel = viewModel;
