@@ -36,6 +36,10 @@ namespace LageBuch.Sync;
 [JsonDerivedType(typeof(MoveCommandNodeLabelCommand), "moveCommandNodeLabel")]
 [JsonDerivedType(typeof(AddMapOverlayCommand), "addMapOverlay")]
 [JsonDerivedType(typeof(RemoveMapOverlayCommand), "removeMapOverlay")]
+[JsonDerivedType(typeof(AddMapSignCommand), "addMapSign")]
+[JsonDerivedType(typeof(MoveMapSignCommand), "moveMapSign")]
+[JsonDerivedType(typeof(ChangeMapSignCommand), "changeMapSign")]
+[JsonDerivedType(typeof(RemoveMapSignCommand), "removeMapSign")]
 [JsonDerivedType(typeof(PlaceRoleAssignmentCommand), "placeRoleAssignment")]
 [JsonDerivedType(typeof(EndRoleAssignmentCommand), "endRoleAssignment")]
 [JsonDerivedType(typeof(AdoptFreeTextSectionCommand), "adoptFreeTextSection")]
@@ -212,6 +216,20 @@ public sealed record AddMapOverlayCommand(
     string? Attribution = null) : SyncCommand;
 
 public sealed record RemoveMapOverlayCommand(OperatorDto Operator, Guid OverlayId) : SyncCommand;
+
+// Protocol 50: taktische Zeichen on the Lagekarte (#1079). The host gives the sign its id and time.
+// The key is the sender's; a device whose set lacks it shows the name instead of a drawing.
+public sealed record AddMapSignCommand(
+    OperatorDto Operator, string Key, string Name, double? Latitude, double? Longitude) : SyncCommand;
+
+public sealed record MoveMapSignCommand(OperatorDto Operator, Guid SignId, double? Latitude, double? Longitude) : SyncCommand;
+
+// Null leaves a value as it is. The turn is relative: absolute ones, sent before the first snapshot
+// is back, would overwrite each other.
+public sealed record ChangeMapSignCommand(
+    OperatorDto Operator, Guid SignId, bool? IsSuspected = null, bool? IsAcute = null, int? TurnBy = null) : SyncCommand;
+
+public sealed record RemoveMapSignCommand(OperatorDto Operator, Guid SignId) : SyncCommand;
 
 /// <summary>Places a running Funktion in a node and board slot; a null NodeId is the Einsatzleitung.</summary>
 public sealed record PlaceRoleAssignmentCommand(OperatorDto Operator, Guid AssignmentId, Guid? NodeId, RoleSlot Slot) : SyncCommand;

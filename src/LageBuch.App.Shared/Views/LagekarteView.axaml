@@ -30,7 +30,9 @@
       <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
       <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
     </Style>
-    <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow ScrollViewer#UnitPanelScroll">
+    <!-- Every phone scrolls the panel as a whole: with TAKTISCHE ZEICHEN (#1079) its sections no
+         longer fit the panel's height, and EINHEITEN would be left with none. -->
+    <Style Selector="Panel#WorkspaceRoot.narrow ScrollViewer#UnitPanelScroll">
       <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
     </Style>
     <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow Border#UnitPanel">
@@ -57,6 +59,28 @@
     </Style>
     <Style Selector="Panel#WorkspaceRoot.narrow ScrollViewer#BereitstellungScroll">
       <Setter Property="MaxHeight" Value="96" />
+    </Style>
+    <!-- TAKTISCHE ZEICHEN: every default favourite in view on a desk, two rows on a phone. -->
+    <Style Selector="ScrollViewer#SignScroll">
+      <Setter Property="MaxHeight" Value="196" />
+    </Style>
+    <Style Selector="Panel#WorkspaceRoot.narrow ScrollViewer#SignScroll">
+      <Setter Property="MaxHeight" Value="100" />
+    </Style>
+    <Style Selector="Button.sign-favourite">
+      <Setter Property="Width" Value="43" />
+      <Setter Property="Height" Value="43" />
+      <Setter Property="Padding" Value="1" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector=":is(Control).touch Button.sign-favourite">
+      <Setter Property="MinWidth" Value="{StaticResource ControlHeightTouch}" />
+    </Style>
+    <Style Selector="c|MapSignControl.placed">
+      <Setter Property="Cursor" Value="SizeAll" />
     </Style>
     <!-- A unit's pin: the exact spot it stands on. Small to see past, with a finger-sized grip
          around it (the transparent Panel), so a tablet can still drag it. -->
@@ -339,6 +363,67 @@
           </ScrollViewer>
         </StackPanel>
 
+        <!-- #1079: the favourites among the taktische Zeichen. One tap picks a sign, the next one on
+             the map places it, as with a unit; ALLE ZEICHEN has the whole set and the stars. -->
+        <StackPanel DockPanel.Dock="Bottom" x:Name="SignPanel" Margin="0,10,0,0" Spacing="4" IsVisible="{Binding CanEdit}">
+          <c:LeadTrailPanel LineSpacing="4">
+            <Button x:Name="SignToggle" Classes="ghost" HorizontalAlignment="Left" Padding="0,4"
+                    AutomationProperties.Name="Taktische Zeichen auf- oder zuklappen"
+                    Command="{Binding ToggleSignsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <PathIcon Width="12" Height="12" IsVisible="{Binding !IsSignsExpanded}"
+                          Data="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+                <PathIcon Width="12" Height="12" IsVisible="{Binding IsSignsExpanded}"
+                          Data="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+                <TextBlock Text="TAKTISCHE ZEICHEN" Classes="overline" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="AllSignsButton" Classes="ghost" Content="ALLE …" Padding="8,4"
+                    ToolTip.Tip="Alle Zeichen zeigen und Favoriten wählen"
+                    AutomationProperties.Name="Alle taktischen Zeichen"
+                    Command="{Binding OpenSignPickerCommand}" />
+          </c:LeadTrailPanel>
+          <TextBlock x:Name="NoFavouritesHint" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeSmall}"
+                     Foreground="{DynamicResource TextSecondaryBrush}"
+                     Text="Keine Favoriten. Unter ALLE mit dem Stern wählen.">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="IsSignsExpanded" />
+                <Binding Path="HasNoFavourites" />
+              </MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
+          <ScrollViewer x:Name="SignScroll" IsVisible="{Binding IsSignsExpanded}">
+            <ItemsControl x:Name="FavouriteList" ItemsSource="{Binding Favourites}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="2" LineSpacing="2" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SignTile">
+                  <!-- ReflectionBinding: the command lives on the ItemsControl's DataContext,
+                       object-typed under compiled bindings. -->
+                  <Button Classes="sign-favourite" AutomationProperties.Name="{Binding PlaceLabel}"
+                          Command="{ReflectionBinding $parent[ItemsControl].DataContext.PlaceSignCommand}"
+                          CommandParameter="{Binding}">
+                    <ToolTip.Tip>
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Meaning}" IsVisible="{Binding Meaning, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                   TextWrapping="Wrap" MaxWidth="280" />
+                      </StackPanel>
+                    </ToolTip.Tip>
+                    <Border Classes="sign-plate">
+                      <c:MapSignControl Definition="{Binding Definition}" SymbolSize="34" />
+                    </Border>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </StackPanel>
+
         <!-- #966: the Bereitstellungsräume the Organisation has, placed like a unit. What they are
              called and where they are written down stays the Organisation's: the pencil opens the
              same dialog, and a rename there renames the sign. -->
@@ -501,6 +586,42 @@
                        Angle="{Binding Weather.WindArrowAngle}" />
         </c:MapMarkerPanel>
 
+        <!-- The taktische Zeichen of the Lage (#1079), beneath the units: each on its own spot, dragged
+             and tapped like a pin. -->
+        <ItemsControl x:Name="PlacedSigns" ItemsSource="{Binding PlacedSigns}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate x:DataType="vm:LagekarteViewModel">
+              <c:MapMarkerPanel Center="{Binding Map.Center}" Zoom="{Binding Map.Zoom}" Rotation="{Binding Map.Rotation}" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.Styles>
+            <Style Selector="ItemsControl#PlacedSigns > ContentPresenter" x:DataType="vm:LagekarteMarker">
+              <Setter Property="c:MapMarkerPanel.Position" Value="{Binding Position}" />
+            </Style>
+          </ItemsControl.Styles>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:LagekarteMarker">
+              <!-- ReflectionBinding: the map's turn is on the ItemsControl's DataContext, object-typed
+                   under compiled bindings. -->
+              <c:MapSignControl Classes="placed" Definition="{Binding Sign.Definition}" SignName="{Binding Title}"
+                                IsSuspected="{Binding Sign.IsSuspected}" IsAcute="{Binding Sign.IsAcute}"
+                                Rotation="{Binding Sign.Rotation}"
+                                MapRotation="{ReflectionBinding $parent[ItemsControl].DataContext.Map.Rotation}"
+                                AutomationProperties.Name="{Binding Sign.AutomationName}"
+                                PointerPressed="OnMarkerPressed" PointerMoved="OnMarkerMoved"
+                                PointerReleased="OnMarkerReleased" PointerCaptureLost="OnMarkerCaptureLost">
+                <ToolTip.Tip>
+                  <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Sign.Detail}" IsVisible="{Binding Sign.Detail, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               TextWrapping="Wrap" MaxWidth="280" />
+                  </StackPanel>
+                </ToolTip.Tip>
+              </c:MapSignControl>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
         <!-- The taktische Zeichen, beneath the pins: each stands at its offset from its pin and draws
              its Verbindungsstrich back to it (DV 102 §1.5). A sign never dragged gets a free place
              from the panel, clear of the other signs and of every pin. Dragging one moves only the
@@ -607,9 +728,72 @@
           <Border Classes="map-banner" x:Name="PlacingBanner" IsVisible="{Binding IsPlacing}"
                   BorderBrush="{DynamicResource SignalBrush}">
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBlock Text="{Binding PlacingHint}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="320" />
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding PlacingHint}" TextWrapping="Wrap" MaxWidth="320" />
+                <TextBlock x:Name="PlacingDetail" Text="{Binding PlacingDetail}" TextWrapping="Wrap" MaxWidth="320"
+                           FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource TextSecondaryBrush}"
+                           IsVisible="{Binding PlacingDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
               <Button Classes="ghost" Content="IN KARTENMITTE" Command="{Binding PlaceAtCenterCommand}" />
               <Button Classes="ghost" Content="ABBRECHEN" Command="{Binding CancelPlacingCommand}" />
+            </StackPanel>
+          </Border>
+          <!-- The Bereitstellungsraum's sign, while more than one is not on the map yet. -->
+          <Border Classes="map-banner" x:Name="BereitstellungChoice" Width="280" IsVisible="{Binding IsChoosingBereitstellung}"
+                  BorderBrush="{DynamicResource SignalBrush}">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Welcher Bereitstellungsraum?" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <ScrollViewer MaxHeight="200">
+                <ItemsControl ItemsSource="{Binding BereitstellungChoices}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LagekarteBereitstellungRow">
+                      <!-- ReflectionBinding: the command lives on the ItemsControl's DataContext,
+                           object-typed under compiled bindings. -->
+                      <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                              Content="{Binding Title}" AutomationProperties.Name="{Binding PlaceLabel}"
+                              Command="{ReflectionBinding $parent[ItemsControl].DataContext.PlaceBereitstellungCommand}"
+                              CommandParameter="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <WrapPanel ItemSpacing="4">
+                <Button Content="NEU EINRICHTEN" Command="{Binding CreateBereitstellungCommand}" />
+                <Button Classes="ghost" Content="ABBRECHEN" Command="{Binding CancelPlacingCommand}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+          <!-- A tapped taktisches Zeichen: what a tooltip says on a desk, and what can be done with it. -->
+          <Border Classes="map-banner" x:Name="SignCard" Width="280" IsVisible="{Binding HasSelectedSign}">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding SelectedSign.Name}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="icon-btn" ToolTip.Tip="Schließen"
+                        AutomationProperties.Name="Zeichen schließen" Command="{Binding CloseSignCommand}">
+                  <PathIcon Data="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                </Button>
+              </Grid>
+              <TextBlock x:Name="SignCardDetail" Text="{Binding SelectedSign.Detail}" TextWrapping="Wrap"
+                         FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <StackPanel x:Name="SignHints" IsVisible="{Binding CanHintSign}">
+                <CheckBox x:Name="SuspectedCheckBox" Content="Vermutung (?)"
+                          IsChecked="{Binding SelectedSign.IsSuspected, Mode=OneWay}" Command="{Binding ToggleSuspectedCommand}" />
+                <CheckBox x:Name="AcuteCheckBox" Content="Akute Situation (!)"
+                          IsChecked="{Binding SelectedSign.IsAcute, Mode=OneWay}" Command="{Binding ToggleAcuteCommand}" />
+              </StackPanel>
+              <StackPanel x:Name="SignTurn" Orientation="Horizontal" Spacing="4" IsVisible="{Binding CanTurnSign}">
+                <TextBlock Text="Drehen" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <Button Classes="icon-btn" ToolTip.Tip="Nach links drehen" AutomationProperties.Name="Zeichen nach links drehen"
+                        Command="{Binding TurnSignLeftCommand}">
+                  <PathIcon Data="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
+                </Button>
+                <Button Classes="icon-btn" ToolTip.Tip="Nach rechts drehen" AutomationProperties.Name="Zeichen nach rechts drehen"
+                        Command="{Binding TurnSignRightCommand}">
+                  <PathIcon Data="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z" />
+                </Button>
+              </StackPanel>
+              <Button x:Name="RemoveSignButton" Classes="ghost" HorizontalAlignment="Stretch" Content="VON DER KARTE NEHMEN"
+                      IsVisible="{Binding CanEdit}" Command="{Binding RemoveSignCommand}" />
             </StackPanel>
           </Border>
           <Border Classes="map-banner" x:Name="NoMapBanner" IsVisible="{Binding HasNoMap}">

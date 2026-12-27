@@ -180,7 +180,18 @@ public static class SnapshotMapper
                 o.Attribution)).ToList(),
             Gases: incident.Gases.Select(g => new IncidentGasDto(g.Id, GasDefinitionDto.From(g.Definition))).ToList(),
             DispatchChannel: incident.DispatchChannel,
-            LagefuehrungNodeId: incident.LagefuehrungNodeId);
+            LagefuehrungNodeId: incident.LagefuehrungNodeId,
+            MapSigns: incident.MapSigns.Select(s => new MapSignDto(
+                s.Id,
+                s.Key,
+                s.Name,
+                s.Position.Latitude,
+                s.Position.Longitude,
+                s.PlacedAt,
+                s.PlacedBy,
+                s.IsSuspected,
+                s.IsAcute,
+                s.Rotation)).ToList());
     }
 
     public static Incident FromSnapshot(IncidentSnapshot snapshot)
@@ -331,8 +342,15 @@ public static class SnapshotMapper
                 o.Attribution)),
             snapshot.Gases?.Where(g => g?.Definition is not null).Select(g => new IncidentGas(g.Id, g.Definition.ToDefinition())),
             snapshot.DispatchChannel,
-            snapshot.LagefuehrungNodeId);
+            snapshot.LagefuehrungNodeId,
+            (snapshot.MapSigns ?? []).Select(ToSign).OfType<MapSign>());
     }
+
+    // A sign without a place on the globe is dropped, as it is from a file.
+    private static MapSign? ToSign(MapSignDto? s) =>
+        s is not null && GeoPoint.TryCreate(s.Latitude, s.Longitude) is { } position
+            ? MapSign.Rehydrate(s.Id, s.Key, s.Name, position, s.PlacedAt, s.PlacedBy, s.IsSuspected, s.IsAcute, s.Rotation)
+            : null;
 
     private static ScbaTruppDto ToDto(AtemschutzTrupp t) => new(
         t.Id,

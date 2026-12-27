@@ -458,7 +458,16 @@ public class VersionHandshakeTests
     {
         // 49's editJournalEntry carries the entry's Von and An; a client at 48 would send none,
         // which a host at 49 reads as cleared: a 48 and a 49 must not connect.
-        Assert.Equal(49, SyncProtocol.ProtocolVersion);
-        Assert.Equal(49, SyncProtocol.MinimumProtocolVersion);
+        Assert.InRange(SyncProtocol.ProtocolVersion, 49, int.MaxValue);
+        Assert.InRange(SyncProtocol.MinimumProtocolVersion, 49, int.MaxValue);
+    }
+
+    [Fact]
+    public void Taktische_Zeichen_raise_the_protocol_and_the_floor_to_fifty()
+    {
+        // 50 lets a client send addMapSign and its siblings (#1079), which a host at 49 does not
+        // know: a 49 and a 50 must not connect.
+        Assert.Equal(50, SyncProtocol.ProtocolVersion);
+        Assert.Equal(50, SyncProtocol.MinimumProtocolVersion);
     }
 }

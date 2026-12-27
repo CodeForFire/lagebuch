@@ -1,0 +1,55 @@
+# Taktische Zeichen on the Lagekarte
+
+How the signs of the Lagekarte are made, and how to add one (#1079).
+
+## Reference
+
+The signs follow the BBK's *Taktische Zeichen im Bevölkerungsschutz –
+Empfehlungen zur Einführung einer FwDV 102/DV 102*, May 2024,
+ISBN 978-3-949117-29-9. The number each one has there is the `Reference` of its
+catalogue entry.
+
+**No BBK file may enter this repository or the app**: not the original, not
+converted, not traced. The BBK's files may not be passed on under this
+project's MIT licence. Every sign is drawn anew: look at the printed sign, then
+write its shapes by hand. Do not extract path data from the PDF, and do not
+commit a copy or a screenshot of the Empfehlungen, in a pull request's body
+either.
+
+The vehicles' own signs are something else: `TacticalSignControl` draws them
+after the CC0 set [jonas-koeritz/Taktische-Zeichen](https://github.com/jonas-koeritz/Taktische-Zeichen).
+
+## How a sign is stored
+
+An Einsatz stores a sign's **key** and its **name**, never a reference into the
+catalogue. A build that does not know a key shows a white plate with the stored
+name. Adding signs therefore needs no migration and no new protocol version.
+For the same reason a key, once released, is never renamed or used for another
+sign.
+
+## Adding a sign
+
+1. Add an entry to `SignCatalogue.All`
+   (`src/LageBuch.AppLogic/Services/Map/Signs/SignCatalogue.cs`):
+   - **Key**: our own slug, `a-z`, `0-9` and hyphens. Not the BBK number, which
+     may change with the next edition.
+   - **Name** and, where the name alone can be misread, a **meaning**:
+     *Gesperrt* means "Für Einsatzkräfte befahrbar".
+   - **Category**: a new one also needs its label in `SignCatalogue.Label`.
+   - **Parts**: shapes and short texts on a grid of 256 × 256, with the spot on
+     the map at its middle (128, 128). Reuse the shared outlines, such as the
+     Gefahr's triangle. Give every closed shape a fill, so that the map does
+     not show through.
+2. Decide whether it follows a road (`IsRotatable`) and whether "?" and "!" may
+   stand in front of it (`TakesHints`).
+3. Render the sheet and hold it beside the Empfehlungen:
+
+   ```bash
+   make test PROJECT=tests/LageBuch.Acceptance.Tests FILTER=FullyQualifiedName~MapSignRenderTests
+   ```
+
+   It is `taktische-zeichen-blatt.png` in the test output's `screenshots`
+   folder. Attach it to the pull request.
+
+The default favourites are `SignCatalogue.DefaultFavourites`. They apply only to
+a device that has not changed its own.

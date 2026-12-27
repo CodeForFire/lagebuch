@@ -275,6 +275,73 @@ public class LagekarteSyncTests
         Assert.Equal("BR Nord", copy.Name);
     }
 
+    [Fact]
+    public void A_sign_placed_moved_changed_and_removed_on_a_client_follows_on_the_host()
+    {
+        var (incident, clock) = NewIncident();
+
+        ApplyOverWire(new AddMapSignCommand(Peer, "gesperrt", "Gesperrt", 48.1785, 11.2555), incident, clock);
+        var sign = Assert.Single(incident.MapSigns);
+        Assert.Equal(("gesperrt", "Gesperrt", "Bauer (FFB 3)", clock.Now), (sign.Key, sign.Name, sign.PlacedBy, sign.PlacedAt));
+
+        ApplyOverWire(new MoveMapSignCommand(Peer, sign.Id, 48.17633, 11.25881), incident, clock);
+        ApplyOverWire(new ChangeMapSignCommand(Peer, sign.Id, IsSuspected: true), incident, clock);
+        ApplyOverWire(new ChangeMapSignCommand(Peer, sign.Id, TurnBy: 15), incident, clock);
+        ApplyOverWire(new ChangeMapSignCommand(Peer, sign.Id, TurnBy: 15), incident, clock);
+        var changed = Assert.Single(incident.MapSigns);
+        Assert.Equal(
+            (new GeoPoint(48.17633, 11.25881), true, false, 30),
+            (changed.Position, changed.IsSuspected, changed.IsAcute, changed.Rotation));
+
+        ApplyOverWire(new RemoveMapSignCommand(Peer, sign.Id), incident, clock);
+        Assert.Empty(incident.MapSigns);
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(48.1, null)]
+    [InlineData(95.0, 11.2)]
+    [InlineData(48.1, double.NaN)]
+    public void A_sign_without_a_place_on_the_globe_is_refused(double? lat, double? lon)
+    {
+        var (incident, clock) = NewIncident();
+        var sign = incident.AddMapSign(clock, new SessionOperator("Host", "FFB 1"), "gesperrt", "Gesperrt", new GeoPoint(48.1785, 11.2555));
+
+        Assert.Throws<ArgumentException>(() => CommandApplier.Apply(new AddMapSignCommand(Peer, "gefahr", "Gefahr", lat, lon), incident, clock));
+        Assert.Throws<ArgumentException>(() => CommandApplier.Apply(new MoveMapSignCommand(Peer, sign.Id, lat, lon), incident, clock));
+
+        Assert.Same(sign, Assert.Single(incident.MapSigns));
+    }
+
+    [Fact]
+    public void A_joining_client_sees_every_sign_as_the_host_has_it()
+    {
+        var (incident, clock) = NewIncident();
+        var op = new SessionOperator("Host", "FFB 1");
+        var sign = incident.AddMapSign(clock, op, "einbahnstrasse", "Einbahnstraßenregelung", new GeoPoint(48.1785, 11.2555));
+        incident.ChangeMapSign(clock, op, sign.Id, isSuspected: true, isAcute: true, turnBy: 45);
+        incident.AddMapSign(clock, op, "neues-zeichen", "Neues Zeichen", new GeoPoint(48.17633, 11.25881));
+
+        var json = SyncJson.Serialize(SnapshotMapper.ToSnapshot(incident));
+        var copy = SnapshotMapper.FromSnapshot(SyncJson.Deserialize<IncidentSnapshot>(json));
+
+        Assert.Equal(incident.MapSigns, copy.MapSigns);
+    }
+
+    [Fact]
+    public void A_snapshot_from_a_hostile_host_with_a_sign_off_the_globe_costs_only_that_sign()
+    {
+        var (incident, clock) = NewIncident();
+        var op = new SessionOperator("Host", "FFB 1");
+        incident.AddMapSign(clock, op, "gesperrt", "Gesperrt", new GeoPoint(48.1785, 11.2555));
+        var snapshot = SnapshotMapper.ToSnapshot(incident);
+        Assert.NotNull(snapshot.MapSigns);
+        var good = snapshot.MapSigns[0];
+        snapshot = snapshot with { MapSigns = [good, good with { Id = Guid.NewGuid(), Latitude = 95 }, good] };
+
+        Assert.Equal(incident.MapSigns, SnapshotMapper.FromSnapshot(snapshot).MapSigns);
+    }
+
     private static (Incident Incident, FixedClock Clock) NewIncident()
     {
         var clock = new FixedClock();

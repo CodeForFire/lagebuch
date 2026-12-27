@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.Services.Map;
+using LageBuch.AppLogic.Services.Map.Signs;
 using LageBuch.AppLogic.Services.Weather;
 using LageBuch.Domain;
 using LageBuch.Domain.Time;
@@ -36,6 +37,7 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
     private readonly AlarmMute? _alarmMute;
     private readonly IRegionPackLibrary? _mapPacks;
     private readonly MapNightMode? _mapNightMode;
+    private readonly SignFavourites? _signFavourites;
     private readonly IWeatherSource? _weather;
     private readonly LdbvImageryClient? _luftbild;
     private readonly IIncidentHostController _hostController;
@@ -61,11 +63,12 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
     private readonly Dictionary<Guid, ChecklistViewModel> _checklists = new();
     private bool _disposed;
 
-    public IncidentWorkspaceViewModel(IIncidentSession session, IClock clock, ITicker ticker, MasterDataSet masterData, IFileDialogService dialogs, IAlarmService alarm, IIncidentHostController hostController, IIncidentPdfExporter? pdfExporter = null, ILastPdfExportStore? lastPdfExport = null, IIncidentStore? store = null, IUiDispatcher? uiDispatcher = null, string? remoteHost = null, IMailComposer? mailComposer = null, AlarmMute? alarmMute = null, IRegionPackLibrary? mapPacks = null, MapNightMode? mapNightMode = null, IWeatherSource? weather = null, LdbvImageryClient? luftbild = null)
+    public IncidentWorkspaceViewModel(IIncidentSession session, IClock clock, ITicker ticker, MasterDataSet masterData, IFileDialogService dialogs, IAlarmService alarm, IIncidentHostController hostController, IIncidentPdfExporter? pdfExporter = null, ILastPdfExportStore? lastPdfExport = null, IIncidentStore? store = null, IUiDispatcher? uiDispatcher = null, string? remoteHost = null, IMailComposer? mailComposer = null, AlarmMute? alarmMute = null, IRegionPackLibrary? mapPacks = null, MapNightMode? mapNightMode = null, IWeatherSource? weather = null, LdbvImageryClient? luftbild = null, SignFavourites? signFavourites = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         _mapPacks = mapPacks;
         _mapNightMode = mapNightMode;
+        _signFavourites = signFavourites;
         _weather = weather;
         _luftbild = luftbild;
         _session = session;
@@ -189,6 +192,7 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
         // Withdrawn first, so whoever reacts to the banner never sees it beside the offer.
         CloseUndoNotice();
         CommandRejected = $"Änderung nicht übernommen: {reason}";
+        Lagekarte.ChangeRefused();
 
         // Stryker restore all
     }
@@ -323,6 +327,10 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
     [ObservableProperty]
     private CommandNodeDialogViewModel? _pendingCommandNodeDialog;
 
+    /// <summary>ALLE ZEICHEN over the Lagekarte (#1079); null while closed.</summary>
+    [ObservableProperty]
+    private SignPickerViewModel? _pendingSignPicker;
+
     // The dialog behind the Führung board's Leitstelle badge, its channel (#926); null while closed.
     [ObservableProperty]
     private DispatchChannelDialogViewModel? _pendingDispatchChannelDialog;
@@ -420,6 +428,31 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
     {
         dialog.Closed += (_, _) => PendingCommandNodeDialog = null;
         PendingCommandNodeDialog = dialog;
+    }
+
+    private void OpenSignPicker(SignPickerViewModel picker)
+    {
+        picker.Closed += (_, _) => PendingSignPicker = null;
+        PendingSignPicker = picker;
+    }
+
+    // The Bereitstellungsraum's sign, with none left to place: the Organisation's own command sets
+    // one up, and the map learns its name once it is saved.
+    private void CreateBereitstellung(Action<string> created)
+    {
+        Leadership.AddBereitstellungCommand.Execute(null);
+        if (PendingCommandNodeDialog is not { } dialog)
+        {
+            return;
+        }
+
+        dialog.Closed += (_, _) =>
+        {
+            if (dialog.CreatedName is { } name)
+            {
+                created(name);
+            }
+        };
     }
 
     private void OpenDispatchChannelDialog(DispatchChannelDialogViewModel dialog)
@@ -798,7 +831,7 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
     private bool IsOverlayOpen =>
         PendingPrompt is not null || PendingConfirm is not null || PendingTaskDialog is not null
         || PendingPdfExportOptions is not null || PendingIncidentDataDialog is not null
-        || PendingSpellingHelper is not null
+        || PendingSpellingHelper is not null || PendingSignPicker is not null
         || PendingCommandNodeDialog is not null || PendingDispatchChannelDialog is not null
         || PendingLeadershipPersonDialog is not null
         || PendingRoleAssignmentDialog is not null;
@@ -1189,7 +1222,10 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
             _weather,
             _clock,
             _luftbild,
-            nodeId => OpenCommandNodeDialog(CommandNodeDialogViewModel.ForEdit(_session, _masterData, nodeId, OnChanged)))
+            nodeId => OpenCommandNodeDialog(CommandNodeDialogViewModel.ForEdit(_session, _masterData, nodeId, OnChanged)),
+            _signFavourites,
+            OpenSignPicker,
+            CreateBereitstellung)
         {
             IsPanelOpen = mapPanelOpen,
         };

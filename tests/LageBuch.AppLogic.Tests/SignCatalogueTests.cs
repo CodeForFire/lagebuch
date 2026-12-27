@@ -1,0 +1,68 @@
+using LageBuch.AppLogic.Services.Map.Signs;
+using LageBuch.Domain.Map;
+
+namespace LageBuch.AppLogic.Tests;
+
+public class SignCatalogueTests
+{
+    [Fact]
+    public void Every_sign_has_a_key_of_its_own_that_an_Einsatz_can_store()
+    {
+        Assert.Equal(SignCatalogue.All.Count, SignCatalogue.All.Select(s => s.Key).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(SignCatalogue.All, s =>
+        {
+            Assert.Matches("^[a-z0-9]+(-[a-z0-9]+)*$", s.Key);
+            Assert.InRange(s.Key.Length, 1, MapSign.MaxKeyLength);
+            Assert.InRange(s.Name.Length, 1, MapSign.MaxNameLength);
+            Assert.NotEmpty(s.Reference);
+            Assert.NotEmpty(s.Parts);
+        });
+    }
+
+    [Fact]
+    public void The_default_favourites_are_the_twenty_three_signs_asked_for()
+    {
+        Assert.Equal(23, SignCatalogue.DefaultFavourites.Distinct(StringComparer.Ordinal).Count());
+        Assert.All(SignCatalogue.DefaultFavourites, key => Assert.NotNull(SignCatalogue.Find(key)));
+    }
+
+    [Fact]
+    public void Every_sign_is_found_by_its_name()
+    {
+        Assert.All(SignCatalogue.All, s => Assert.Contains(s, SignCatalogue.Search(s.Name)));
+    }
+
+    [Theory]
+    [InlineData("brand", new[] { "entstehungsbrand", "fortentwickelter-brand", "vollbrand" })]
+    [InlineData("MINERALOL", new[] { "gefahr-mineraloel" })]
+    [InlineData("einsatzkräfte befahrbar", new[] { "gesperrt", "nicht-befahrbar" })]
+    [InlineData("5.8.9.2", new[] { "einbahnstrasse" })]
+    [InlineData("gibtesnicht", new string[0])]
+    public void The_search_reads_name_meaning_and_number_whatever_case_or_umlaut(string query, string[] keys)
+    {
+        Assert.Equal(keys, SignCatalogue.Search(query).Select(s => s.Key));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("  ")]
+    public void A_blank_search_finds_every_sign(string? query)
+    {
+        Assert.Equal(SignCatalogue.All, SignCatalogue.Search(query));
+    }
+
+    [Fact]
+    public void Only_the_signs_for_Zu_und_Abwege_can_be_turned()
+    {
+        Assert.Equal(
+            ["gesperrt", "einbahnstrasse", "schwierig-befahrbar", "nicht-befahrbar"],
+            SignCatalogue.All.Where(s => s.IsRotatable).Select(s => s.Key));
+    }
+
+    [Fact]
+    public void Every_group_has_a_label()
+    {
+        Assert.All(Enum.GetValues<SignCategory>(), c => Assert.NotEmpty(SignCatalogue.Label(c)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SignCatalogue.Label((SignCategory)99));
+    }
+}

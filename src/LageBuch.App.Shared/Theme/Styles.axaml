@@ -439,6 +439,20 @@
     <Setter Property="Background" Value="{DynamicResource GhostHoverBrush}" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
+  <!-- A taktisches Zeichen to choose (#1079), beside the Lagekarte and in its picker. -->
+  <Style Selector="Border.sign-plate">
+    <Setter Property="Background" Value="{DynamicResource SignTileBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource RadiusSm}" />
+  </Style>
+  <!-- What a sign means, spelled out where there is no pointer to hover with. -->
+  <Style Selector="TextBlock.sign-meaning">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=":is(Control).touch TextBlock.sign-meaning">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
   <Style Selector="Button.icon-btn PathIcon">
     <Setter Property="Width" Value="14" />
     <Setter Property="Height" Value="14" />

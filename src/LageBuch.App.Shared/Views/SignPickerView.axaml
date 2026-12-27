@@ -1,0 +1,161 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:LageBuch.AppLogic.ViewModels;assembly=LageBuch.AppLogic"
+             xmlns:c="clr-namespace:LageBuch.App.Shared.Controls"
+             xmlns:b="clr-namespace:LageBuch.App.Shared.Behaviors"
+             x:Class="LageBuch.App.Shared.Views.SignPickerView"
+             x:DataType="vm:SignPickerViewModel">
+  <!-- ALLE ZEICHEN over the Lagekarte (#1079). The groups stand beside the signs on a desk and
+       become a drop-down above them on a phone, keyed off the workspace's "narrow" class. -->
+  <UserControl.Styles>
+    <Style Selector="ListBox#CategoryList">
+      <Setter Property="Width" Value="230" />
+    </Style>
+    <Style Selector="ComboBox#CategoryPicker">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Panel#WorkspaceRoot.narrow ListBox#CategoryList">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Panel#WorkspaceRoot.narrow ComboBox#CategoryPicker">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Panel.sign-tile">
+      <Setter Property="Width" Value="140" />
+    </Style>
+    <Style Selector="Panel#WorkspaceRoot.narrow Panel.sign-tile">
+      <Setter Property="Width" Value="156" />
+    </Style>
+    <!-- A style, because a value set in the tile's template loses to Button.icon-btn's own. -->
+    <Style Selector="Button.icon-btn PathIcon.favourite">
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.sign-name">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+    </Style>
+    <Style Selector="TextBlock.sign-meaning">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.sign-choice">
+      <Setter Property="Height" Value="NaN" />
+      <Setter Property="Padding" Value="2,10" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Background="{DynamicResource ScrimBrush}" Padding="16" b:Overlay.CancelCommand="{Binding CloseCommand}"
+          b:Overlay.InitialFocus="{Binding #SignQueryBox}">
+    <Border x:Name="SignPickerCard" MaxWidth="1050" MaxHeight="760"
+            VerticalAlignment="Center" HorizontalAlignment="Stretch"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
+            CornerRadius="{StaticResource RadiusLg}"
+            BoxShadow="{StaticResource OverlayShadow}">
+      <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <Border Height="4" Background="{DynamicResource SignalGradientBrush}" CornerRadius="12,12,0,0" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="20,16,12,10">
+          <TextBlock Text="TAKTISCHE ZEICHEN" Classes="display" FontSize="{DynamicResource FontSizeLarge}"
+                     TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="1" x:Name="CloseSignPickerButton" Classes="icon-btn" ToolTip.Tip="Schließen"
+                  AutomationProperties.Name="Taktische Zeichen schließen" Command="{Binding CloseCommand}">
+            <PathIcon Data="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+          </Button>
+        </Grid>
+        <StackPanel Grid.Row="2" Margin="20,0,20,10" Spacing="8">
+          <TextBox x:Name="SignQueryBox" Text="{Binding Query}" PlaceholderText="Zeichen suchen, z. B. Brand"
+                   AutomationProperties.Name="Zeichen suchen" />
+          <ComboBox x:Name="CategoryPicker" HorizontalAlignment="Stretch" AutomationProperties.Name="Gruppe"
+                    ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SignPickerCategory">
+                <TextBlock Text="{Binding AutomationName}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <DockPanel Grid.Row="3" Margin="20,0,20,0">
+          <ListBox x:Name="CategoryList" DockPanel.Dock="Left" Margin="0,0,16,0" Background="Transparent"
+                   AutomationProperties.Name="Gruppen"
+                   ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem" x:DataType="vm:SignPickerCategory">
+                <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SignPickerCategory">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Text="{Binding Count}" Margin="8,0,0,0"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock DockPanel.Dock="Top" x:Name="SignHeading" Text="{Binding Heading}" Classes="overline" Margin="0,0,0,8" />
+          <TextBlock DockPanel.Dock="Top" x:Name="SignEmptyHint" Text="{Binding EmptyHint}" TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextSecondaryBrush}"
+                     IsVisible="{Binding EmptyHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <ScrollViewer x:Name="SignTilesScroll">
+            <ItemsControl x:Name="SignTiles" ItemsSource="{Binding Signs}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SignTile">
+                  <!-- ReflectionBinding: the commands live on the ItemsControl's DataContext,
+                       object-typed under compiled bindings. -->
+                  <Panel Classes="sign-tile">
+                    <Button Classes="sign-choice" AutomationProperties.Name="{Binding PlaceLabel}"
+                            Command="{ReflectionBinding $parent[ItemsControl].DataContext.PickCommand}"
+                            CommandParameter="{Binding}">
+                      <ToolTip.Tip>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Meaning}" IsVisible="{Binding Meaning, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                     TextWrapping="Wrap" MaxWidth="280" />
+                        </StackPanel>
+                      </ToolTip.Tip>
+                      <StackPanel Spacing="6">
+                        <Border Classes="sign-plate" Width="60" Height="60" HorizontalAlignment="Center">
+                          <c:MapSignControl Definition="{Binding Definition}" SymbolSize="50" />
+                        </Border>
+                        <TextBlock Classes="sign-name" Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" />
+                        <Panel IsVisible="{Binding HasMeaning}">
+                          <TextBlock Classes="sign-meaning" Text="{Binding Meaning}" TextWrapping="Wrap" TextAlignment="Center" />
+                        </Panel>
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="icon-btn" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            ToolTip.Tip="{Binding StarTip}" AutomationProperties.Name="{Binding StarLabel}"
+                            Command="{ReflectionBinding $parent[ItemsControl].DataContext.ToggleFavouriteCommand}"
+                            CommandParameter="{Binding}">
+                      <Panel>
+                        <PathIcon IsVisible="{Binding IsFavourite}" Classes="favourite" Data="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                        <PathIcon IsVisible="{Binding !IsFavourite}" Data="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z" />
+                      </Panel>
+                    </Button>
+                  </Panel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+        <StackPanel Grid.Row="4" Margin="20,10,20,16" Spacing="2">
+          <TextBlock x:Name="SignPickerError" Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}"
+                     IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Text="Zeichen antippen und auf der Karte setzen. Der Stern legt es zu den Favoriten." TextWrapping="Wrap"
+                     FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource TextSecondaryBrush}" />
+          <TextBlock Text="Neu gezeichnet nach den Empfehlungen für eine FwDV 102/DV 102 (BBK, 2024)." TextWrapping="Wrap"
+                     FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource TextSecondaryBrush}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Border>
+</UserControl>

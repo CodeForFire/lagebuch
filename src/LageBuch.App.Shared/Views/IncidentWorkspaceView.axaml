@@ -1139,6 +1139,10 @@
     <ContentControl Content="{Binding PendingSpellingHelper}"
                     IsVisible="{Binding PendingSpellingHelper, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
+    <!-- ALLE ZEICHEN overlay, opened from the Lagekarte (#1079) -->
+    <ContentControl Content="{Binding PendingSignPicker}"
+                    IsVisible="{Binding PendingSignPicker, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
     <!-- PDF export section-selection overlay (#262) -->
     <ContentControl Content="{Binding PendingPdfExportOptions}"
                     IsVisible="{Binding PendingPdfExportOptions, Converter={x:Static ObjectConverters.IsNotNull}}" />

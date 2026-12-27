@@ -97,7 +97,22 @@ public sealed record IncidentSnapshot(
     // A snapshot without them reads as no channel and the Feuerwehr in the lead; an id naming no
     // live partner reads as the Feuerwehr too.
     string? DispatchChannel = null,
-    Guid? LagefuehrungNodeId = null);
+    Guid? LagefuehrungNodeId = null,
+
+    // Protocol 50 (#1079): the taktische Zeichen on the Lagekarte. Absent reads as none.
+    IReadOnlyList<MapSignDto>? MapSigns = null);
+
+public sealed record MapSignDto(
+    Guid Id,
+    string? Key,
+    string? Name,
+    double Latitude,
+    double Longitude,
+    DateTimeOffset PlacedAt,
+    string? PlacedBy,
+    bool IsSuspected = false,
+    bool IsAcute = false,
+    int Rotation = 0);
 
 public sealed record MapOverlayDto(
     Guid Id,

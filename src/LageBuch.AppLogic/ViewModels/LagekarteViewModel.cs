@@ -3,10 +3,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.Services.Map;
+using LageBuch.AppLogic.Services.Map.Signs;
 using LageBuch.AppLogic.Services.Weather;
 using LageBuch.Domain;
 using LageBuch.Domain.Etb;
 using LageBuch.Domain.Leadership;
+using LageBuch.Domain.Map;
 using LageBuch.Domain.Time;
 using LageBuch.Domain.ValueObjects;
 using LageBuch.Persistence.Map;
@@ -23,6 +25,7 @@ namespace LageBuch.AppLogic.ViewModels;
 /// the Hydranten drawn over the map and the addresses an Einsatzort can be found by, offline.
 /// The Bereitstellungsräume come from the Organisation (#966): the map keeps only where each one
 /// stands, and shows its name and opens its details from the node, so they are edited in one place.
+/// The taktische Zeichen (#1079) say what the Lage is: each stands on its spot, and a tap opens its card.
 /// </summary>
 public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware, IDisposable
 {
@@ -31,6 +34,9 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
 
     /// <summary>The most address hits listed; a longer list is a query that needs another word.</summary>
     public const int MaxAddressHits = 20;
+
+    /// <summary>How far one tap turns a sign that follows a road.</summary>
+    public const int SignTurnDegrees = 15;
 
     private const double MarkerTapSlop = 6;
 
@@ -43,6 +49,9 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     private readonly MapNightMode _nightMode;
     private readonly Action<string, string, Action>? _requestConfirm;
     private readonly Action<Guid>? _editCommandNode;
+    private readonly SignFavourites _signFavourites;
+    private readonly Action<SignPickerViewModel>? _openSignPicker;
+    private readonly Action<Action<string>>? _createBereitstellung;
     private IReadOnlyList<InstalledRegionPack> _packs = [];
 
     // Screen coordinates stay independent of the view's UI toolkit.
@@ -50,6 +59,10 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     private (double X, double Y) _markerPressedAt;
     private (double X, double Y) _markerGrabbedOffset;
     private bool _markerMoved;
+
+    // A Bereitstellungsraum just created from the Zeichen: its name, and the ones there were before
+    // it. A joined device only has it once the host answers, so Refresh picks it up when it arrives.
+    private (string Name, HashSet<Guid> Known)? _awaitedBereitstellung;
 
     private LagekarteMarker? _draggedSign;
     private (double X, double Y) _signPressedAt;
@@ -69,7 +82,10 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         IWeatherSource? weather = null,
         IClock? clock = null,
         LdbvImageryClient? luftbild = null,
-        Action<Guid>? editCommandNode = null)
+        Action<Guid>? editCommandNode = null,
+        SignFavourites? signFavourites = null,
+        Action<SignPickerViewModel>? openSignPicker = null,
+        Action<Action<string>>? createBereitstellung = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(onChanged);
@@ -77,6 +93,10 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         _onChanged = onChanged;
         _requestConfirm = requestConfirm;
         _editCommandNode = editCommandNode;
+        _signFavourites = signFavourites ?? new SignFavourites();
+        _openSignPicker = openSignPicker;
+        _createBereitstellung = createBereitstellung;
+        ShowFavourites();
         IsReadOnly = session.IsReadOnly;
         _library = mapPacks;
         _nightMode = nightMode ?? new MapNightMode();
@@ -124,6 +144,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
 
         _session.Changed += Refresh;
         _nightMode.Changed += OnNightModeChanged;
+        _signFavourites.Changed += OnFavouritesChanged;
         Map.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(MapViewport.Attribution))
@@ -144,6 +165,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     {
         _session.Changed -= Refresh;
         _nightMode.Changed -= OnNightModeChanged;
+        _signFavourites.Changed -= OnFavouritesChanged;
     }
 
     public MapViewport Map { get; } = new();
@@ -188,6 +210,39 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     /// them at each one's offset and tied back with a Verbindungsstrich (DV 102 §1.5).
     /// </summary>
     public ObservableCollection<LagekarteMarker> Signs { get; } = new();
+
+    /// <summary>The taktische Zeichen on the map (#1079), each on its own spot, without a pin.</summary>
+    public ObservableCollection<LagekarteMarker> PlacedSigns { get; } = new();
+
+    /// <summary>The device's favourites beside the map: one tap picks a sign, the next places it.</summary>
+    public ObservableCollection<SignTile> Favourites { get; } = new();
+
+    public bool HasNoFavourites => Favourites.Count == 0;
+
+    /// <summary>Whether the favourites are unfolded, which on a desk they are from the start.</summary>
+    [ObservableProperty]
+    private bool _isSignsExpanded = true;
+
+    /// <summary>The card of the sign last tapped on the map; null while none is open.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedSign))]
+    [NotifyPropertyChangedFor(nameof(CanTurnSign))]
+    [NotifyPropertyChangedFor(nameof(CanHintSign))]
+    private SignCard? _selectedSign;
+
+    public bool HasSelectedSign => SelectedSign is not null;
+
+    public bool CanTurnSign => CanEdit && SelectedSign is { IsRotatable: true };
+
+    public bool CanHintSign => CanEdit && SelectedSign is { TakesHints: true };
+
+    /// <summary>
+    /// The Bereitstellungsräume not on the map yet, while their sign asks which one it means; empty
+    /// otherwise.
+    /// </summary>
+    public ObservableCollection<LagekarteBereitstellungRow> BereitstellungChoices { get; } = new();
+
+    public bool IsChoosingBereitstellung => BereitstellungChoices.Count > 0;
 
     public bool IsReadOnly { get; }
 
@@ -481,6 +536,9 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     [RelayCommand]
     private void ToggleFullScreen() => IsFullScreen = !IsFullScreen;
 
+    // On a phone the panel is low: the favourites start folded there and leave EINHEITEN its room.
+    partial void OnIsNarrowChanged(bool value) => IsSignsExpanded = !value;
+
     [ObservableProperty]
     private string? _actionError;
 
@@ -488,11 +546,201 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPlacing))]
     [NotifyPropertyChangedFor(nameof(PlacingHint))]
+    [NotifyPropertyChangedFor(nameof(PlacingDetail))]
     private LagekarteTarget? _placing;
 
     public bool IsPlacing => Placing is not null;
 
     public string? PlacingHint => Placing is { } target ? $"Auf die Karte tippen: {target.Label} platzieren" : null;
+
+    /// <summary>What the picked sign means, for a device that cannot hover over it.</summary>
+    public string? PlacingDetail => Placing?.Detail;
+
+    [RelayCommand]
+    private void ToggleSigns() => IsSignsExpanded = !IsSignsExpanded;
+
+    /// <summary>ALLE ZEICHEN: the whole set, to place from and to choose the favourites in.</summary>
+    [RelayCommand]
+    private void OpenSignPicker() => _openSignPicker?.Invoke(new SignPickerViewModel(_signFavourites, PickSign));
+
+    [RelayCommand]
+    private void PlaceSign(SignTile? tile)
+    {
+        if (tile is not null)
+        {
+            PickSign(tile.Definition);
+        }
+    }
+
+    private void PickSign(SignDefinition sign)
+    {
+        if (!CanEdit)
+        {
+            return;
+        }
+
+        if (sign.Key == SignCatalogue.BereitstellungsraumKey)
+        {
+            PickBereitstellung();
+            return;
+        }
+
+        Pick(new LagekarteTarget(null, sign.Name, SignKey: sign.Key, Detail: sign.Meaning));
+    }
+
+    // The Bereitstellungsraum's sign stands for one of the Organisation's (#966): the only one not
+    // on the map yet, the one chosen of several, or a new one set up in the Organisation's own dialog.
+    private void PickBereitstellung()
+    {
+        CancelPlacing();
+        ActionError = null;
+        var open = Bereitstellungen.Where(b => !b.IsPlaced).ToList();
+        switch (open.Count)
+        {
+            case 0:
+                CreateBereitstellung();
+                break;
+            case 1:
+                PlaceBereitstellung(open[0]);
+                break;
+            default:
+                ShowBereitstellungChoices(open);
+                break;
+        }
+    }
+
+    [RelayCommand]
+    private void CreateBereitstellung()
+    {
+        CancelPlacing();
+        if (!CanEdit)
+        {
+            return;
+        }
+
+        if (_createBereitstellung is null)
+        {
+            ActionError = "Kein freier Bereitstellungsraum. Unter ORGANISATION einrichten.";
+            return;
+        }
+
+        var known = Bereitstellungen.Select(b => b.NodeId).ToHashSet();
+        _createBereitstellung(name =>
+        {
+            _awaitedBereitstellung = (name, known);
+            PickAwaitedBereitstellung();
+        });
+    }
+
+    private void PickAwaitedBereitstellung()
+    {
+        if (Placing is null
+            && _awaitedBereitstellung is { } awaited
+            && Bereitstellungen.FirstOrDefault(b => !awaited.Known.Contains(b.NodeId) && !b.IsPlaced && b.Title == awaited.Name) is { } created)
+        {
+            var awaitedStill = _awaitedBereitstellung;
+            PlaceBereitstellung(created);
+
+            // Kept while it is picked: the refusal can arrive after another device's room of that name.
+            _awaitedBereitstellung = awaitedStill;
+        }
+    }
+
+    private void ShowBereitstellungChoices(IReadOnlyList<LagekarteBereitstellungRow> choices)
+    {
+        BereitstellungChoices.Clear();
+        foreach (var choice in choices)
+        {
+            BereitstellungChoices.Add(choice);
+        }
+
+        OnPropertyChanged(nameof(IsChoosingBereitstellung));
+    }
+
+    [RelayCommand]
+    private void ToggleSuspected() => MarkSelectedSign(isSuspected: !(SelectedSign?.IsSuspected ?? false));
+
+    [RelayCommand]
+    private void ToggleAcute() => MarkSelectedSign(isAcute: !(SelectedSign?.IsAcute ?? false));
+
+    [RelayCommand]
+    private void TurnSignLeft() => TurnSelectedSign(-SignTurnDegrees);
+
+    [RelayCommand]
+    private void TurnSignRight() => TurnSelectedSign(SignTurnDegrees);
+
+    private void TurnSelectedSign(int degrees)
+    {
+        if (SelectedSign is { } sign && CanEdit)
+        {
+            Run(() => _session.ChangeMapSign(sign.SignId, turnBy: degrees));
+        }
+    }
+
+    private void MarkSelectedSign(bool? isSuspected = null, bool? isAcute = null)
+    {
+        if (SelectedSign is not { } sign || !CanEdit)
+        {
+            return;
+        }
+
+        // On a joined device the sign only changes with the host's answer. The card says already what
+        // was asked for, or a second tap before that would ask for the same again.
+        if (Run(() => _session.ChangeMapSign(sign.SignId, isSuspected, isAcute)) && ReferenceEquals(SelectedSign, sign))
+        {
+            SelectedSign = sign.Marked(isSuspected, isAcute);
+        }
+    }
+
+    /// <summary>
+    /// The host refused a change of this joined device. The card goes back to what the Einsatz says,
+    /// and a Bereitstellungsraum that was not set up is no longer waited for: one of the same name
+    /// is another device's, and not to be moved by the next tap.
+    /// </summary>
+    public void ChangeRefused()
+    {
+        if (_awaitedBereitstellung is not null)
+        {
+            CancelPlacing();
+        }
+
+        Refresh();
+    }
+
+    /// <summary>Takes the open card's sign off the map, once confirmed as for a Fahrzeug (#965).</summary>
+    [RelayCommand]
+    private void RemoveSign()
+    {
+        if (SelectedSign is not { } sign || !CanEdit)
+        {
+            return;
+        }
+
+        void Remove() => Run(() => _session.RemoveMapSign(sign.SignId));
+        if (_requestConfirm is null)
+        {
+            Remove();
+            return;
+        }
+
+        _requestConfirm("Zeichen von der Karte nehmen?", $"„{sign.Name}“ wird von der Lagekarte genommen. Fortfahren?", Remove);
+    }
+
+    [RelayCommand]
+    private void CloseSign() => SelectedSign = null;
+
+    private void OnFavouritesChanged(object? sender, EventArgs e) => ShowFavourites();
+
+    private void ShowFavourites()
+    {
+        Favourites.Clear();
+        foreach (var sign in _signFavourites.Signs)
+        {
+            Favourites.Add(new SignTile(sign, isFavourite: true));
+        }
+
+        OnPropertyChanged(nameof(HasNoFavourites));
+    }
 
     [RelayCommand]
     private void PlaceEinsatzort() => Pick(LagekarteTarget.Einsatzort);
@@ -557,7 +805,12 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     }
 
     [RelayCommand]
-    private void CancelPlacing() => Placing = null;
+    private void CancelPlacing()
+    {
+        Placing = null;
+        _awaitedBereitstellung = null;
+        ShowBereitstellungChoices([]);
+    }
 
     /// <summary>
     /// A tap on the map: places what was picked there. Without a pick it opens the card of the
@@ -573,11 +826,12 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
 
         if (Placing is not { } target)
         {
+            SelectedSign = null;
             SelectedWaterPoint = VisibleWaterPoints is { } water ? WaterPointLayer.At(water, point, Map.Zoom, Map.Rotation, SelectedWaterPoint) : null;
             return;
         }
 
-        Placing = null;
+        CancelPlacing();
         Place(target, point);
     }
 
@@ -587,7 +841,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     {
         if (Placing is { } target)
         {
-            Placing = null;
+            CancelPlacing();
             Place(target, Map.Center);
         }
     }
@@ -642,7 +896,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
             }
             else if (!OpenDetails(marker))
             {
-                // A tap on a Bereitstellungsraum opened its details; any other mark taps the map.
+                // A tap on a Bereitstellungsraum or a Zeichen opened its details; any other mark taps the map.
                 MapTappedCommand.Execute(position);
             }
         }
@@ -762,9 +1016,16 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     }
 
     // A tap on a Bereitstellungsraum's pin or sign while nothing is picked to place opens its
-    // details, from the Organisation, instead of tapping the map there.
+    // details, from the Organisation, instead of tapping the map there. A Zeichen opens its card.
     private bool OpenDetails(LagekarteMarker marker)
     {
+        if (Placing is null && marker.Sign is { } sign)
+        {
+            SelectedWaterPoint = null;
+            SelectedSign = sign;
+            return true;
+        }
+
         if (Placing is not null || marker.NodeId is not { } nodeId || _editCommandNode is null)
         {
             return false;
@@ -856,7 +1117,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         ClearAddressHits();
         if (CanEdit)
         {
-            Placing = null;
+            CancelPlacing();
             if (!Place(LagekarteTarget.Einsatzort, row.Position))
             {
                 return;
@@ -932,6 +1193,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         if (CanEdit)
         {
             ActionError = null;
+            CancelPlacing();
             Placing = target;
         }
     }
@@ -942,6 +1204,8 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         {
             { UnitId: { } id } => Run(() => _session.PlaceForceUnit(id, position)),
             { NodeId: { } nodeId } => Run(() => _session.PlaceCommandNode(nodeId, position)),
+            { SignId: { } signId } => Run(() => _session.MoveMapSign(signId, position)),
+            { SignKey: { } key } => Run(() => _session.AddMapSign(key, target.Label, position)),
             _ => Run(() => _session.SetIncidentLocation(position)),
         };
     }
@@ -1025,7 +1289,19 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
             }
         }
 
-        PinPositions = Markers.Select(m => m.Position).ToList();
+        PlacedSigns.Clear();
+        foreach (var sign in incident.MapSigns)
+        {
+            PlacedSigns.Add(LagekarteMarker.For(sign));
+        }
+
+        // The open card follows its sign, and closes when another device took the sign off.
+        if (SelectedSign is { } card)
+        {
+            SelectedSign = PlacedSigns.Select(s => s.Sign).FirstOrDefault(s => s?.SignId == card.SignId);
+        }
+
+        PinPositions = Markers.Concat(PlacedSigns).Select(m => m.Position).ToList();
         EinsatzortPosition = incident.Location;
         Terrain.Einsatzort = incident.Location;
         RefreshProfile();
@@ -1040,8 +1316,16 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         // Nor a Bereitstellungsraum dissolved meanwhile.
         if (Placing is { NodeId: { } pickedNode } && bereitstellungen.All(n => n.Id != pickedNode))
         {
-            Placing = null;
+            CancelPlacing();
         }
+
+        // Nor may the list to choose from offer one that is dissolved or placed by now.
+        if (IsChoosingBereitstellung)
+        {
+            ShowBereitstellungChoices(Bereitstellungen.Where(b => !b.IsPlaced).ToList());
+        }
+
+        PickAwaitedBereitstellung();
 
         OnPropertyChanged(nameof(HasEinsatzort));
         OnPropertyChanged(nameof(EinsatzortLabel));
@@ -1052,7 +1336,8 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     private GeoPoint? FirstMark() =>
         _session.Incident.Location
         ?? _session.Incident.Forces.Select(u => u.Position).FirstOrDefault(p => p is not null)
-        ?? _session.Incident.CommandNodes.Where(n => n.IsLive).Select(n => n.Position).FirstOrDefault(p => p is not null);
+        ?? _session.Incident.CommandNodes.Where(n => n.IsLive).Select(n => n.Position).FirstOrDefault(p => p is not null)
+        ?? _session.Incident.MapSigns.Select(s => s.Position).FirstOrDefault();
 
     // Every installed pack is one map: a Landkreis border is a seam, and an Einsatz across it, or
     // a unit sent to the neighbours, stays on the map.
@@ -1168,9 +1453,11 @@ public sealed class LagekarteAddressRow(AddressHit hit, string? packName)
 
 /// <summary>
 /// What a tap on the map is about to place: a unit, a Bereitstellungsraum by its <see cref="NodeId"/>,
-/// or the Einsatzort when neither is set.
+/// a new taktisches Zeichen by its <see cref="SignKey"/>, one already placed by its
+/// <see cref="SignId"/>, or the Einsatzort when none is set.
 /// </summary>
-public sealed record LagekarteTarget(Guid? UnitId, string Label, Guid? NodeId = null)
+public sealed record LagekarteTarget(
+    Guid? UnitId, string Label, Guid? NodeId = null, string? SignKey = null, Guid? SignId = null, string? Detail = null)
 {
     public static LagekarteTarget Einsatzort { get; } = new(null, "Einsatzort");
 }
@@ -1242,14 +1529,15 @@ public sealed class LagekarteUnitRow
 
 /// <summary>
 /// A mark on the map: a unit when <see cref="UnitId"/> is set, a Bereitstellungsraum when
-/// <see cref="NodeId"/> is, the Einsatzort otherwise.
+/// <see cref="NodeId"/> is, a taktisches Zeichen when <see cref="Sign"/> is, the Einsatzort otherwise.
 /// </summary>
 public sealed partial class LagekarteMarker : ObservableObject
 {
-    private LagekarteMarker(Guid? unitId, string title, GeoPoint position, string? vehicleType = null, LabelOffset? labelOffset = null, Guid? nodeId = null)
+    private LagekarteMarker(Guid? unitId, string title, GeoPoint position, string? vehicleType = null, LabelOffset? labelOffset = null, Guid? nodeId = null, SignCard? sign = null)
     {
         UnitId = unitId;
         NodeId = nodeId;
+        Sign = sign;
         Title = title;
         VehicleType = vehicleType;
         _position = position;
@@ -1261,12 +1549,15 @@ public sealed partial class LagekarteMarker : ObservableObject
     /// <summary>The Bereitstellungsraum's node in the Organisation; null for every other mark.</summary>
     public Guid? NodeId { get; }
 
-    public bool IsEinsatzort => UnitId is null && NodeId is null;
+    /// <summary>What is said about the taktisches Zeichen standing here; null for every other mark.</summary>
+    public SignCard? Sign { get; }
+
+    public bool IsEinsatzort => UnitId is null && NodeId is null && Sign is null;
 
     /// <summary>Drawn with the Bereitstellungsraum's sign rather than a vehicle's.</summary>
     public bool IsBereitstellung => NodeId is not null;
 
-    internal LagekarteTarget Target => new(UnitId, Title, NodeId);
+    internal LagekarteTarget Target => new(UnitId, Title, NodeId, SignId: Sign?.SignId);
 
     public string Title { get; }
 
@@ -1303,5 +1594,11 @@ public sealed partial class LagekarteMarker : ObservableObject
         ArgumentNullException.ThrowIfNull(node);
         var position = node.Position ?? throw new ArgumentException("Der Bereitstellungsraum steht nicht auf der Karte.", nameof(node));
         return new(null, node.Name, position, labelOffset: node.LabelOffset, nodeId: node.Id);
+    }
+
+    public static LagekarteMarker For(MapSign sign)
+    {
+        ArgumentNullException.ThrowIfNull(sign);
+        return new(null, sign.Name, sign.Position, sign: new SignCard(sign));
     }
 }

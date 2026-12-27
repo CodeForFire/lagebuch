@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.Services.Map;
+using LageBuch.AppLogic.Services.Map.Signs;
 using LageBuch.AppLogic.Services.Weather;
 using LageBuch.Domain;
 using LageBuch.Domain.Time;
@@ -28,6 +29,7 @@ public sealed partial class HomeViewModel : ObservableObject
     private readonly AlarmMute? _alarmMute;
     private readonly IRegionPackLibrary? _mapPacks;
     private readonly MapNightMode? _mapNightMode;
+    private readonly SignFavourites? _signFavourites;
     private readonly IWeatherSource? _weather;
     private readonly LdbvImageryClient? _luftbild;
     private readonly IIncidentHostController _hostController;
@@ -73,10 +75,11 @@ public sealed partial class HomeViewModel : ObservableObject
     // The report the crash notice is about, or null after a normal start.
     private readonly string? _crashReportPath;
 
-    public HomeViewModel(IIncidentStore store, IMasterDataProvider masterData, IRecentFilesStore recent, IFileDialogService dialogs, IClock clock, ITicker ticker, IAlarmService alarm, IIncidentHostController hostController, string appVersion, IUiDispatcher? uiDispatcher = null, ILastSaveFolderStore? lastSaveFolder = null, string? attachmentCacheRoot = null, ITrustStore? trustStore = null, IIncidentPdfExporter? pdfExporter = null, ILastPdfExportStore? lastPdfExport = null, ILastConnectionStore? lastConnection = null, IMailComposer? mailComposer = null, Action<Action>? runInBackground = null, string? lastCrashReport = null, AlarmMute? alarmMute = null, IRegionPackLibrary? mapPacks = null, MapNightMode? mapNightMode = null, IWeatherSource? weather = null, DispatchInboxViewModel? dispatch = null, LdbvImageryClient? luftbild = null)
+    public HomeViewModel(IIncidentStore store, IMasterDataProvider masterData, IRecentFilesStore recent, IFileDialogService dialogs, IClock clock, ITicker ticker, IAlarmService alarm, IIncidentHostController hostController, string appVersion, IUiDispatcher? uiDispatcher = null, ILastSaveFolderStore? lastSaveFolder = null, string? attachmentCacheRoot = null, ITrustStore? trustStore = null, IIncidentPdfExporter? pdfExporter = null, ILastPdfExportStore? lastPdfExport = null, ILastConnectionStore? lastConnection = null, IMailComposer? mailComposer = null, Action<Action>? runInBackground = null, string? lastCrashReport = null, AlarmMute? alarmMute = null, IRegionPackLibrary? mapPacks = null, MapNightMode? mapNightMode = null, IWeatherSource? weather = null, DispatchInboxViewModel? dispatch = null, LdbvImageryClient? luftbild = null, SignFavourites? signFavourites = null)
     {
         _mapPacks = mapPacks;
         _mapNightMode = mapNightMode;
+        _signFavourites = signFavourites;
         _weather = weather;
         _luftbild = luftbild;
         ArgumentNullException.ThrowIfNull(recent);
@@ -452,7 +455,7 @@ public sealed partial class HomeViewModel : ObservableObject
         // The local workspace's own saves flow through this same _store singleton, so wiring it
         // through here (issue #167 review follow-up) lets it surface a failed background write
         // that would otherwise leave the operator believing the incident is safely persisted.
-        var workspace = new IncidentWorkspaceViewModel(session, _clock, _ticker, md, _dialogs, _alarm, _hostController, _pdfExporter, _lastPdfExport, _store, _uiDispatcher, mailComposer: _mailComposer, alarmMute: _alarmMute, mapPacks: _mapPacks, mapNightMode: _mapNightMode, weather: _weather, luftbild: _luftbild);
+        var workspace = new IncidentWorkspaceViewModel(session, _clock, _ticker, md, _dialogs, _alarm, _hostController, _pdfExporter, _lastPdfExport, _store, _uiDispatcher, mailComposer: _mailComposer, alarmMute: _alarmMute, mapPacks: _mapPacks, mapNightMode: _mapNightMode, weather: _weather, luftbild: _luftbild, signFavourites: _signFavourites);
         WorkspaceOpened?.Invoke(workspace);
     }
 
@@ -733,7 +736,7 @@ public sealed partial class HomeViewModel : ObservableObject
     private void OpenRemoteWorkspace(RemoteIncidentSession session, MasterDataSet md, string host)
     {
         var workspace = new IncidentWorkspaceViewModel(
-            session, session.HostClock, _ticker, md, _dialogs, _alarm, new NoopIncidentHostController(), _pdfExporter, _lastPdfExport, remoteHost: host, alarmMute: _alarmMute, mapPacks: _mapPacks, mapNightMode: _mapNightMode, weather: _weather, luftbild: _luftbild);
+            session, session.HostClock, _ticker, md, _dialogs, _alarm, new NoopIncidentHostController(), _pdfExporter, _lastPdfExport, remoteHost: host, alarmMute: _alarmMute, mapPacks: _mapPacks, mapNightMode: _mapNightMode, weather: _weather, luftbild: _luftbild, signFavourites: _signFavourites);
         WorkspaceOpened?.Invoke(workspace);
     }
 }

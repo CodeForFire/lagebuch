@@ -1,0 +1,1 @@
+The Lagekarte now shows the Lage itself: 23 taktische Zeichen, redrawn after the Empfehlungen for a FwDV 102/DV 102, are picked from your favourites or by search, placed, moved, marked with "?" or "!" and saved and synced with the Einsatz (#1079).

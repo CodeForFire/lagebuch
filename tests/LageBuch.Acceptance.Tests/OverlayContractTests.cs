@@ -54,6 +54,7 @@ public class OverlayContractTests
         new("Workspace.PdfExportOptions", typeof(IncidentWorkspaceViewModel), typeof(PdfExportOptionsViewModel), OpenWorkspacePdfExportOptions),
         new("Workspace.IncidentDataDialog", typeof(IncidentWorkspaceViewModel), typeof(IncidentDataDialogViewModel), OpenWorkspaceIncidentDataDialog),
         new("Workspace.SpellingHelper", typeof(IncidentWorkspaceViewModel), typeof(SpellingHelperDialogViewModel), OpenWorkspaceSpellingHelper),
+        new("Workspace.SignPicker", typeof(IncidentWorkspaceViewModel), typeof(SignPickerViewModel), OpenWorkspaceSignPicker),
         new("Workspace.CommandNodeDialog", typeof(IncidentWorkspaceViewModel), typeof(CommandNodeDialogViewModel), OpenWorkspaceCommandNodeDialog),
         new("Workspace.DispatchChannelDialog", typeof(IncidentWorkspaceViewModel), typeof(DispatchChannelDialogViewModel), OpenWorkspaceDispatchChannelDialog),
         new("Workspace.LeadershipPersonDialog", typeof(IncidentWorkspaceViewModel), typeof(LeadershipPersonDialogViewModel), OpenWorkspaceLeadershipPersonDialog),
@@ -338,6 +339,15 @@ public class OverlayContractTests
         var opener = Named<Button>(window, "OpenSpellingHelperButton");
         Activate(opener);
         return new(window, opener, ViewOf<SpellingHelperDialogView>(window), () => vm.PendingSpellingHelper is null, () => vm.PendingSpellingHelper?.CloseCommand.Execute(null));
+    }
+
+    private static Opened OpenWorkspaceSignPicker()
+    {
+        var (window, vm) = ShowWorkspace();
+        WorkspaceRenderHelper.SelectTab(window, "LAGEKARTE");
+        var opener = Named<Button>(window, "AllSignsButton");
+        Activate(opener);
+        return new(window, opener, ViewOf<SignPickerView>(window), () => vm.PendingSignPicker is null, () => vm.PendingSignPicker?.CloseCommand.Execute(null));
     }
 
     private static Opened OpenWorkspaceCommandNodeDialog()

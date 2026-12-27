@@ -8,7 +8,7 @@ namespace LageBuch.Persistence.Sqlite;
 
 public static class Migrations
 {
-    public const int CurrentVersion = 49;
+    public const int CurrentVersion = 50;
 
     public static int GetVersion(SqliteConnection cn)
     {
@@ -334,6 +334,11 @@ public static class Migrations
         // were empty" and puts a correction nobody made into the Verlauf and the Bericht. The step
         // guards itself, so on a file that already has both columns it does nothing.
         ApplyV49(cn, tx);
+
+        if (version < 50)
+        {
+            ApplyV50(cn, tx);
+        }
 
         // The version gate above is not proof that the steps it skipped ever ran: a build from a
         // parallel branch numbers its own migrations too, so a file can carry a marker this lineage
@@ -1468,6 +1473,24 @@ public static class Migrations
             }
         }
     }
+
+    // The taktische Zeichen placed on the Lagekarte (#1079). An older file has none, which is what it had.
+    private static void ApplyV50(SqliteConnection cn, SqliteTransaction tx) =>
+        Exec(cn, tx, """
+            CREATE TABLE IF NOT EXISTS map_signs (
+                id TEXT PRIMARY KEY,
+                ordinal INTEGER NOT NULL,
+                sign_key TEXT NOT NULL,
+                name TEXT NOT NULL,
+                position_lat REAL NOT NULL,
+                position_lon REAL NOT NULL,
+                placed_at TEXT NOT NULL,
+                placed_by TEXT NOT NULL,
+                is_suspected INTEGER NOT NULL DEFAULT 0,
+                is_acute INTEGER NOT NULL DEFAULT 0,
+                rotation INTEGER NOT NULL DEFAULT 0
+            );
+            """);
 
     [SuppressMessage(
         "Security",
