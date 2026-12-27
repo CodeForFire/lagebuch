@@ -162,7 +162,7 @@ public sealed class MapSignControl : Control
     protected override Size MeasureOverride(Size availableSize)
     {
         var body = BodySize();
-        return new Size(body.Width + (2 * Hints.Count * SymbolSize * HintWidth), body.Height);
+        return new Size(body.Width + (2.0 * Hints.Count * SymbolSize * HintWidth), body.Height);
     }
 
     private static void Draw(DrawingContext context, SignDefinition sign, double size, Point middle, double radians)

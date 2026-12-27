@@ -30,6 +30,13 @@
     <Style Selector="Button.icon-btn PathIcon.favourite">
       <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
     </Style>
+    <Style Selector="TextBlock.sign-name">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+    </Style>
+    <Style Selector="TextBlock.sign-meaning">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
     <Style Selector="Button.sign-choice">
       <Setter Property="Height" Value="NaN" />
       <Setter Property="Padding" Value="2,10" />
@@ -119,11 +126,9 @@
                         <Border Classes="sign-plate" Width="60" Height="60" HorizontalAlignment="Center">
                           <c:MapSignControl Definition="{Binding Definition}" SymbolSize="50" />
                         </Border>
-                        <TextBlock Classes="sign-name" Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center"
-                                   FontSize="{DynamicResource FontSizeSmall}" />
+                        <TextBlock Classes="sign-name" Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" />
                         <Panel IsVisible="{Binding HasMeaning}">
-                          <TextBlock Classes="sign-meaning" Text="{Binding Meaning}" TextWrapping="Wrap" TextAlignment="Center"
-                                     FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <TextBlock Classes="sign-meaning" Text="{Binding Meaning}" TextWrapping="Wrap" TextAlignment="Center" />
                         </Panel>
                       </StackPanel>
                     </Button>
