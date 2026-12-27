@@ -37,6 +37,8 @@ public class SignCatalogueTests
     [InlineData("MINERALOL", new[] { "gefahr-mineraloel" })]
     [InlineData("einsatzkräfte befahrbar", new[] { "gesperrt", "nicht-befahrbar" })]
     [InlineData("5.8.9.2", new[] { "einbahnstrasse" })]
+    [InlineData("5.8.6", new[] { "tier-verletzt", "tier-kontaminiert", "tier-tot" })]
+    [InlineData("sichtungskategorie", new[] { "person-verletzt-sk-1", "person-verletzt-sk-2", "person-verletzt-sk-3", "person-verletzt-sk-4" })]
     [InlineData("gibtesnicht", new string[0])]
     public void The_search_reads_name_meaning_and_number_whatever_case_or_umlaut(string query, string[] keys)
     {
@@ -57,6 +59,18 @@ public class SignCatalogueTests
         Assert.Equal(
             ["gesperrt", "einbahnstrasse", "schwierig-befahrbar", "nicht-befahrbar"],
             SignCatalogue.All.Where(s => s.IsRotatable).Select(s => s.Key));
+    }
+
+    [Fact]
+    public void Chapter_5_8_is_complete_and_in_the_order_of_the_Empfehlungen()
+    {
+        int[] signsPerSection = [14, 4, 3, 3, 3, 3, 10, 17, 4];
+        var expected = signsPerSection.SelectMany((count, i) => Enumerable.Range(1, count).Select(n => $"5.8.{i + 1}.{n}"));
+
+        // The four Sichtungskategorien share a number.
+        Assert.Equal(
+            expected,
+            SignCatalogue.All.Where(s => s.Category == SignCategory.GefahrenUndSchaeden).Select(s => s.Reference).Distinct());
     }
 
     [Fact]

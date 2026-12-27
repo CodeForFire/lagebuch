@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -34,32 +35,60 @@ public sealed class MapSignRenderTests : IDisposable
         Directory.Delete(_dir, recursive: true);
     }
 
-    // The sheet a reviewer holds beside the Empfehlungen.
-    [AvaloniaFact]
-    public void Every_sign_of_the_catalogue_draws()
+    // The sheets a reviewer holds beside the Empfehlungen, as many as the headless screen needs.
+    // Dark as well: on the night map only its white rim and ground make a black sign readable.
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Every_sign_of_the_catalogue_draws(bool dark)
     {
-        var sheet = new WrapPanel { Width = 960, Background = Brushes.White };
-        foreach (var sign in SignCatalogue.All)
+        const int signsPerSheet = 40;
+        var number = 0;
+        foreach (var signs in SignCatalogue.All.Chunk(signsPerSheet))
         {
-            var tile = new StackPanel { Width = 156, Margin = new Thickness(2, 8) };
-            tile.Children.Add(new MapSignControl { Definition = sign, SymbolSize = 110, HorizontalAlignment = HorizontalAlignment.Center });
-            tile.Children.Add(new TextBlock
+            number++;
+            var sheet = new WrapPanel { Width = 1280, Background = dark ? Brushes.Black : Brushes.White };
+            foreach (var sign in signs)
             {
-                Text = $"{sign.Reference}\n{sign.Name}",
-                TextAlignment = TextAlignment.Center,
-                TextWrapping = TextWrapping.Wrap,
-                Foreground = Brushes.Black,
-            });
-            sheet.Children.Add(tile);
-        }
+                var tile = new StackPanel { Width = 156, Margin = new Thickness(2, 8) };
+                tile.Children.Add(new MapSignControl { Definition = sign, SymbolSize = 110, HorizontalAlignment = HorizontalAlignment.Center });
+                tile.Children.Add(new TextBlock
+                {
+                    Text = $"{sign.Reference}\n{sign.Name}",
+                    TextAlignment = TextAlignment.Center,
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = dark ? Brushes.White : Brushes.Black,
+                });
+                sheet.Children.Add(tile);
+            }
 
-        var window = new Window { Content = sheet, SizeToContent = SizeToContent.WidthAndHeight };
+            var window = new Window { Content = sheet, SizeToContent = SizeToContent.WidthAndHeight };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame.");
+            frame.SavePng(Path.Join(Shots(), $"taktische-zeichen-blatt-{number}{(dark ? "-dunkel" : string.Empty)}.png"));
+            Assert.All(sheet.GetVisualDescendants().OfType<MapSignControl>(), s => Assert.True(s.Bounds.Width > 0));
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_letter_beside_a_sign_has_a_white_rim_to_be_read_on_the_night_map()
+    {
+        const int size = 256;
+        var sign = new MapSignControl { Definition = SignCatalogue.Find("person-betroffen"), SymbolSize = size };
+        var window = new Window { Content = sign, Background = Brushes.Black, Width = size, Height = size };
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame.");
-        frame.SavePng(Path.Join(Shots(), "taktische-zeichen-blatt.png"));
-        Assert.All(sheet.GetVisualDescendants().OfType<MapSignControl>(), s => Assert.True(s.Bounds.Width > 0));
+        using var buffer = frame.Lock();
+
+        // The corner that holds the "B" and nothing of the diamond: without a rim it is black on black.
+        var corner = Enumerable.Range(200, 50).SelectMany(x => Enumerable.Range(6, 56).Select(y => (x, y)));
+        var brightest = corner.Max(p => Marshal.ReadByte(buffer.Address, (p.y * buffer.RowBytes) + (p.x * 4)));
+        Assert.True(brightest > 200, $"No white rim around the letter (brightest {brightest}).");
         window.Close();
     }
 

@@ -30,7 +30,8 @@ sign.
 ## Adding a sign
 
 1. Add an entry to `SignCatalogue.All`
-   (`src/LageBuch.AppLogic/Services/Map/Signs/SignCatalogue.cs`):
+   (`src/LageBuch.AppLogic/Services/Map/Signs/SignCatalogue.cs`), or to the
+   file of its chapter, such as `GefahrenUndSchaedenSigns.cs`:
    - **Key**: our own slug, `a-z`, `0-9` and hyphens. Not the BBK number, which
      may change with the next edition.
    - **Name** and, where the name alone can be misread, a **meaning**:
@@ -42,14 +43,15 @@ sign.
      not show through.
 2. Decide whether it follows a road (`IsRotatable`) and whether "?" and "!" may
    stand in front of it (`TakesHints`).
-3. Render the sheet and hold it beside the Empfehlungen:
+3. Render the sheets and hold them beside the Empfehlungen:
 
    ```bash
    make test PROJECT=tests/LageBuch.Acceptance.Tests FILTER=FullyQualifiedName~MapSignRenderTests
    ```
 
-   It is `taktische-zeichen-blatt.png` in the test output's `screenshots`
-   folder. Attach it to the pull request.
+   They are `taktische-zeichen-blatt-1.png` and following in the test output's
+   `screenshots` folder, each also on black (`-dunkel`), as on the night map.
+   Attach the ones with new signs to the pull request.
 
 The default favourites are `SignCatalogue.DefaultFavourites`. They apply only to
 a device that has not changed its own.
