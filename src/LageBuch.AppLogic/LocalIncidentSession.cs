@@ -215,6 +215,18 @@ public sealed class LocalIncidentSession : IIncidentSession
     public void MoveCommandNodeLabel(Guid nodeId, LabelOffset? offset) =>
         Mutate(() => Incident.MoveCommandNodeLabel(_clock, RequireOperator(), nodeId, offset));
 
+    public void AddMapSign(string key, string name, GeoPoint position) =>
+        Mutate(() => Incident.AddMapSign(_clock, RequireOperator(), key, name, position));
+
+    public void MoveMapSign(Guid signId, GeoPoint position) =>
+        Mutate(() => Incident.MoveMapSign(_clock, RequireOperator(), signId, position));
+
+    public void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? rotation = null) =>
+        Mutate(() => Incident.ChangeMapSign(_clock, RequireOperator(), signId, isSuspected, isAcute, rotation));
+
+    public void RemoveMapSign(Guid signId) =>
+        Mutate(() => Incident.RemoveMapSign(_clock, RequireOperator(), signId));
+
     public void PlaceRoleAssignment(Guid assignmentId, Guid? nodeId, RoleSlot slot) =>
         Mutate(() => Incident.PlaceRoleAssignment(_clock, RequireOperator(), assignmentId, nodeId, slot));
 

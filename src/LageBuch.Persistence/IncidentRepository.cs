@@ -66,7 +66,7 @@ public sealed class IncidentRepository
                     "scba_trupp_members", "scba_pressure_readings", "audit_events",
                     "incident_timers", "incident_files", "incident_tasks",
                     "co_buildings", "co_dwellings", "co_readings", "co_gases", "involved_parties", "situation_reports",
-                    "issued_items", "command_nodes", "map_overlays",
+                    "issued_items", "command_nodes", "map_overlays", "map_signs",
                  })
         {
             Exec(cn, tx, $"DELETE FROM {table};");
@@ -127,6 +127,7 @@ public sealed class IncidentRepository
         WriteIssuedItems(inserts, incident);
         WriteCommandNodes(inserts, incident);
         WriteMapOverlays(inserts, incident);
+        WriteMapSigns(inserts, incident);
 
         tx.Commit();
     }
@@ -393,6 +394,31 @@ public sealed class IncidentRepository
                     p("$east", (object?)o.Bounds?.East ?? DBNull.Value);
                     p("$north", (object?)o.Bounds?.North ?? DBNull.Value);
                     p("$attr", (object?)o.Attribution ?? DBNull.Value);
+                });
+        }
+    }
+
+    private static void WriteMapSigns(InsertCommands inserts, Incident incident)
+    {
+        for (var i = 0; i < incident.MapSigns.Count; i++)
+        {
+            var s = incident.MapSigns[i];
+            Run(
+                inserts,
+                "INSERT INTO map_signs (id, ordinal, sign_key, name, position_lat, position_lon, placed_at, placed_by, is_suspected, is_acute, rotation) VALUES ($id,$o,$key,$name,$lat,$lon,$at,$by,$suspected,$acute,$rotation);",
+                p =>
+                {
+                    p("$id", s.Id.ToString());
+                    p("$o", i);
+                    p("$key", s.Key);
+                    p("$name", s.Name);
+                    p("$lat", s.Position.Latitude);
+                    p("$lon", s.Position.Longitude);
+                    p("$at", s.PlacedAt.ToString(Iso));
+                    p("$by", s.PlacedBy);
+                    p("$suspected", s.IsSuspected ? 1 : 0);
+                    p("$acute", s.IsAcute ? 1 : 0);
+                    p("$rotation", s.Rotation);
                 });
         }
     }
@@ -1092,6 +1118,26 @@ public sealed class IncidentRepository
             .OfType<Domain.Map.MapOverlay>()
             .ToList();
 
+        // Likewise: a sign whose id or place does not read costs that sign.
+        var mapSigns = ReadAll(
+            cn,
+            "SELECT id, sign_key, name, position_lat, position_lon, placed_at, placed_by, is_suspected, is_acute, rotation FROM map_signs ORDER BY ordinal;",
+            r => Guid.TryParse(Str(r, 0), out var id)
+                && Domain.ValueObjects.GeoPoint.TryCreate(NullableDouble(r, 3), NullableDouble(r, 4)) is { } position
+                ? Domain.Map.MapSign.Rehydrate(
+                    id,
+                    Str(r, 1),
+                    Str(r, 2),
+                    position,
+                    ParseDate(r.GetString(5)),
+                    Str(r, 6),
+                    (NullableInt(r, 7) ?? 0) != 0,
+                    (NullableInt(r, 8) ?? 0) != 0,
+                    NullableInt(r, 9) ?? 0)
+                : null)
+            .OfType<Domain.Map.MapSign>()
+            .ToList();
+
         // Legacy fallback: files written before the Einsatznummer unification carry the 4-digit
         // number in ils_number and nothing in incident_number. Load that old value as the
         // Einsatznummer so pre-existing incidents keep their number.
@@ -1136,7 +1182,8 @@ public sealed class IncidentRepository
             mapOverlays,
             gases,
             meta[22] as string,
-            meta[23] is string lead && Guid.TryParse(lead, out var leadId) ? leadId : null);
+            meta[23] is string lead && Guid.TryParse(lead, out var leadId) ? leadId : null,
+            mapSigns);
     }
 
     private static DateTimeOffset ParseDate(string s) =>

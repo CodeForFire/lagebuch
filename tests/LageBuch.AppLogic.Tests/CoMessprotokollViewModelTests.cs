@@ -1329,6 +1329,15 @@ internal sealed class SnapshotRoundTrippingSession : IIncidentSession
 
     public void MoveCommandNodeLabel(Guid nodeId, LabelOffset? offset) => _inner.MoveCommandNodeLabel(nodeId, offset);
 
+    public void AddMapSign(string key, string name, GeoPoint position) => _inner.AddMapSign(key, name, position);
+
+    public void MoveMapSign(Guid signId, GeoPoint position) => _inner.MoveMapSign(signId, position);
+
+    public void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? rotation = null) =>
+        _inner.ChangeMapSign(signId, isSuspected, isAcute, rotation);
+
+    public void RemoveMapSign(Guid signId) => _inner.RemoveMapSign(signId);
+
     public void PlaceRoleAssignment(Guid assignmentId, Guid? nodeId, RoleSlot slot) => _inner.PlaceRoleAssignment(assignmentId, nodeId, slot);
 
     public void EndRoleAssignment(Guid assignmentId) => _inner.EndRoleAssignment(assignmentId);

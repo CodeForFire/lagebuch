@@ -151,6 +151,16 @@ public interface IIncidentSession
     /// <summary>Moves a Bereitstellungsraum's sign relative to its pin; null puts it back. See <c>Incident.MoveCommandNodeLabel</c>.</summary>
     void MoveCommandNodeLabel(Guid nodeId, LabelOffset? offset);
 
+    /// <summary>Puts a taktisches Zeichen on the Lagekarte. See <c>Incident.AddMapSign</c>.</summary>
+    void AddMapSign(string key, string name, GeoPoint position);
+
+    void MoveMapSign(Guid signId, GeoPoint position);
+
+    /// <summary>Sets a sign's Vermutung, akute Situation or turn; null leaves one as it is. See <c>Incident.ChangeMapSign</c>.</summary>
+    void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? rotation = null);
+
+    void RemoveMapSign(Guid signId);
+
     /// <summary>Places a running Funktion in a node and board slot; a null <paramref name="nodeId"/> is the Einsatzleitung.</summary>
     void PlaceRoleAssignment(Guid assignmentId, Guid? nodeId, RoleSlot slot);
 

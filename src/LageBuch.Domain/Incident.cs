@@ -33,6 +33,10 @@ public sealed class Incident
     /// </summary>
     public const int MaxRasterMapOverlays = 20;
 
+    /// <summary>The most taktische Zeichen on one Lagekarte: far beyond what a map stays readable
+    /// with, and still small enough for the snapshot every sync pushes.</summary>
+    public const int MaxMapSigns = 500;
+
     /// <summary>
     /// How many more raster Ebenen this Einsatz takes: within <see cref="MaxRasterMapOverlays"/>
     /// and within <see cref="MaxMapOverlays"/> overall. LUFTBILD LADEN needs two, and checks for
@@ -77,6 +81,7 @@ public sealed class Incident
     private readonly List<IssuedItem> _issuedItems = new();
     private readonly List<CommandNode> _commandNodes = new();
     private readonly List<MapOverlay> _mapOverlays = new();
+    private readonly List<MapSign> _mapSigns = new();
 
     private Incident()
     {
@@ -138,6 +143,9 @@ public sealed class Incident
 
     /// <summary>The Ebenen imported onto the Lagekarte, oldest first.</summary>
     public IReadOnlyList<MapOverlay> MapOverlays => _mapOverlays;
+
+    /// <summary>The taktische Zeichen on the Lagekarte (#1079), in the order they were placed.</summary>
+    public IReadOnlyList<MapSign> MapSigns => _mapSigns;
 
     /// <summary>Operational to-dos (#88), in creation order. Sorting for display lives in the
     /// view layer — the aggregate keeps insertion order, like every other list here.</summary>
@@ -272,7 +280,8 @@ public sealed class Incident
         IEnumerable<MapOverlay>? mapOverlays = null,
         IEnumerable<IncidentGas>? gases = null,
         string? dispatchChannel = null,
-        Guid? lagefuehrungNodeId = null)
+        Guid? lagefuehrungNodeId = null,
+        IEnumerable<MapSign>? mapSigns = null)
     {
         var incident = new Incident
         {
@@ -321,6 +330,7 @@ public sealed class Incident
         incident._issuedItems.AddRange(issuedItems ?? []);
         incident._commandNodes.AddRange(CommandNodeRepair.Resolve(commandNodes ?? Enumerable.Empty<CommandNode>()));
         incident._mapOverlays.AddRange((mapOverlays ?? []).DistinctBy(o => o.Id).Take(MaxMapOverlays));
+        incident._mapSigns.AddRange((mapSigns ?? []).DistinctBy(s => s.Id).Take(MaxMapSigns));
         return incident;
     }
 
@@ -2245,6 +2255,70 @@ public sealed class Incident
         }
 
         return file;
+    }
+
+    /// <summary>
+    /// Puts a taktisches Zeichen on the Lagekarte (#1079). The same one can stand there many times.
+    /// Like a unit, the ETB records it being placed and taken off, not each drag or turn.
+    /// </summary>
+    public MapSign AddMapSign(IClock clock, SessionOperator op, string key, string name, GeoPoint position)
+    {
+        EnsureOpen();
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(op);
+        if (_mapSigns.Count >= MaxMapSigns)
+        {
+            throw new InvalidOperationException($"Ein Einsatz hat höchstens {MaxMapSigns} taktische Zeichen auf der Lagekarte.");
+        }
+
+        var sign = MapSign.Create(key, name, position, clock.Now, op.Display);
+        _mapSigns.Add(sign);
+        AppendSystemEntry(clock, op, $"Taktisches Zeichen „{sign.Name}“ auf der Lagekarte eingetragen");
+        return sign;
+    }
+
+    /// <summary>Moves a taktisches Zeichen; it keeps the time it was placed.</summary>
+    public MapSign MoveMapSign(IClock clock, SessionOperator op, Guid signId, GeoPoint position)
+    {
+        EnsureOpen();
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(op);
+
+        var index = FindMapSignIndex(signId);
+        return _mapSigns[index] = _mapSigns[index].WithPosition(position);
+    }
+
+    /// <summary>
+    /// Sets a sign's Vermutung, akute Situation or turn. Null leaves one as it is, so two devices
+    /// changing different things about one sign do not undo each other.
+    /// </summary>
+    public MapSign ChangeMapSign(
+        IClock clock, SessionOperator op, Guid signId, bool? isSuspected = null, bool? isAcute = null, int? rotation = null)
+    {
+        EnsureOpen();
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(op);
+
+        var index = FindMapSignIndex(signId);
+        return _mapSigns[index] = _mapSigns[index].With(isSuspected, isAcute, rotation);
+    }
+
+    public void RemoveMapSign(IClock clock, SessionOperator op, Guid signId)
+    {
+        EnsureOpen();
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(op);
+
+        var index = FindMapSignIndex(signId);
+        var sign = _mapSigns[index];
+        _mapSigns.RemoveAt(index);
+        AppendSystemEntry(clock, op, $"Taktisches Zeichen „{sign.Name}“ von der Lagekarte genommen");
+    }
+
+    private int FindMapSignIndex(Guid signId)
+    {
+        var index = _mapSigns.FindIndex(s => s.Id == signId);
+        return index >= 0 ? index : throw new KeyNotFoundException($"Taktisches Zeichen {signId} nicht gefunden.");
     }
 
     /// <summary>

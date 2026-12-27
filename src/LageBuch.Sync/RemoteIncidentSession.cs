@@ -540,6 +540,23 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
     public void MoveCommandNodeLabel(Guid nodeId, LabelOffset? offset) =>
         Send(new MoveCommandNodeLabelCommand(Op(), nodeId, offset?.Dx, offset?.Dy));
 
+    public void AddMapSign(string key, string name, GeoPoint position)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        Send(new AddMapSignCommand(Op(), key, name, position.Latitude, position.Longitude));
+    }
+
+    public void MoveMapSign(Guid signId, GeoPoint position)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        Send(new MoveMapSignCommand(Op(), signId, position.Latitude, position.Longitude));
+    }
+
+    public void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? rotation = null) =>
+        Send(new ChangeMapSignCommand(Op(), signId, isSuspected, isAcute, rotation));
+
+    public void RemoveMapSign(Guid signId) => Send(new RemoveMapSignCommand(Op(), signId));
+
     public void PlaceRoleAssignment(Guid assignmentId, Guid? nodeId, RoleSlot slot) =>
         Send(new PlaceRoleAssignmentCommand(Op(), assignmentId, nodeId, slot));
 

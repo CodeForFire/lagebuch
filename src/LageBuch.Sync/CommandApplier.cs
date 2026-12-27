@@ -133,6 +133,18 @@ public static class CommandApplier
             case MoveCommandNodeLabelCommand c:
                 incident.MoveCommandNodeLabel(clock, Operator(c.Operator), c.NodeId, Offset(c.Dx, c.Dy));
                 break;
+            case AddMapSignCommand c:
+                incident.AddMapSign(clock, Operator(c.Operator), c.Key, c.Name, RequiredPosition(c.Latitude, c.Longitude));
+                break;
+            case MoveMapSignCommand c:
+                incident.MoveMapSign(clock, Operator(c.Operator), c.SignId, RequiredPosition(c.Latitude, c.Longitude));
+                break;
+            case ChangeMapSignCommand c:
+                incident.ChangeMapSign(clock, Operator(c.Operator), c.SignId, c.IsSuspected, c.IsAcute, c.Rotation);
+                break;
+            case RemoveMapSignCommand c:
+                incident.RemoveMapSign(clock, Operator(c.Operator), c.SignId);
+                break;
             case SetNavVisibilityCommand c:
                 incident.SetNavVisibility(c.Key, c.Visible);
                 break;
@@ -382,6 +394,10 @@ public static class CommandApplier
 
     // Both null takes a mark off the Lagekarte. Anything else has to be a position on the globe: a
     // half-given or impossible coordinate is refused like any other bad command, never read as "off".
+    // A sign always stands somewhere: missing coordinates are no removal but a bad command.
+    private static GeoPoint RequiredPosition(double? latitude, double? longitude) =>
+        GeoPoint.TryCreate(latitude, longitude) ?? throw new ArgumentException("Ungültige Koordinaten.", nameof(latitude));
+
     private static GeoPoint? Position(double? latitude, double? longitude) =>
         latitude is null && longitude is null
             ? null

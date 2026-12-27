@@ -283,15 +283,22 @@ public static class SyncProtocol
     /// <c>previousFrom</c> and <c>previousTo</c>. A host at 48 would drop the new fields and save
     /// a Von or An correction as a text edit without saying so. The floor rises to 49.
     /// </para>
+    /// <para>
+    /// 50: taktische Zeichen on the Lagekarte (#1079). A client may send <c>addMapSign</c>,
+    /// <c>moveMapSign</c>, <c>changeMapSign</c> and <c>removeMapSign</c>, which a host at 49 does not
+    /// know, so the floor rises to 50. The snapshot carries the signs as <c>mapSigns</c>, each with
+    /// its key and its name. A later release that only draws more signs changes nothing on the
+    /// wire: a device shows a key it does not know by its name.
+    /// </para>
     /// </summary>
-    public const int ProtocolVersion = 49;
+    public const int ProtocolVersion = 50;
 
     /// <summary>
     /// The oldest contract this build still speaks. A peer below it is refused with a message naming
     /// which end to update; a peer at or above it is served. See <see cref="ProtocolVersion"/> for
     /// when to raise this.
     /// </summary>
-    public const int MinimumProtocolVersion = 49;
+    public const int MinimumProtocolVersion = 50;
 
     /// <summary>
     /// What an absent or zero protocol number on the wire means: the contract as it stood at v0.6.1,

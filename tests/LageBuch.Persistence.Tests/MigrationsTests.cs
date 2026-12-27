@@ -686,6 +686,31 @@ public class MigrationsTests : IDisposable
     }
 
     [Fact]
+    public void V49_database_upgrades_to_v50_and_has_no_taktische_Zeichen_yet()
+    {
+        using (var cn = SqliteConnectionFactory.OpenReadWrite(_path))
+        {
+            Migrations.Migrate(cn);
+            using var cmd = cn.CreateCommand();
+            cmd.CommandText = """
+                DROP TABLE map_signs;
+                DELETE FROM schema_version; INSERT INTO schema_version (version) VALUES (49);
+                """;
+            cmd.ExecuteNonQuery();
+        }
+
+        SqliteConnection.ClearAllPools();
+
+        using var cn2 = SqliteConnectionFactory.OpenReadWrite(_path);
+        Migrations.Migrate(cn2);
+        Assert.Equal(Migrations.CurrentVersion, Migrations.GetVersion(cn2));
+
+        using var check = cn2.CreateCommand();
+        check.CommandText = "SELECT count(*) FROM map_signs;";
+        Assert.Equal(0L, check.ExecuteScalar());
+    }
+
+    [Fact]
     public void V48_database_upgrades_to_v49_and_its_etb_edits_carry_the_entrys_von_and_an()
     {
         // A V48 file: today's schema minus etb_entry_edits.previous_from/previous_to, with one
