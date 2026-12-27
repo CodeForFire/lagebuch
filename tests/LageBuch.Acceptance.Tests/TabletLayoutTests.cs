@@ -78,7 +78,7 @@ public sealed class TabletLayoutTests : IDisposable
     // A button that no longer fits is cut at the dock's edge, which is not the screen's.
     private static void AssertButtonsFit(Window window, string fields)
     {
-        var row = Named<StackPanel>(window, fields);
+        var row = Named<Control>(window, fields);
         var edge = row.TranslatePoint(new Point(row.Bounds.Width, 0), window)!.Value.X;
         var parent = Assert.IsAssignableFrom<Control>(row.Parent);
         edge = Math.Min(edge, parent.TranslatePoint(new Point(parent.Bounds.Width, 0), window)!.Value.X);
@@ -304,4 +304,32 @@ public sealed class TabletLayoutTests : IDisposable
         Assert.True(Named<DockPanel>(window, "SectionFilterBar").IsEffectivelyVisible);
         Capture(window, "desktop-etb.png");
     }
+
+    // 1080 is the width the desktop window opens at.
+    [AvaloniaTheory]
+    [InlineData(1080)]
+    [InlineData(1280)]
+    [InlineData(1920)]
+    public void On_the_desktop_every_button_of_the_Aufgaben_docks_can_be_read(double width)
+    {
+        TypeScale.Apply(Application.Current!, 1.0);
+        var (window, vm) = Show(touch: false);
+        window.Width = width;
+        WorkspaceRenderHelper.SelectTab(window, "AUFGABEN");
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, $"desktop-tasks-{width}.png");
+        AssertButtonsFit(window, "DockFields");
+        Assert.Equal(width > 1900, SameLine(window, "ImportanceBox", "TaskNewTextBox"));
+
+        vm.Tasks.Rows[0].BeginEditCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, $"desktop-tasks-edit-{width}.png");
+        AssertButtonsFit(window, "EditFields");
+        Assert.True(Place(window, "EditExtendTimerButton").Right <= Place(window, "TaskEditPanel").Right, "+5 MIN is cut off.");
+        Assert.Equal(width > 1900, SameLine(window, "EditImportanceBox", "EditTextBox"));
+        window.Close();
+    }
+
+    private static bool SameLine(Window window, string first, string second) =>
+        Math.Abs(Place(window, first).Center.Y - Place(window, second).Center.Y) < 10;
 }

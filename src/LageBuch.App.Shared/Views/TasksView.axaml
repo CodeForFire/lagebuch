@@ -41,10 +41,14 @@
     </Style>
     <!-- Wide defaults as Styles, not Width= on the controls: a local value in XAML outranks a
          Style setter, so the narrow styles below could never widen them. -->
-    <!-- The panel's two halves run on in one line on the desktop. On a touch device the second goes
-         below the first: in one line SPEICHERN and ABBRECHEN lay beyond a 10" tablet's edge. -->
+    <!-- The panel's two halves run on in one line where the window is wide enough, and the
+         FieldRowPanels break where it is not. On a touch device the second half always goes below
+         the first: in one line SPEICHERN and ABBRECHEN lay beyond a 10" tablet's edge. -->
     <Style Selector="StackPanel#EditFields, StackPanel.edit-line">
       <Setter Property="Orientation" Value="Horizontal" />
+    </Style>
+    <Style Selector="StackPanel.edit-line">
+      <Setter Property="Spacing" Value="12" />
     </Style>
     <Style Selector=":is(Control).touch StackPanel#EditFields">
       <Setter Property="Orientation" Value="Vertical" />
@@ -63,7 +67,7 @@
       <Setter Property="Spacing" Value="12" />
     </Style>
     <!-- A touch device's text is a step larger, and HINZUFÜGEN ran off a 10" tablet. -->
-    <Style Selector=":is(Control).touch StackPanel#DockFields">
+    <Style Selector=":is(Control).touch StackPanel#DockFields, :is(Control).touch StackPanel#DockFields StackPanel.edit-line">
       <Setter Property="Spacing" Value="8" />
     </Style>
     <Style Selector=":is(Control).touch Panel#WorkspaceRoot:not(.narrow) StackPanel#EditFields">
@@ -167,7 +171,7 @@
                       Data="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z" />
           </Button>
         </Grid>
-        <StackPanel x:Name="DockFields">
+        <ctrl:FieldRowPanel x:Name="DockFields" LineSpacing="8">
           <HeaderedContentControl Classes="field" Header="WICHTIGKEIT">
             <ListBox x:Name="ImportanceBox" Classes="triage" ItemsSource="{Binding ImportanceOptions}"
                      SelectedValue="{Binding NewImportance}" SelectedValueBinding="{Binding Value}"
@@ -191,6 +195,8 @@
             <TextBox x:Name="TimerBox" Text="{Binding NewTimerMinutes}" b:IntegerOnly.IsEnabled="True"
                      PlaceholderText="{x:Static md:AnonymizedExampleData.TimerMinutesPlaceholder}" />
           </HeaderedContentControl>
+          <!-- One group, so a line never breaks between the text and its button. -->
+          <StackPanel Classes="edit-line">
           <HeaderedContentControl Classes="field required" Header="AUFGABE"
                                     Classes.invalid="{Binding NewTextError, Converter={x:Static ObjectConverters.IsNotNull}}">
             <!-- Freitext: kein Platzhalter, siehe #137 -->
@@ -198,7 +204,8 @@
           </HeaderedContentControl>
           <Button x:Name="TaskAddButton" Classes="signal dock-action" Content="HINZUFÜGEN" Command="{Binding AddTaskCommand}"
                   VerticalAlignment="Bottom" Margin="0,0,0,1" />
-        </StackPanel>
+          </StackPanel>
+        </ctrl:FieldRowPanel>
         <!-- Was noch fehlt (#412): eine eigene Zeile, weil eine Meldung unter dem Feld
              selbst dieses so breit machen wuerde wie ihren Text und den Knopf aus dem
              Fenster schoebe. Die Felder sagen welche, diese Zeile sagt was. -->
@@ -224,8 +231,8 @@
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="6">
         <TextBlock Text="AUFGABE BEARBEITEN" Classes="overline" Margin="0,0,0,4" />
-        <StackPanel x:Name="EditFields">
-          <StackPanel Classes="edit-line" Spacing="12">
+        <ctrl:FieldRowPanel x:Name="EditFields" LineSpacing="8">
+          <ctrl:FieldRowPanel Classes="edit-line" LineSpacing="8">
           <HeaderedContentControl Classes="field" Header="WICHTIGKEIT">
             <ListBox x:Name="EditImportanceBox" Classes="triage" ItemsSource="{Binding ImportanceOptions}"
                      SelectedValue="{Binding EditImportance}" SelectedValueBinding="{Binding Value}"
@@ -266,8 +273,8 @@
                       Command="{Binding ExtendEditingTimerCommand}" />
             </StackPanel>
           </HeaderedContentControl>
-          </StackPanel>
-          <StackPanel Classes="edit-line" Spacing="12">
+          </ctrl:FieldRowPanel>
+          <StackPanel Classes="edit-line">
           <HeaderedContentControl Classes="field required" Header="AUFGABE"
                                     Classes.invalid="{Binding EditTextError, Converter={x:Static ObjectConverters.IsNotNull}}">
             <!-- Freitext: kein Platzhalter, siehe #137 -->
@@ -281,7 +288,7 @@
           <Button x:Name="CancelEditButton" Classes="dock-action" Content="ABBRECHEN" Command="{Binding CancelEditCommand}"
                   VerticalAlignment="Bottom" Margin="0,0,0,1" />
           </StackPanel>
-        </StackPanel>
+        </ctrl:FieldRowPanel>
         <!-- Was noch fehlt (#412), as in the dock. -->
         <TextBlock x:Name="EditErrorSummary" Classes="field-error"
                    Text="{Binding EditErrorSummary}"
