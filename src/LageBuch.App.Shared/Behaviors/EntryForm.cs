@@ -204,8 +204,15 @@ public static class EntryForm
                     return; // refused without a marked field, as a duplicate Funkrufname is: stay put
                 }
 
-                target.Focus(NavigationMethod.Tab);
-                SelectText(target);
+                if (SoftKeyboard.TryFocus(target, NavigationMethod.Tab))
+                {
+                    SelectText(target);
+                }
+                else if (added)
+                {
+                    // The entry is in: its list is what to see now, not the keyboard over it.
+                    SoftKeyboard.Close(root);
+                }
             },
             DispatcherPriority.Background);
 

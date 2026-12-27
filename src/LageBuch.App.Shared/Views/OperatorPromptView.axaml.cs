@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using LageBuch.App.Shared.Behaviors;
 using LageBuch.AppLogic.ViewModels;
 
 namespace LageBuch.App.Shared.Views;
@@ -50,18 +51,18 @@ public partial class OperatorPromptView : UserControl
     {
         if (DataContext is OperatorPromptViewModel { IsHostStage: true } vm)
         {
-            HostBox.Focus();
+            var focused = SoftKeyboard.TryFocus(HostBox);
 
             // A prefilled host (from the last successful join) is selected so typing straight
             // away replaces it, instead of appending to or landing mid-string.
-            if (!string.IsNullOrEmpty(vm.Host))
+            if (focused && !string.IsNullOrEmpty(vm.Host))
             {
                 HostBox.SelectAll();
             }
         }
         else
         {
-            OperatorNameBox.Focus();
+            SoftKeyboard.TryFocus(OperatorNameBox);
         }
     }
 }

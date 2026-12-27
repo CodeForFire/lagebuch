@@ -106,7 +106,7 @@ public static class FocusNewItem
                     return;
                 }
 
-                field.Focus(NavigationMethod.Tab);
+                SoftKeyboard.TryFocus(field, NavigationMethod.Tab);
                 field.BringIntoView();
             },
             DispatcherPriority.Background);
