@@ -87,6 +87,9 @@ public sealed partial class CommandNodeDialogViewModel : ObservableObject
 
     public event EventHandler? Closed;
 
+    /// <summary>The name of the node this dialog formed; null while it has not, or when it was cancelled.</summary>
+    public string? CreatedName { get; private set; }
+
     /// <summary>The LIEGT IN entry for "no Abschnitt above it".</summary>
     public const string OwnAbschnittLabel = "— eigenständiger Abschnitt —";
 
@@ -537,6 +540,7 @@ public sealed partial class CommandNodeDialogViewModel : ObservableObject
                     typed.Telefon,
                     typed.Funkgruppen,
                     typed.Fuehrungsfahrzeug);
+                CreatedName = typed.Name.Trim();
                 _onChanged?.Invoke();
                 return true;
             case Mode.Edit:

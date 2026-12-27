@@ -32,6 +32,9 @@ internal static class AndroidAppPaths
     public static string MapNightJsonPath(Context context) =>
         System.IO.Path.Join(context.FilesDir!.AbsolutePath, "map-night.json");
 
+    public static string SignFavouritesJsonPath(Context context) =>
+        System.IO.Path.Join(context.FilesDir!.AbsolutePath, "sign-favourites.json");
+
     public static string RegionPacksDir(Context context) =>
         System.IO.Path.Join(context.FilesDir!.AbsolutePath, "regions");
 

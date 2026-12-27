@@ -7,6 +7,7 @@ using LageBuch.App.Android.Services;
 using LageBuch.App.Shared;
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.Services.Map;
+using LageBuch.AppLogic.Services.Map.Signs;
 using LageBuch.AppLogic.Services.Weather;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain.Time;
@@ -122,6 +123,7 @@ public class MainActivity : AvaloniaMainActivity
             alarmMute: new AlarmMute(AndroidAppPaths.AlarmMuteJsonPath(this)),
             mapPacks: new RegionPackLibrary(MapPackHttp, AndroidAppPaths.RegionPacksDir(this)),
             mapNightMode: new MapNightMode(AndroidAppPaths.MapNightJsonPath(this)),
+            signFavourites: new SignFavourites(AndroidAppPaths.SignFavouritesJsonPath(this)),
             weather: new BrightSkyClient(MapPackHttp),
             luftbild: new LdbvImageryClient(MapPackHttp),
             theme: new ThemeSetting(AndroidAppPaths.ThemeJsonPath(this)),

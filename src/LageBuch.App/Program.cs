@@ -6,6 +6,7 @@ using LageBuch.App.Services;
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.Services.Dispatch;
 using LageBuch.AppLogic.Services.Map;
+using LageBuch.AppLogic.Services.Map.Signs;
 using LageBuch.AppLogic.Services.Weather;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain.Time;
@@ -109,6 +110,7 @@ internal static class Program
             alarmMute: new AlarmMute(AppPaths.AlarmMuteJsonPath),
             mapPacks: new RegionPackLibrary(http, AppPaths.RegionPacksDir),
             mapNightMode: new MapNightMode(AppPaths.MapNightJsonPath),
+            signFavourites: new SignFavourites(AppPaths.SignFavouritesJsonPath),
             weather: new BrightSkyClient(http),
             dispatchInbox: new JsonDispatchInboxStore(AppPaths.DispatchInboxJsonPath),
             luftbild: new LdbvImageryClient(http),

@@ -1089,6 +1089,37 @@ public class IncidentWorkspaceViewModelTests
     }
 
     [Fact]
+    public void All_signs_open_over_the_workspace_and_the_chosen_one_is_ready_to_place()
+    {
+        using var vm = NewWorkspace(out _, out _);
+
+        vm.Lagekarte.OpenSignPickerCommand.Execute(null);
+        Assert.NotNull(vm.PendingSignPicker);
+        vm.PendingSignPicker.Query = "Gesperrt";
+        vm.PendingSignPicker.PickCommand.Execute(vm.PendingSignPicker.Signs[0]);
+
+        Assert.Null(vm.PendingSignPicker);
+        Assert.Equal("Auf die Karte tippen: Gesperrt platzieren", vm.Lagekarte.PlacingHint);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_Bereitstellungsraum_sign_sets_one_up_in_the_Organisations_dialog(bool saved)
+    {
+        using var vm = NewWorkspace(out _, out _);
+        vm.Lagekarte.PlaceSignCommand.Execute(vm.Lagekarte.Favourites.Single(f => f.Name == "Bereitstellungsraum"));
+        Assert.NotNull(vm.PendingCommandNodeDialog);
+        Assert.Equal("Bereitstellung einrichten", vm.PendingCommandNodeDialog.Title);
+
+        var command = saved ? vm.PendingCommandNodeDialog.SaveCommand : vm.PendingCommandNodeDialog.CancelCommand;
+        command.Execute(null);
+
+        Assert.Null(vm.PendingCommandNodeDialog);
+        Assert.Equal(saved ? "Auf die Karte tippen: Bereitstellung platzieren" : null, vm.Lagekarte.PlacingHint);
+    }
+
+    [Fact]
     public void The_boards_dialog_is_hosted_as_an_overlay_until_it_closes()
     {
         var vm = NewWorkspace(out _, out _);
