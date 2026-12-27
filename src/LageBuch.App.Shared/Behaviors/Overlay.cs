@@ -341,6 +341,28 @@ public static class Overlay
         && (ReferenceEquals(visual, root) || root.IsVisualAncestorOf(visual)
             || root.IsLogicalAncestorOf(visual));
 
+    /// <summary>
+    /// Cancels the topmost dialog under <paramref name="root"/>. True while one is open, even if it
+    /// cannot be cancelled right now: what lies behind a dialog is never the one to react.
+    /// </summary>
+    internal static bool CancelTopmost(Visual root)
+    {
+        var overlay = root.GetVisualDescendants().OfType<Control>()
+            .LastOrDefault(c => GetCancelCommand(c) is not null && !GetIsInline(c) && c.IsEffectivelyVisible);
+        if (overlay is null)
+        {
+            return false;
+        }
+
+        var command = GetCancelCommand(overlay);
+        if (command?.CanExecute(null) == true)
+        {
+            command.Execute(null);
+        }
+
+        return true;
+    }
+
     internal static bool IsInOverlay(Visual visual) =>
         visual.GetSelfAndVisualAncestors().OfType<Control>().Any(c => GetCancelCommand(c) is not null);
 }

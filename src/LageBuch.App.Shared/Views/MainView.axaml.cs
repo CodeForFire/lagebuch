@@ -1,5 +1,8 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using LageBuch.App.Shared.Behaviors;
 using LageBuch.AppLogic.ViewModels;
 
 namespace LageBuch.App.Shared.Views;
@@ -8,6 +11,7 @@ public partial class MainView : UserControl
 {
     private MainWindowViewModel? _viewModel;
     private OperatorPromptViewModel? _prompt;
+    private TopLevel? _topLevel;
 
     public MainView()
     {
@@ -20,6 +24,24 @@ public partial class MainView : UserControl
         // code-behind — no state is kept here.
         SizeChanged += OnSizeChanged;
     }
+
+    // The Back event is raised on the TopLevel itself, so a handler on this view would never see it.
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _topLevel = TopLevel.GetTopLevel(this);
+        _topLevel?.AddHandler(TopLevel.BackRequestedEvent, OnBackRequested);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _topLevel?.RemoveHandler(TopLevel.BackRequestedEvent, OnBackRequested);
+        _topLevel = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnBackRequested(object? sender, RoutedEventArgs e) =>
+        BackKey.OnBackRequested(this, _viewModel, e);
 
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
     {

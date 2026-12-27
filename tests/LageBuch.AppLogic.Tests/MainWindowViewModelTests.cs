@@ -158,6 +158,42 @@ public class MainWindowViewModelTests
     }
 
     [Fact]
+    public void Back_leaves_full_screen_and_then_does_nothing_in_an_open_Einsatz()
+    {
+        var store = new FakeStore();
+        var clock = new FixedClock(T0);
+        TestSession.StartNew(store, clock, new SessionOperator("Müller"), "/x.lagebuch", Array.Empty<(string, bool)>(), Array.Empty<(string, bool)>());
+        var home = new HomeViewModel(store, new MvFakeMasterData(), new FakeRecent(), new OpenPathDialogs(), clock, new FakeTicker(), new FakeAlarmService(), new NoopIncidentHostController(), "1.0.0");
+        var vm = new MainWindowViewModel(home, new MasterDataEditorViewModel(new MvFakeMasterData(), new FakeDialogs(), new NoFiles()), new FakeDialogs(), "0.1.0");
+        vm.RequestOpenFileCommand.Execute(null);
+        var workspace = Assert.IsType<IncidentWorkspaceViewModel>(vm.CurrentView);
+        workspace.Lagekarte.ToggleFullScreenCommand.Execute(null);
+        var module = workspace.SelectedNavItem;
+
+        vm.GoBackCommand.Execute(null);
+        Assert.False(workspace.IsMapFullScreen);
+
+        vm.GoBackCommand.Execute(null);
+        Assert.Same(workspace, vm.CurrentView);
+        Assert.Same(module, workspace.SelectedNavItem);
+        Assert.Null(workspace.PendingConfirm);
+    }
+
+    [Fact]
+    public void Back_returns_from_the_Stammdaten_to_the_Startseite_and_stays_there()
+    {
+        var vm = New();
+        vm.ShowMasterDataCommand.Execute(null);
+        Assert.IsType<MasterDataEditorViewModel>(vm.CurrentView);
+
+        vm.GoBackCommand.Execute(null);
+        Assert.IsType<HomeViewModel>(vm.CurrentView);
+
+        vm.GoBackCommand.Execute(null);
+        Assert.IsType<HomeViewModel>(vm.CurrentView);
+    }
+
+    [Fact]
     public void Cancelling_operator_returns_to_home_without_workspace()
     {
         var vm = New();

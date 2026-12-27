@@ -406,6 +406,24 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private Task GoHome() => NavigateAwayAsync(() => CurrentView = _home);
 
+    /// <summary>
+    /// Android's Back key, once no dialog is left to cancel. It leaves the Lagekarte's full screen and
+    /// the Stammdaten. In an open Einsatz and on the Startseite it does nothing on purpose: a stray
+    /// press must neither change the view nor stop the Atemschutz countdown.
+    /// </summary>
+    [RelayCommand]
+    private void GoBack()
+    {
+        if (CurrentView is IncidentWorkspaceViewModel { IsMapFullScreen: true } workspace)
+        {
+            workspace.Lagekarte.IsFullScreen = false;
+        }
+        else if (ReferenceEquals(CurrentView, _editor))
+        {
+            GoHomeCommand.Execute(null);
+        }
+    }
+
     // The About overlay sits on top of whatever view is current and navigates nowhere, so it is
     // deliberately not routed through NavigateAwayAsync — no discard prompt should block it.
     [RelayCommand]
