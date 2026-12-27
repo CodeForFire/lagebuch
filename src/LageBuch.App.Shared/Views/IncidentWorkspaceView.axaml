@@ -54,7 +54,8 @@
        rows is tens of thousands of elements, and detaching them all from that one event made
        leaving Beteiligte with 200 entries take half a minute (#685). The header keeps its own
        query on the small subtree it styles: that one is about the width the Meldungen have. -->
-  <Panel x:Name="WorkspaceRoot" Classes.narrow="{Binding IsNarrow}" b:WorkspaceFocus.Rail="{Binding #ModuleTabs}"
+  <Panel x:Name="WorkspaceRoot" Classes.narrow="{Binding IsNarrow}"
+         Classes.map-full-screen="{Binding IsMapFullScreen}" b:WorkspaceFocus.Rail="{Binding #ModuleTabs}"
          b:RowKeys.UndoCommand="{Binding UndoCommand}">
     <Panel.Styles>
       <!-- The wide defaults. Every one of these has to be a Style and not an attribute on the
@@ -122,6 +123,45 @@
       </Style>
       <Style Selector="Panel#WorkspaceRoot.narrow TextBlock#IncidentNumberChip">
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      </Style>
+      <!-- A tablet is as wide as a small desktop window and lower than any, and 48px targets make
+           every header line taller. So the Einsatz line gives up what it can say shorter, before
+           the status group wraps onto a line of its own. -->
+      <Style Selector="TextBlock.host-short">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector=":is(Control).touch TextBlock.operator-label">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector=":is(Control).touch TextBlock.host-long">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector=":is(Control).touch TextBlock.host-short">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector=":is(Control).touch TextBlock#EinsatznummerValue">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}" />
+      </Style>
+      <Style Selector=":is(Control).touch Border#StatusHeader">
+        <Setter Property="Padding" Value="24,4" />
+      </Style>
+      <Style Selector=":is(Control).touch Panel#WorkspaceRoot.narrow Border#StatusHeader">
+        <Setter Property="Padding" Value="12,4" />
+      </Style>
+      <Style Selector=":is(Control).touch ctrl|PairedRowsPanel#MeldungRows">
+        <Setter Property="IsPaired" Value="True" />
+      </Style>
+      <!-- The Lagekarte in full screen, last so that it also outranks the phone's nav bar. Only the
+           Meldungen and their countdowns stay above the map. -->
+      <Style Selector="Panel#WorkspaceRoot.map-full-screen ctrl|LeadTrailPanel#HeaderIdentityLine, Panel#WorkspaceRoot.map-full-screen Border#ActionFooter, Panel#WorkspaceRoot.map-full-screen Border#PhoneNavBar, Panel#WorkspaceRoot.map-full-screen TabControl#ModuleTabs > TabItem, Panel#WorkspaceRoot.map-full-screen TabControl#ModuleTabs /template/ Panel#RailAddHost, Panel#WorkspaceRoot.map-full-screen TabControl#LeadershipTabStrip > TabItem">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="Panel#WorkspaceRoot.map-full-screen Border#StatusHeader">
+        <Setter Property="Padding" Value="8,0" />
+      </Style>
+      <Style Selector="Panel#WorkspaceRoot.map-full-screen Border#WorkspaceBody, Panel#WorkspaceRoot.map-full-screen Border.tab-content">
+        <Setter Property="Padding" Value="0" />
       </Style>
     </Panel.Styles>
     <!-- Tab follows the screen, top to bottom (#695): header, module, footer. The footer and the
@@ -309,11 +349,14 @@
               <!-- A joined client's counterpart to the sharing row (#464): which host it is
                    connected to. Hidden while reconnecting, when the banner below speaks instead.
                    Narrower than the operator readout so both still fit one line at 800px. -->
-              <TextBlock x:Name="ConnectedHostReadout" Classes="body" VerticalAlignment="Center"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         MaxWidth="200" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ConnectedHostText}"
-                         Text="{Binding ConnectedHostText}"
-                         IsVisible="{Binding ShowConnectedHost}" />
+              <Panel x:Name="ConnectedHostReadout" VerticalAlignment="Center" IsVisible="{Binding ShowConnectedHost}">
+                <TextBlock Classes="body host-long" Foreground="{DynamicResource TextSecondaryBrush}"
+                           MaxWidth="200" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ConnectedHostText}"
+                           Text="{Binding ConnectedHostText}" />
+                <TextBlock Classes="body host-short" Foreground="{DynamicResource TextSecondaryBrush}"
+                           MaxWidth="150" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ConnectedHostText}"
+                           Text="{Binding ConnectedHost}" />
+              </Panel>
 
               <Border Width="1" Height="18" Background="{DynamicResource HairlineBrush}"
                       VerticalAlignment="Center" IsVisible="{Binding ShowConnectedHost}" />
@@ -534,52 +577,23 @@
             </Grid>
           </Border>
 
-          <!-- Druckabfrage due (#422): the row is the jump to the Trupp it names. While the check is
-               still ahead, the same Trupp is a readout on the quiet strip instead. -->
-          <Border x:Name="ScbaControlBar" Classes="meldung due">
-            <Border.IsVisible>
-              <MultiBinding Converter="{x:Static BoolConverters.And}">
-                <Binding Path="Scba.HasControlReminder" />
-                <Binding Path="Scba.IsAnyControlDue" />
-              </MultiBinding>
-            </Border.IsVisible>
-            <Button x:Name="ScbaControlJumpButton" Classes="bar"
-                    DataContext="{Binding Scba}"
-                    Command="{Binding ShowMostUrgentControlCommand}"
-                    AutomationProperties.Name="Zum Trupp mit fälliger Druckabfrage springen"
-                    ToolTip.Tip="Zum Trupp im Reiter ATEMSCHUTZ springen">
-              <Grid>
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="MeldungTile" />
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Classes="meldung-tile">
-                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <PathIcon Classes="meldung-icon"
-                              Data="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
-                    <TextBlock Classes="meldung-label" Text="ATEMSCHUTZ" />
-                  </StackPanel>
-                </Border>
-                <TextBlock Grid.Column="1" x:Name="ScbaControlText" Classes="meldung-text"
-                           Text="{Binding NextControlDisplay}" />
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <TextBlock x:Name="ScbaControlShortcutHint" Classes="key-hint" Text="F9"
-                             IsVisible="{Binding $parent[UserControl].((vm:IncidentWorkspaceViewModel)DataContext).ShowsWarningHintOnPressureCheck}" />
-                  <PathIcon Classes="meldung-chevron" Data="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
-                </StackPanel>
-              </Grid>
-            </Button>
-          </Border>
-
-          <!-- Aufgabe due (#460): the row is the jump to the task; ERLEDIGT ticks it off, +5 MIN
-               puts it off (#246). -->
-          <Border x:Name="TaskDueBar" Classes="meldung due" IsVisible="{Binding Tasks.HasDueTask}">
-            <Grid ColumnDefinitions="*,Auto" DataContext="{Binding Tasks}">
-              <Button Grid.Column="0" x:Name="TaskDueJumpButton" Classes="bar"
-                      Command="{Binding ShowMostOverdueTaskCommand}"
-                      AutomationProperties.Name="Zur fälligen Aufgabe springen"
-                      ToolTip.Tip="Zur Aufgabe im Reiter AUFGABEN springen">
+          <!-- What is due or running shares a line on a tablet, two and two; the Rückzugsalarm and the
+               failures above always keep a full row of their own. -->
+          <ctrl:PairedRowsPanel x:Name="MeldungRows" Spacing="8" MinItemWidth="560">
+            <!-- Druckabfrage due (#422): the row is the jump to the Trupp it names. While the check is
+                 still ahead, the same Trupp is a readout on the quiet strip instead. -->
+            <Border x:Name="ScbaControlBar" Classes="meldung due">
+              <Border.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="Scba.HasControlReminder" />
+                  <Binding Path="Scba.IsAnyControlDue" />
+                </MultiBinding>
+              </Border.IsVisible>
+              <Button x:Name="ScbaControlJumpButton" Classes="bar"
+                      DataContext="{Binding Scba}"
+                      Command="{Binding ShowMostUrgentControlCommand}"
+                      AutomationProperties.Name="Zum Trupp mit fälliger Druckabfrage springen"
+                      ToolTip.Tip="Zum Trupp im Reiter ATEMSCHUTZ springen">
                 <Grid>
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" SharedSizeGroup="MeldungTile" />
@@ -589,140 +603,173 @@
                   <Border Grid.Column="0" Classes="meldung-tile">
                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                       <PathIcon Classes="meldung-icon"
-                                Data="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-6 15h-2v-2h2v2zm0-4h-2V8h2v6zm-1-9c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z" />
-                      <TextBlock Classes="meldung-label" Text="AUFGABEN" />
+                                Data="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
+                      <TextBlock Classes="meldung-label" Text="ATEMSCHUTZ" />
                     </StackPanel>
                   </Border>
-                  <TextBlock Grid.Column="1" x:Name="TaskDueText" Classes="meldung-text"
-                             Text="{Binding DueTaskDisplay}" />
+                  <TextBlock Grid.Column="1" x:Name="ScbaControlText" Classes="meldung-text"
+                             Text="{Binding NextControlDisplay}" />
                   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock x:Name="TaskDueShortcutHint" Classes="key-hint" Text="F9"
-                               IsVisible="{Binding $parent[UserControl].((vm:IncidentWorkspaceViewModel)DataContext).ShowsWarningHintOnTaskDue}" />
+                    <TextBlock x:Name="ScbaControlShortcutHint" Classes="key-hint" Text="F9"
+                               IsVisible="{Binding $parent[UserControl].((vm:IncidentWorkspaceViewModel)DataContext).ShowsWarningHintOnPressureCheck}" />
                     <PathIcon Classes="meldung-chevron" Data="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
                   </StackPanel>
                 </Grid>
               </Button>
-              <StackPanel Grid.Column="1" Classes="meldung-actions">
-                <!-- #246: put the task off where its alarm is heard, as +5 MIN does for the
-                     Rückmeldung below; from now, not from the due time already passed. -->
-                <Button x:Name="TaskDueExtendButton" Content="+5 MIN"
-                        ToolTip.Tip="Aufgabe in 5 Minuten erneut fällig"
-                        Command="{Binding ExtendMostOverdueTaskCommand}" />
-                <Button x:Name="TaskDueDoneButton" Content="ERLEDIGT"
-                        Command="{Binding CompleteMostOverdueTaskCommand}"
-                        AutomationProperties.Name="Fällige Aufgabe als erledigt markieren" />
-              </StackPanel>
-            </Grid>
-          </Border>
+            </Border>
 
-          <!-- ILS Rückmeldung due. The Rückmeldung is made by radio: LAGEMELDUNG writes it out
-               on the ETB's Lagemeldung tab, ERLEDIGT confirms one made without it, +5 MIN puts it off without
-               logging a report. -->
-          <Border x:Name="ReminderDueBar" Classes="meldung due"
-                  IsVisible="{Binding Reminder.IsDue, FallbackValue=False}">
-            <Grid DataContext="{Binding Reminder}">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="MeldungTile" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <Border Grid.Column="0" Classes="meldung-tile">
-                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <PathIcon Classes="meldung-icon"
-                            Data="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
-                  <!-- The configured Leitstelle (#400): capped, so a long name cannot widen every
-                       tile in the shared MeldungTile column. -->
-                  <TextBlock x:Name="ReminderDueLabel" Classes="meldung-label" MaxWidth="150"
-                             TextTrimming="CharacterEllipsis" Text="{Binding DispatchCentreLabel}" />
-                </StackPanel>
-              </Border>
-              <TextBlock Grid.Column="1" Classes="meldung-text"
-                         Text="{Binding DispatchCentreName, StringFormat='Rückmeldung an {0} fällig'}" />
-              <StackPanel Grid.Column="2" Classes="meldung-actions">
-                <Button x:Name="ReminderSnoozeButton" Content="+5 MIN"
-                        ToolTip.Tip="{Binding DispatchCentreName, StringFormat='Noch nichts zu melden — in 5 Minuten erneut fällig, ohne Rückmeldung an {0} zu protokollieren'}"
-                        Command="{Binding SnoozeFiveMinutesCommand}" />
-                <!-- The report the row is asking for (#592): opens the ETB's Lagemeldung tab
-                     at the newest draft; sending it restarts this timer, so ERLEDIGT is then not needed. -->
-                <Button x:Name="ReminderSituationReportButton" Content="LAGEMELDUNG"
-                        ToolTip.Tip="Lagemeldung schreiben (Strg+L)"
-                        Command="{Binding $parent[UserControl].((vm:IncidentWorkspaceViewModel)DataContext).OpenSituationReportCommand}" />
-                <!-- F9 has nothing to jump to here, so it puts focus on ERLEDIGT (#544): the
-                     Rückmeldung is confirmed by a second, deliberate key. -->
-                <TextBlock x:Name="ReminderShortcutHint" Classes="key-hint" Text="F9"
-                           IsVisible="{Binding $parent[UserControl].((vm:IncidentWorkspaceViewModel)DataContext).ShowsWarningHintOnReminder}" />
-                <Button x:Name="ReminderAckButton" Content="ERLEDIGT" Command="{Binding AcknowledgeCommand}" />
-              </StackPanel>
-            </Grid>
-          </Border>
-
-          <!-- Read-only: a state, not a demand, so its tile stays unlit. The way out of it is not
-               quiet, though (#697): WEITER BEARBEITEN is the signal button, and it sits straight
-               after the tile rather than at the row's far end (#694), so it is the first thing
-               the eye meets on an ELW monitor as on a phone. The reason trims behind it. -->
-          <Border x:Name="ReadOnlyBanner" Classes="meldung info" IsVisible="{Binding IsReadOnly}">
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="MeldungTile" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
-              <Border Grid.Column="0" Classes="meldung-tile">
-                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <PathIcon Classes="meldung-icon"
-                            Data="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
-                  <TextBlock Classes="meldung-label" Text="NUR LESEN" />
-                </StackPanel>
-              </Border>
-              <StackPanel Grid.Column="1" Classes="meldung-actions" Margin="8,0,0,0">
-                <Button x:Name="ContinueEditingButton" Classes="signal" Content="WEITER BEARBEITEN"
-                        Height="38" Padding="18,0"
-                        Command="{Binding ContinueEditingCommand}"
-                        IsVisible="{Binding CanContinueEditing}" />
-              </StackPanel>
-              <TextBlock Grid.Column="2" x:Name="ReadOnlyReasonText" Classes="meldung-text"
-                         Text="{Binding ReadOnlyReason}" />
-            </Grid>
-          </Border>
-
-          <!-- The quiet strip: countdowns that are running, not yet due. The time is the only
-               bright thing on it; each readout leaves for a row above when its time is up. -->
-          <Border x:Name="MeldungStrip" Classes="meldung-strip" IsVisible="{Binding ShowsCountdownStrip}">
-            <WrapPanel Orientation="Horizontal" ItemSpacing="36" VerticalAlignment="Center">
-              <Border x:Name="ReminderBar" MinHeight="42"
-                      IsVisible="{Binding Reminder.IsCountingDown, FallbackValue=False}">
-                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
-                            DataContext="{Binding Reminder}">
-                  <PathIcon Classes="meldung-icon"
-                            Data="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
-                  <TextBlock Classes="meldung-readout-label" MaxWidth="360" TextTrimming="CharacterEllipsis"
-                             Text="{Binding DispatchCentreLabel, StringFormat='RÜCKMELDUNG AN {0}'}" />
-                  <TextBlock Classes="meldung-readout-short" MaxWidth="120" TextTrimming="CharacterEllipsis"
-                             Text="{Binding DispatchCentreLabel}" />
-                  <TextBlock x:Name="ReminderCountdownText" Classes="meldung-readout-value"
-                             Text="{Binding RemainingDisplay}" />
-                </StackPanel>
-              </Border>
-              <Border x:Name="ScbaControlReadout" MinHeight="42" IsVisible="{Binding Scba.IsControlCountingDown}">
-                <Button x:Name="ScbaControlReadoutButton" Classes="bar" Padding="8,0"
-                        DataContext="{Binding Scba}"
-                        Command="{Binding ShowMostUrgentControlCommand}"
-                        AutomationProperties.Name="Zum Trupp mit der nächsten Druckabfrage springen"
-                        ToolTip.Tip="Zum Trupp im Reiter ATEMSCHUTZ springen">
-                  <!-- A Grid, not a StackPanel, so a long Funkrufname trims on a phone instead of
-                       pushing the time off the strip. -->
-                  <Grid ColumnDefinitions="Auto,Auto,*,Auto" VerticalAlignment="Center">
-                    <PathIcon Grid.Column="0" Classes="meldung-icon" Margin="0,0,10,0"
-                              Data="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
-                    <TextBlock Grid.Column="1" Classes="meldung-readout-label" Margin="0,0,10,0" Text="DRUCKABFRAGE" />
-                    <TextBlock Grid.Column="2" x:Name="ScbaControlReadoutName" Classes="meldung-readout-name"
-                               Margin="0,0,10,0" Text="{Binding NextControlName}" />
-                    <TextBlock Grid.Column="3" Classes="meldung-readout-value" Text="{Binding NextControlRemaining}" />
+            <!-- Aufgabe due (#460): the row is the jump to the task; ERLEDIGT ticks it off, +5 MIN
+                 puts it off (#246). -->
+            <Border x:Name="TaskDueBar" Classes="meldung due" IsVisible="{Binding Tasks.HasDueTask}">
+              <Grid ColumnDefinitions="*,Auto" DataContext="{Binding Tasks}">
+                <Button Grid.Column="0" x:Name="TaskDueJumpButton" Classes="bar"
+                        Command="{Binding ShowMostOverdueTaskCommand}"
+                        AutomationProperties.Name="Zur fälligen Aufgabe springen"
+                        ToolTip.Tip="Zur Aufgabe im Reiter AUFGABEN springen">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" SharedSizeGroup="MeldungTile" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Classes="meldung-tile">
+                      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <PathIcon Classes="meldung-icon"
+                                  Data="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-6 15h-2v-2h2v2zm0-4h-2V8h2v6zm-1-9c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z" />
+                        <TextBlock Classes="meldung-label" Text="AUFGABEN" />
+                      </StackPanel>
+                    </Border>
+                    <TextBlock Grid.Column="1" x:Name="TaskDueText" Classes="meldung-text"
+                               Text="{Binding DueTaskDisplay}" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <TextBlock x:Name="TaskDueShortcutHint" Classes="key-hint" Text="F9"
+                                 IsVisible="{Binding $parent[UserControl].((vm:IncidentWorkspaceViewModel)DataContext).ShowsWarningHintOnTaskDue}" />
+                      <PathIcon Classes="meldung-chevron" Data="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+                    </StackPanel>
                   </Grid>
                 </Button>
-              </Border>
-            </WrapPanel>
-          </Border>
+                <StackPanel Grid.Column="1" Classes="meldung-actions">
+                  <!-- #246: put the task off where its alarm is heard, as +5 MIN does for the
+                       Rückmeldung below; from now, not from the due time already passed. -->
+                  <Button x:Name="TaskDueExtendButton" Content="+5 MIN"
+                          ToolTip.Tip="Aufgabe in 5 Minuten erneut fällig"
+                          Command="{Binding ExtendMostOverdueTaskCommand}" />
+                  <Button x:Name="TaskDueDoneButton" Content="ERLEDIGT"
+                          Command="{Binding CompleteMostOverdueTaskCommand}"
+                          AutomationProperties.Name="Fällige Aufgabe als erledigt markieren" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- ILS Rückmeldung due. The Rückmeldung is made by radio: LAGEMELDUNG writes it out
+                 on the ETB's Lagemeldung tab, ERLEDIGT confirms one made without it, +5 MIN puts it off without
+                 logging a report. -->
+            <Border x:Name="ReminderDueBar" Classes="meldung due"
+                    IsVisible="{Binding Reminder.IsDue, FallbackValue=False}">
+              <Grid DataContext="{Binding Reminder}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="MeldungTile" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Classes="meldung-tile">
+                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <PathIcon Classes="meldung-icon"
+                              Data="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
+                    <!-- The configured Leitstelle (#400): capped, so a long name cannot widen every
+                         tile in the shared MeldungTile column. -->
+                    <TextBlock x:Name="ReminderDueLabel" Classes="meldung-label" MaxWidth="150"
+                               TextTrimming="CharacterEllipsis" Text="{Binding DispatchCentreLabel}" />
+                  </StackPanel>
+                </Border>
+                <TextBlock Grid.Column="1" Classes="meldung-text"
+                           Text="{Binding DispatchCentreName, StringFormat='Rückmeldung an {0} fällig'}" />
+                <StackPanel Grid.Column="2" Classes="meldung-actions">
+                  <Button x:Name="ReminderSnoozeButton" Content="+5 MIN"
+                          ToolTip.Tip="{Binding DispatchCentreName, StringFormat='Noch nichts zu melden — in 5 Minuten erneut fällig, ohne Rückmeldung an {0} zu protokollieren'}"
+                          Command="{Binding SnoozeFiveMinutesCommand}" />
+                  <!-- The report the row is asking for (#592): opens the ETB's Lagemeldung tab
+                       at the newest draft; sending it restarts this timer, so ERLEDIGT is then not needed. -->
+                  <Button x:Name="ReminderSituationReportButton" Content="LAGEMELDUNG"
+                          ToolTip.Tip="Lagemeldung schreiben (Strg+L)"
+                          Command="{Binding $parent[UserControl].((vm:IncidentWorkspaceViewModel)DataContext).OpenSituationReportCommand}" />
+                  <!-- F9 has nothing to jump to here, so it puts focus on ERLEDIGT (#544): the
+                       Rückmeldung is confirmed by a second, deliberate key. -->
+                  <TextBlock x:Name="ReminderShortcutHint" Classes="key-hint" Text="F9"
+                             IsVisible="{Binding $parent[UserControl].((vm:IncidentWorkspaceViewModel)DataContext).ShowsWarningHintOnReminder}" />
+                  <Button x:Name="ReminderAckButton" Content="ERLEDIGT" Command="{Binding AcknowledgeCommand}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Read-only: a state, not a demand, so its tile stays unlit. The way out of it is not
+                 quiet, though (#697): WEITER BEARBEITEN is the signal button, and it sits straight
+                 after the tile rather than at the row's far end (#694), so it is the first thing
+                 the eye meets on an ELW monitor as on a phone. The reason trims behind it. -->
+            <Border x:Name="ReadOnlyBanner" Classes="meldung info" IsVisible="{Binding IsReadOnly}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="MeldungTile" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Classes="meldung-tile">
+                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <PathIcon Classes="meldung-icon"
+                              Data="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
+                    <TextBlock Classes="meldung-label" Text="NUR LESEN" />
+                  </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="1" Classes="meldung-actions" Margin="8,0,0,0">
+                  <Button x:Name="ContinueEditingButton" Classes="signal" Content="WEITER BEARBEITEN"
+                          Height="38" Padding="18,0"
+                          Command="{Binding ContinueEditingCommand}"
+                          IsVisible="{Binding CanContinueEditing}" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" x:Name="ReadOnlyReasonText" Classes="meldung-text"
+                           Text="{Binding ReadOnlyReason}" />
+              </Grid>
+            </Border>
+
+            <!-- The quiet strip: countdowns that are running, not yet due. The time is the only
+                 bright thing on it; each readout leaves for a row above when its time is up. -->
+            <Border x:Name="MeldungStrip" Classes="meldung-strip" IsVisible="{Binding ShowsCountdownStrip}">
+              <WrapPanel Orientation="Horizontal" ItemSpacing="36" VerticalAlignment="Center">
+                <Border x:Name="ReminderBar" MinHeight="42"
+                        IsVisible="{Binding Reminder.IsCountingDown, FallbackValue=False}">
+                  <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center"
+                              DataContext="{Binding Reminder}">
+                    <PathIcon Classes="meldung-icon"
+                              Data="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
+                    <TextBlock Classes="meldung-readout-label" MaxWidth="360" TextTrimming="CharacterEllipsis"
+                               Text="{Binding DispatchCentreLabel, StringFormat='RÜCKMELDUNG AN {0}'}" />
+                    <TextBlock Classes="meldung-readout-short" MaxWidth="120" TextTrimming="CharacterEllipsis"
+                               Text="{Binding DispatchCentreLabel}" />
+                    <TextBlock x:Name="ReminderCountdownText" Classes="meldung-readout-value"
+                               Text="{Binding RemainingDisplay}" />
+                  </StackPanel>
+                </Border>
+                <Border x:Name="ScbaControlReadout" MinHeight="42" IsVisible="{Binding Scba.IsControlCountingDown}">
+                  <Button x:Name="ScbaControlReadoutButton" Classes="bar" Padding="8,0"
+                          DataContext="{Binding Scba}"
+                          Command="{Binding ShowMostUrgentControlCommand}"
+                          AutomationProperties.Name="Zum Trupp mit der nächsten Druckabfrage springen"
+                          ToolTip.Tip="Zum Trupp im Reiter ATEMSCHUTZ springen">
+                    <!-- A Grid, not a StackPanel, so a long Funkrufname trims on a phone instead of
+                         pushing the time off the strip. -->
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" VerticalAlignment="Center">
+                      <PathIcon Grid.Column="0" Classes="meldung-icon" Margin="0,0,10,0"
+                                Data="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
+                      <TextBlock Grid.Column="1" Classes="meldung-readout-label" Margin="0,0,10,0" Text="DRUCKABFRAGE" />
+                      <TextBlock Grid.Column="2" x:Name="ScbaControlReadoutName" Classes="meldung-readout-name"
+                                 Margin="0,0,10,0" Text="{Binding NextControlName}" />
+                      <TextBlock Grid.Column="3" Classes="meldung-readout-value" Text="{Binding NextControlRemaining}" />
+                    </Grid>
+                  </Button>
+                </Border>
+              </WrapPanel>
+            </Border>
+          </ctrl:PairedRowsPanel>
         </StackPanel>
       </Border>
 

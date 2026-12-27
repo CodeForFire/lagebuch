@@ -65,6 +65,10 @@ public sealed partial class LeadershipTabsViewModel : ObservableObject, INarrowA
         {
             Map.ReloadPacks();
         }
+        else
+        {
+            Map.IsFullScreen = false;
+        }
     }
 
     // Each tab lays out differently on a phone, and the workspace hands the flag only to the

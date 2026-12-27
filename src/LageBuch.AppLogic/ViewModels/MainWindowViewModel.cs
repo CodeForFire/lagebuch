@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services;
@@ -123,7 +124,26 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         if (oldValue is IncidentWorkspaceViewModel outgoing)
         {
+            outgoing.PropertyChanged -= OnWorkspaceChanged;
             outgoing.Dispose();
+        }
+
+        if (newValue is IncidentWorkspaceViewModel incoming)
+        {
+            incoming.PropertyChanged += OnWorkspaceChanged;
+        }
+
+        OnPropertyChanged(nameof(ShowsCommandBar));
+    }
+
+    /// <summary>The command bar makes way while the Lagekarte is in full screen.</summary>
+    public bool ShowsCommandBar => CurrentView is not IncidentWorkspaceViewModel { IsMapFullScreen: true };
+
+    private void OnWorkspaceChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(IncidentWorkspaceViewModel.IsMapFullScreen))
+        {
+            OnPropertyChanged(nameof(ShowsCommandBar));
         }
     }
 

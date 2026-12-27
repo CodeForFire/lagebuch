@@ -577,6 +577,13 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
         {
             item.IsSelected = ReferenceEquals(item, value);
         }
+
+        // A jump from a Meldung leaves the map: its full screen hides the rail and the footer, and
+        // no other module has a way back out of it.
+        if (Lagekarte is { } map && !ReferenceEquals(value?.Content, LeadershipTabs))
+        {
+            map.IsFullScreen = false;
+        }
     }
 
     private void RebuildNavSplit()
@@ -639,6 +646,17 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
     public LeadershipTabsViewModel LeadershipTabs { get; private set; } = null!;
 
     public LagekarteViewModel Lagekarte { get; private set; } = null!;
+
+    /// <summary>The Lagekarte has the screen to itself: rail, tabs, footer and Einsatz line are gone.</summary>
+    public bool IsMapFullScreen => Lagekarte?.IsFullScreen ?? false;
+
+    private void OnLagekarteChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(LagekarteViewModel.IsFullScreen))
+        {
+            OnPropertyChanged(nameof(IsMapFullScreen));
+        }
+    }
 
     public ScbaViewModel Scba { get; private set; } = null!;
 
@@ -833,6 +851,9 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
     partial void OnIsConnectedChanged(bool value) => RefreshCanHide(NavLiveness.LiveModules(_session.Incident));
 
     /// <summary>"verbunden mit ‹host›" in a joined client's header (#464); null on a local incident.</summary>
+    /// <summary>The host alone, for a tablet's header: the words around it cost the header its one line.</summary>
+    public string? ConnectedHost => _remoteHost;
+
     public string? ConnectedHostText => _remoteHost is null ? null : $"verbunden mit {_remoteHost}";
 
     /// <summary>Hidden while reconnecting: the "Verbindung getrennt" banner speaks then.</summary>
@@ -1054,7 +1075,12 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
         IssuedItems?.Dispose();
         SituationReports?.Dispose();
         Leadership?.Dispose();
-        Lagekarte?.Dispose();
+        if (Lagekarte is not null)
+        {
+            Lagekarte.PropertyChanged -= OnLagekarteChanged;
+            Lagekarte.Dispose();
+        }
+
         if (Scba is not null)
         {
             // Not covered by Dispose: the workspace owns this subscription, and an outgoing
@@ -1099,6 +1125,9 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
 
         // The same goes for the tab Führung had open.
         var reopenTab = LeadershipTabs is { } tabs ? tabs.SelectedTabIndex : LeadershipTabsViewModel.ForcesTab;
+
+        // And whether the Lagekarte's panel was folded away.
+        var mapPanelOpen = Lagekarte?.IsPanelOpen ?? true;
 
         DisposeChildren();
 
@@ -1160,7 +1189,11 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
             _weather,
             _clock,
             _luftbild,
-            nodeId => OpenCommandNodeDialog(CommandNodeDialogViewModel.ForEdit(_session, _masterData, nodeId, OnChanged)));
+            nodeId => OpenCommandNodeDialog(CommandNodeDialogViewModel.ForEdit(_session, _masterData, nodeId, OnChanged)))
+        {
+            IsPanelOpen = mapPanelOpen,
+        };
+        Lagekarte.PropertyChanged += OnLagekarteChanged;
 
         LeadershipTabs = new LeadershipTabsViewModel(Leadership, Roles, Forces, Lagekarte, reopenTab);
 
@@ -1220,6 +1253,7 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
         OnPropertyChanged(nameof(EtbTabs));
         OnPropertyChanged(nameof(Leadership));
         OnPropertyChanged(nameof(LeadershipTabs));
+        OnPropertyChanged(nameof(IsMapFullScreen));
         OnPropertyChanged(nameof(Scba));
         OnPropertyChanged(nameof(CoMessprotokoll));
         OnPropertyChanged(nameof(Files));

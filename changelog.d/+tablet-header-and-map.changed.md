@@ -1,0 +1,1 @@
+On a tablet the Einsatz header takes one line and the Meldungen that are due share a row, and the Lagekarte gets a full-screen view, in which due Meldungen stay visible, and a side panel that folds away.

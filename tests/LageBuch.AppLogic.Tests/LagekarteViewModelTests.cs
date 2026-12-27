@@ -168,6 +168,28 @@ public class LagekarteViewModelTests
     private static GeoPoint ToGeo(double x, double y) => new(y, x);
 
     [Fact]
+    public void The_panel_folds_away_and_back_and_makes_way_for_full_screen()
+    {
+        var (_, vm, _) = Open();
+        Assert.True(vm.ShowsPanel);
+        Assert.Equal("Seitenleiste ausblenden", vm.PanelTip);
+        Assert.Equal("Karte im Vollbild", vm.FullScreenTip);
+
+        vm.TogglePanelCommand.Execute(null);
+        Assert.False(vm.ShowsPanel);
+        Assert.Equal("Seitenleiste einblenden", vm.PanelTip);
+
+        vm.TogglePanelCommand.Execute(null);
+        vm.ToggleFullScreenCommand.Execute(null);
+        Assert.True(vm.IsPanelOpen);
+        Assert.False(vm.ShowsPanel);
+        Assert.Equal("Vollbild beenden", vm.FullScreenTip);
+
+        vm.ToggleFullScreenCommand.Execute(null);
+        Assert.True(vm.ShowsPanel);
+    }
+
+    [Fact]
     public void The_night_map_switch_is_the_devices_and_every_open_map_follows_it()
     {
         var (session, vm, changes) = Open();

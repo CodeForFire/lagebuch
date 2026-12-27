@@ -977,6 +977,10 @@
   <Style Selector="TabControl.module-tabs /template/ ContentPresenter#PART_SelectedContentHost">
     <Setter Property="Margin" Value="0,14,0,0" />
   </Style>
+  <!-- The Lagekarte in full screen hides the tabs, so the gap below them goes too. -->
+  <Style Selector="Panel.map-full-screen TabControl.module-tabs /template/ ContentPresenter#PART_SelectedContentHost">
+    <Setter Property="Margin" Value="0" />
+  </Style>
   <Style Selector="TabControl.module-tabs > TabItem">
     <Setter Property="Width" Value="NaN" />
     <Setter Property="MinHeight" Value="40" />

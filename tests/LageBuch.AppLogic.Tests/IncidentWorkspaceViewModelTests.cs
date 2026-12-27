@@ -1640,6 +1640,52 @@ public class IncidentWorkspaceViewModelTests
         Assert.Null(vm.ClockSkewWarning);
     }
 
+    // Full screen hides the rail, so nothing but the map may ever be shown in it.
+    [Fact]
+    public void The_maps_full_screen_ends_when_another_module_or_tab_is_shown()
+    {
+        var vm = ClientWorkspace();
+        var leadership = vm.NavItems.Single(item => ReferenceEquals(item.Content, vm.LeadershipTabs));
+        vm.SelectedNavItem = leadership;
+        vm.LeadershipTabs.SelectedTabIndex = LeadershipTabsViewModel.MapTab;
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        vm.Lagekarte.ToggleFullScreenCommand.Execute(null);
+        Assert.True(vm.IsMapFullScreen);
+        Assert.Contains(nameof(vm.IsMapFullScreen), raised);
+
+        vm.LeadershipTabs.SelectedTabIndex = LeadershipTabsViewModel.RolesTab;
+        Assert.False(vm.IsMapFullScreen);
+
+        vm.LeadershipTabs.SelectedTabIndex = LeadershipTabsViewModel.MapTab;
+        vm.Lagekarte.ToggleFullScreenCommand.Execute(null);
+        vm.SelectedNavItem = vm.NavItems.First(item => !ReferenceEquals(item, leadership));
+        Assert.False(vm.IsMapFullScreen);
+    }
+
+    [Fact]
+    public void A_folded_map_panel_stays_folded_when_the_Einsatz_is_continued()
+    {
+        var vm = ReadOnlyWorkspace(out _);
+        var before = vm.Lagekarte;
+        before.TogglePanelCommand.Execute(null);
+
+        vm.ContinueEditingCommand.Execute(null);
+        vm.PendingPrompt!.OperatorName = "Schmidt";
+        vm.PendingPrompt.ConfirmCommand.Execute(null);
+        vm.ConfirmPendingPrompt();
+
+        Assert.NotSame(before, vm.Lagekarte);
+        Assert.False(vm.Lagekarte.IsPanelOpen);
+        before.IsFullScreen = true; // the replaced map no longer speaks for the workspace
+        Assert.False(vm.IsMapFullScreen);
+    }
+
+    [Fact]
+    public void A_tablets_header_names_the_host_alone() =>
+        Assert.Equal("elw-1:5859", ClientWorkspace(remoteHost: "elw-1:5859").ConnectedHost);
+
     [Fact]
     public void A_joined_client_shows_which_host_it_is_connected_to_until_the_link_drops()
     {
