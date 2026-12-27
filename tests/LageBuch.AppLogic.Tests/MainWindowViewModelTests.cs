@@ -134,6 +134,30 @@ public class MainWindowViewModelTests
     }
 
     [Fact]
+    public async Task The_command_bar_makes_way_for_the_map_in_full_screen_and_returns_at_home()
+    {
+        var store = new FakeStore();
+        var clock = new FixedClock(T0);
+        TestSession.StartNew(store, clock, new SessionOperator("Müller"), "/x.lagebuch", Array.Empty<(string, bool)>(), Array.Empty<(string, bool)>());
+        var home = new HomeViewModel(store, new MvFakeMasterData(), new FakeRecent(), new OpenPathDialogs(), clock, new FakeTicker(), new FakeAlarmService(), new NoopIncidentHostController(), "1.0.0");
+        var vm = new MainWindowViewModel(home, new MasterDataEditorViewModel(new MvFakeMasterData(), new FakeDialogs(), new NoFiles()), new FakeDialogs(), "0.1.0");
+        vm.RequestOpenFileCommand.Execute(null);
+        var workspace = Assert.IsType<IncidentWorkspaceViewModel>(vm.CurrentView);
+        Assert.True(vm.ShowsCommandBar);
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        workspace.Lagekarte.ToggleFullScreenCommand.Execute(null);
+        Assert.False(vm.ShowsCommandBar);
+        Assert.Contains(nameof(vm.ShowsCommandBar), raised);
+
+        raised.Clear();
+        await vm.GoHomeCommand.ExecuteAsync(null);
+        Assert.True(vm.ShowsCommandBar);
+        Assert.Contains(nameof(vm.ShowsCommandBar), raised);
+    }
+
+    [Fact]
     public void Cancelling_operator_returns_to_home_without_workspace()
     {
         var vm = New();

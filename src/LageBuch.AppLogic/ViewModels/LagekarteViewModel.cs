@@ -454,6 +454,33 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     [ObservableProperty]
     private bool _isNarrow;
 
+    /// <summary>Whether EINSATZORT, BEREITSTELLUNGSRÄUME, EINHEITEN and EBENEN stand beside the map.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsPanel))]
+    [NotifyPropertyChangedFor(nameof(PanelTip))]
+    private bool _isPanelOpen = true;
+
+    /// <summary>
+    /// The map without the workspace around it; only what is due stays above it. Ended by the
+    /// workspace as soon as another module or tab is shown.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsPanel))]
+    [NotifyPropertyChangedFor(nameof(FullScreenTip))]
+    private bool _isFullScreen;
+
+    public bool ShowsPanel => IsPanelOpen && !IsFullScreen;
+
+    public string PanelTip => IsPanelOpen ? "Seitenleiste ausblenden" : "Seitenleiste einblenden";
+
+    public string FullScreenTip => IsFullScreen ? "Vollbild beenden" : "Karte im Vollbild";
+
+    [RelayCommand]
+    private void TogglePanel() => IsPanelOpen = !IsPanelOpen;
+
+    [RelayCommand]
+    private void ToggleFullScreen() => IsFullScreen = !IsFullScreen;
+
     [ObservableProperty]
     private string? _actionError;
 

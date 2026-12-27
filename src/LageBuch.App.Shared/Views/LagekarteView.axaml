@@ -187,7 +187,7 @@
 
   <DockPanel>
     <!-- Einsatzort and units: what can be put on the map, and what already is. -->
-    <Border x:Name="UnitPanel" Background="{DynamicResource SurfaceBrush}"
+    <Border x:Name="UnitPanel" IsVisible="{Binding ShowsPanel}" Background="{DynamicResource SurfaceBrush}"
             BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
             CornerRadius="{StaticResource RadiusMd}" Padding="12">
       <ScrollViewer x:Name="UnitPanelScroll">
@@ -689,8 +689,25 @@
         </StackPanel>
 
         <!-- On the app's dark surface, so the buttons stand out against a light map. -->
-        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Spacing="4"
-                    Background="{DynamicResource SurfaceRaisedBrush}">
+        <!-- A second column where the map is too low for one; the margin keeps them off the attribution. -->
+        <WrapPanel x:Name="MapButtons" Orientation="Vertical" HorizontalAlignment="Right" VerticalAlignment="Top"
+                   Margin="8,8,8,40" ItemSpacing="4" LineSpacing="4"
+                   Background="{DynamicResource SurfaceRaisedBrush}">
+          <Button x:Name="FullScreenButton" Classes="icon-btn" ToolTip.Tip="{Binding FullScreenTip}"
+                  AutomationProperties.Name="{Binding FullScreenTip}" Command="{Binding ToggleFullScreenCommand}">
+            <Panel>
+              <PathIcon IsVisible="{Binding !IsFullScreen}"
+                        Data="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+              <PathIcon IsVisible="{Binding IsFullScreen}"
+                        Data="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" />
+            </Panel>
+          </Button>
+          <!-- Folds the panel away: the map is what this tab is for. -->
+          <Button x:Name="PanelToggle" Classes="icon-btn" ToolTip.Tip="{Binding PanelTip}"
+                  AutomationProperties.Name="{Binding PanelTip}"
+                  IsVisible="{Binding !IsFullScreen}" Command="{Binding TogglePanelCommand}">
+            <PathIcon Data="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z" />
+          </Button>
           <Button Classes="icon-btn" ToolTip.Tip="Vergrößern" AutomationProperties.Name="Vergrößern"
                   Command="{Binding Map.ZoomInCommand}">
             <PathIcon Data="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
@@ -743,7 +760,7 @@
                   IsVisible="{Binding Weather.IsAvailable}" Command="{Binding Weather.LoadCommand}">
             <PathIcon Data="M4,10A1,1 0 0,1 3,9A1,1 0 0,1 4,8H12A2,2 0 0,0 14,6A2,2 0 0,0 12,4C11.45,4 10.95,4.22 10.59,4.59C10.2,5 9.56,5 9.17,4.59C8.78,4.2 8.78,3.56 9.17,3.17C9.9,2.45 10.9,2 12,2A4,4 0 0,1 16,6A4,4 0 0,1 12,10H4M19,12A1,1 0 0,0 20,11A1,1 0 0,0 19,10C18.72,10 18.47,10.11 18.29,10.29C17.9,10.68 17.27,10.68 16.88,10.29C16.5,9.9 16.5,9.27 16.88,8.88C17.42,8.34 18.17,8 19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14H5A1,1 0 0,1 4,13A1,1 0 0,1 5,12H19M18,18H4A1,1 0 0,1 3,17A1,1 0 0,1 4,16H18A3,3 0 0,1 21,19A3,3 0 0,1 18,22C17.17,22 16.42,21.66 15.88,21.12C15.5,20.73 15.5,20.1 15.88,19.71C16.27,19.32 16.9,19.32 17.29,19.71C17.47,19.89 17.72,20 18,20A1,1 0 0,0 19,19A1,1 0 0,0 18,18Z" />
           </Button>
-        </StackPanel>
+        </WrapPanel>
 
         <!-- What the water symbols and the POI dots mean, whenever they are on the map. Drawn like
              MapDrawing and VectorTileRenderer draw them. -->

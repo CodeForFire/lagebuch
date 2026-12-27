@@ -24,7 +24,8 @@
            640 and below, the bar also loses 4px of height. -->
       <Border DockPanel.Dock="Top" Background="{DynamicResource HeaderBarBrush}"
               BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,0,1"
-              x:Name="CommandBar">
+              x:Name="CommandBar"
+              IsVisible="{Binding ShowsCommandBar}">
         <!-- The queries live on the bar, not on the root: a ContainerQuery attaches to every
              element in the scope of the Styles that hold it, not only to what its own styles
              select, and each one subscribes to the container's size events. Held by the root,

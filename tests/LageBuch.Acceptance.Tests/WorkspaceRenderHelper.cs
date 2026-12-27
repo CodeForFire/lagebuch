@@ -48,7 +48,8 @@ internal static class WorkspaceRenderHelper
         IIncidentHostController? host = null,
         bool withOverdueTask = false,
         FixedClock? clock = null,
-        IReadOnlyList<Domain.CoMeasurement.GasDefinition>? gases = null)
+        IReadOnlyList<Domain.CoMeasurement.GasDefinition>? gases = null,
+        string? remoteHost = null)
     {
         // Passed in by a test that has to move time on after the bars are up (#539).
         clock ??= new FixedClock();
@@ -81,7 +82,8 @@ internal static class WorkspaceRenderHelper
             gases is null ? Md() : Md() with { Gases = gases },
             new FakeDialogs(),
             new NoopAlarmService(),
-            host ?? new NoopIncidentHostController());
+            host ?? new NoopIncidentHostController(),
+            remoteHost: remoteHost);
 
         // Drive the three header bars into their visible states (like the reported screenshot):
         //   1) ILS reminder running, 2) SCBA pressure-control due, 3) Rückzugsalarm active.
