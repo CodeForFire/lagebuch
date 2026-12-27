@@ -79,6 +79,8 @@
             <StackPanel Spacing="1" Margin="0,4,0,0">
               <TextBlock Text="{Binding LicenseLine}" Classes="secondary" TextWrapping="Wrap" />
               <TextBlock Text="{Binding CopyrightLine}" Classes="secondary" TextWrapping="Wrap" />
+              <TextBlock x:Name="SignSourceLine" Classes="secondary" TextWrapping="Wrap" Margin="0,4,0,0"
+                         Text="Taktische Zeichen: neu gezeichnet nach „Taktische Zeichen im Bevölkerungsschutz – Empfehlungen zur Einführung einer FwDV 102/DV 102“ (BBK, 2024); Fahrzeuge nach jonas-koeritz/Taktische-Zeichen (CC0)." />
             </StackPanel>
 
             <!-- The theme: a device setting, not part of the Einsatz. -->

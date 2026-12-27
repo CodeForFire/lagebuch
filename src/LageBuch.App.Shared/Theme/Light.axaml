@@ -91,6 +91,9 @@
   <SolidColorBrush x:Key="DataGridCellFocusVisualPrimaryBrush" Color="{DynamicResource FocusColor}" />
   <SolidColorBrush x:Key="DataGridCellFocusVisualSecondaryBrush" Color="{DynamicResource AppBgColor}" />
 
+  <!-- What a taktisches Zeichen is drawn on beside the map: white in both themes, as on paper. -->
+  <SolidColorBrush x:Key="SignTileBrush" Color="White" />
+
   <!-- AlarmGlowOff is AlarmGlow at zero alpha, for a Rückzugsalarm that has been acknowledged. -->
   <BoxShadows x:Key="AlarmGlow">0 0 22 -2 #66C71E12</BoxShadows>
   <BoxShadows x:Key="AlarmGlowOff">0 0 0 0 #00C71E12</BoxShadows>

@@ -536,6 +536,9 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     [RelayCommand]
     private void ToggleFullScreen() => IsFullScreen = !IsFullScreen;
 
+    // On a phone the panel is low: the favourites start folded there and leave EINHEITEN its room.
+    partial void OnIsNarrowChanged(bool value) => IsSignsExpanded = !value;
+
     [ObservableProperty]
     private string? _actionError;
 
