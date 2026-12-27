@@ -5,6 +5,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using LageBuch.App.Shared.Views;
+using LageBuch.AppLogic;
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
@@ -49,7 +50,8 @@ internal static class WorkspaceRenderHelper
         bool withOverdueTask = false,
         FixedClock? clock = null,
         IReadOnlyList<Domain.CoMeasurement.GasDefinition>? gases = null,
-        string? remoteHost = null)
+        string? remoteHost = null,
+        Action<LocalIncidentSession>? seed = null)
     {
         // Passed in by a test that has to move time on after the bars are up (#539).
         clock ??= new FixedClock();
@@ -74,6 +76,7 @@ internal static class WorkspaceRenderHelper
             checklistAbbau,
             new IncidentNumber("B 1.2 260715 123"),
             keyword: "B3P");
+        seed?.Invoke(session);
         var ticker = new ManualTicker();
         var vm = new IncidentWorkspaceViewModel(
             session,

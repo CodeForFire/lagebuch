@@ -172,6 +172,41 @@ public class EtbSectionViewModelTests
     }
 
     [Fact]
+    public void The_filter_label_names_the_filters_that_were_chosen_and_nothing_else()
+    {
+        var (session, vm, nord, _) = WithAbschnitte();
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        Assert.False(vm.HasActiveFilter);
+        Assert.Equal("FILTER", vm.FilterLabel);
+
+        vm.SectionFilter = nord;
+        Assert.True(vm.HasActiveFilter);
+        Assert.Equal("FILTER: Nord", vm.FilterLabel);
+        Assert.Contains(nameof(vm.HasActiveFilter), raised);
+        Assert.Contains(nameof(vm.FilterLabel), raised);
+
+        raised.Clear();
+        vm.ShowOnlySituationReports = true;
+        Assert.Equal("FILTER: Nord, Lagemeldungen", vm.FilterLabel);
+        Assert.Contains(nameof(vm.FilterLabel), raised);
+
+        vm.SectionFilter = null;
+        Assert.True(vm.HasActiveFilter);
+        Assert.Equal("FILTER: Lagemeldungen", vm.FilterLabel);
+
+        vm.ShowOnlySituationReports = false;
+        Assert.False(vm.HasActiveFilter);
+
+        // A renamed Abschnitt is renamed on the button too.
+        vm.SectionFilter = nord;
+        raised.Clear();
+        session.UpdateCommandNode(nord, "Nordseite", null, null, null, null, null);
+        Assert.Equal("FILTER: Nordseite", vm.FilterLabel);
+        Assert.Contains(nameof(vm.FilterLabel), raised);
+    }
+
+    [Fact]
     public void An_entry_filed_while_the_filter_is_on_appears_only_when_it_matches()
     {
         var (_, vm, nord, sued) = WithAbschnitte();
