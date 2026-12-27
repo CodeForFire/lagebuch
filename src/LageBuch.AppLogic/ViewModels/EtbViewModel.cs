@@ -197,6 +197,7 @@ public sealed partial class EtbViewModel : ObservableObject, INarrowAware, IEntr
         {
             Replace(FilterChoices, filters.Select(f => new EtbSectionChoice(f.Id, f.Label, id => SectionFilter = id)));
             OnPropertyChanged(nameof(HasFilterChoices));
+            OnPropertyChanged(nameof(FilterLabel)); // the chosen Abschnitt may have been renamed
         }
 
         if (SectionFilter is { } filtered && filters.All(f => f.Id != filtered))
@@ -333,8 +334,36 @@ public sealed partial class EtbViewModel : ObservableObject, INarrowAware, IEntr
     /// <summary>Whether there is an Abschnitt to filter by at all; "Alle" alone filters nothing.</summary>
     public bool HasFilterChoices => FilterChoices.Count > 1;
 
+    /// <summary>
+    /// Whether a filter the Lagebuchführer set hides entries. Systemmeldungen and Messwerte are hidden
+    /// from the start and do not count: a button that is always lit says nothing.
+    /// </summary>
+    public bool HasActiveFilter => SectionFilter is not null || ShowOnlySituationReports;
+
+    /// <summary>What the touch layout's filter button says: "FILTER", and the filters in force.</summary>
+    public string FilterLabel
+    {
+        get
+        {
+            var active = new List<string>();
+            if (SectionFilter is not null)
+            {
+                active.AddRange(FilterChoices.Where(c => c.NodeId == SectionFilter).Select(c => c.Label));
+            }
+
+            if (ShowOnlySituationReports)
+            {
+                active.Add("Lagemeldungen");
+            }
+
+            return active.Count == 0 ? "FILTER" : $"FILTER: {string.Join(", ", active)}";
+        }
+    }
+
     /// <summary>Only the entries filed under this Abschnitt, by id; null shows them all.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveFilter))]
+    [NotifyPropertyChangedFor(nameof(FilterLabel))]
     private Guid? _sectionFilter;
 
     partial void OnSectionFilterChanged(Guid? value)
@@ -362,6 +391,8 @@ public sealed partial class EtbViewModel : ObservableObject, INarrowAware, IEntr
 
     /// <summary>Only the Lagemeldungen sent to the Leitstelle (#592), to find the last one quickly.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveFilter))]
+    [NotifyPropertyChangedFor(nameof(FilterLabel))]
     private bool _showOnlySituationReports;
 
     partial void OnHideSystemEntriesChanged(bool value) => ReconcileVisible();

@@ -8,6 +8,8 @@ using LageBuch.App.Shared.Controls;
 using LageBuch.App.Shared.Theme;
 using LageBuch.App.Shared.Views;
 using LageBuch.AppLogic.ViewModels;
+using LageBuch.Domain.Leadership;
+using LageBuch.Persistence.MasterData;
 
 namespace LageBuch.Acceptance.Tests;
 
@@ -21,7 +23,10 @@ public sealed class TabletLayoutTests : IDisposable
 
     private static (Window Window, IncidentWorkspaceViewModel Vm) Show(bool touch = true)
     {
-        var vm = WorkspaceRenderHelper.BuildEditableWorkspaceWithAllBars(withOverdueTask: true, remoteHost: "192.168.1.27:5859");
+        var vm = WorkspaceRenderHelper.BuildEditableWorkspaceWithAllBars(
+            withOverdueTask: true,
+            remoteHost: "192.168.1.27:5859",
+            seed: s => s.AddCommandNode(CommandNodeKind.Abschnitt, "Abschnitt 1 Nord"));
         var window = new Window { Content = new IncidentWorkspaceView { DataContext = vm }, Width = 1280, Height = 776 };
         window.Classes.Add("wide-window");
         window.Classes.Set("touch", touch);
@@ -46,6 +51,44 @@ public sealed class TabletLayoutTests : IDisposable
         var tabs = WorkspaceRenderHelper.LeadershipTabStrip(window);
         tabs.SelectedIndex = LeadershipTabsViewModel.MapTab;
         Dispatcher.UIThread.RunJobs();
+    }
+
+    private static (Window Window, IncidentWorkspaceViewModel Vm) ShowEtb(bool touch = true)
+    {
+        var (window, vm) = Show(touch);
+        foreach (var text in new[] { "Lage auf Sicht: Rauch aus dem Dachgeschoss", "Wasserversorgung steht", "Menschenrettung abgeschlossen", "Nachlöscharbeiten laufen" })
+        {
+            vm.Etb.NewFrom = AnonymizedExampleData.CallSign;
+            vm.Etb.NewText = text;
+            vm.Etb.AddEntryCommand.Execute(null);
+        }
+
+        WorkspaceRenderHelper.SelectTab(window, "ETB");
+        Dispatcher.UIThread.RunJobs();
+        return (window, vm);
+    }
+
+    private static int WholeRows(Window window, string grid)
+    {
+        var area = Place(window, grid);
+        return Named<DataGrid>(window, grid).GetVisualDescendants().OfType<DataGridRow>()
+            .Count(r => r.IsEffectivelyVisible && r.TranslatePoint(new Point(0, r.Bounds.Height), window)!.Value.Y <= area.Bottom + 1);
+    }
+
+    // A button that no longer fits is cut at the dock's edge, which is not the screen's.
+    private static void AssertButtonsFit(Window window, string fields)
+    {
+        var row = Named<StackPanel>(window, fields);
+        var edge = row.TranslatePoint(new Point(row.Bounds.Width, 0), window)!.Value.X;
+        var parent = Assert.IsAssignableFrom<Control>(row.Parent);
+        edge = Math.Min(edge, parent.TranslatePoint(new Point(parent.Bounds.Width, 0), window)!.Value.X);
+        var buttons = row.GetVisualDescendants().OfType<Button>().Where(b => b.IsVisible && b.Classes.Contains("dock-action")).ToList();
+        Assert.NotEmpty(buttons);
+        Assert.All(buttons, b =>
+        {
+            var right = b.TranslatePoint(new Point(b.DesiredSize.Width, 0), window)!.Value.X;
+            Assert.True(right <= edge + 1, $"{b.Name} ends at {right:0}, its dock at {edge:0}.");
+        });
     }
 
     // Diagnostic only: set RENDER_OUT to a directory to get the pull request's screenshots.
@@ -182,5 +225,83 @@ public sealed class TabletLayoutTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.True(bar.IsVisible);
         shell.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_ETB_shows_at_least_three_entries_above_its_input_dock()
+    {
+        var (window, _) = ShowEtb();
+        Capture(window, "tablet-etb.png");
+
+        var rows = WholeRows(window, "EtbGrid");
+        Assert.True(rows >= 3, $"Only {rows} entries are visible.");
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1.0)]
+    [InlineData(1.1)]
+    [InlineData(1.2)]
+    public void Every_button_of_the_ETB_and_Aufgaben_docks_can_be_read(double scale)
+    {
+        TypeScale.Apply(Application.Current!, scale);
+        var (window, vm) = ShowEtb();
+        window.Classes.Set("large-text", scale > 1.1);
+        Dispatcher.UIThread.RunJobs();
+        AssertButtonsFit(window, "DockFields");
+        vm.Etb.Entries[0].BeginEditCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        AssertButtonsFit(window, "EditFields");
+        Capture(window, $"tablet-etb-edit-{scale}.png");
+        vm.Etb.CancelEditCommand.Execute(null);
+
+        WorkspaceRenderHelper.SelectTab(window, "AUFGABEN");
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, $"tablet-tasks-{scale}.png");
+        AssertButtonsFit(window, "DockFields");
+        vm.Tasks.Rows[0].BeginEditCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, $"tablet-tasks-edit-{scale}.png");
+        AssertButtonsFit(window, "EditFields");
+    }
+
+    // Entries must not be missing without the screen saying why.
+    [AvaloniaFact]
+    public void The_filter_button_opens_the_filters_and_names_the_one_in_force()
+    {
+        var (window, vm) = ShowEtb();
+        var button = Named<Button>(window, "EtbFilterButton");
+        Assert.True(button.IsEffectivelyVisible);
+        Assert.False(Named<CheckBox>(window, "HideSystemCheckBox").IsEffectivelyVisible);
+        Assert.False(Named<DockPanel>(window, "SectionFilterBar").IsEffectivelyVisible);
+        Assert.DoesNotContain("active", button.Classes);
+
+        var flyout = Assert.IsType<Flyout>(button.Flyout);
+        flyout.ShowAt(button);
+        Dispatcher.UIThread.RunJobs();
+        var choices = Assert.IsType<StackPanel>(flyout.Content);
+        var section = choices.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == "Abschnitt 1 Nord");
+        Assert.True(section.Bounds.Height >= 48, $"The Abschnitt is {section.Bounds.Height} high.");
+        section.Command?.Execute(null);
+        choices.GetVisualDescendants().OfType<CheckBox>().Single(b => b.Content as string == "Nur Lagemeldungen").IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, "tablet-etb-filter.png");
+
+        Assert.Empty(vm.Etb.Entries);
+        Assert.Contains("active", button.Classes);
+        Assert.Contains(button.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "FILTER: Abschnitt 1 Nord, Lagemeldungen");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void On_the_desktop_the_ETB_filters_stay_spelled_out()
+    {
+        var (window, _) = ShowEtb(touch: false);
+
+        Assert.False(Named<Button>(window, "EtbFilterButton").IsEffectivelyVisible);
+        Assert.True(Named<CheckBox>(window, "OnlySituationReportsCheckBox").IsEffectivelyVisible);
+        Assert.True(Named<CheckBox>(window, "HideMeasurementsCheckBox").IsEffectivelyVisible);
+        Assert.True(Named<CheckBox>(window, "HideSystemCheckBox").IsEffectivelyVisible);
+        Assert.True(Named<DockPanel>(window, "SectionFilterBar").IsEffectivelyVisible);
+        Capture(window, "desktop-etb.png");
     }
 }

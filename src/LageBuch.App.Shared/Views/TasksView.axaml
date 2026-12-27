@@ -30,10 +30,24 @@
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
+    <!-- On a tablet every line around the list is a line less of the list. -->
+    <Style Selector="Border.input-dock">
+      <Setter Property="Margin" Value="0,16,0,0" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector=":is(Control).touch Border.input-dock">
+      <Setter Property="Margin" Value="0,6,0,0" />
+      <Setter Property="Padding" Value="12,8" />
+    </Style>
     <!-- Wide defaults as Styles, not Width= on the controls: a local value in XAML outranks a
          Style setter, so the narrow styles below could never widen them. -->
-    <Style Selector="StackPanel#EditFields">
+    <!-- The panel's two halves run on in one line on the desktop. On a touch device the second goes
+         below the first: in one line SPEICHERN and ABBRECHEN lay beyond a 10" tablet's edge. -->
+    <Style Selector="StackPanel#EditFields, StackPanel.edit-line">
       <Setter Property="Orientation" Value="Horizontal" />
+    </Style>
+    <Style Selector=":is(Control).touch StackPanel#EditFields">
+      <Setter Property="Orientation" Value="Vertical" />
     </Style>
     <Style Selector="AutoCompleteBox#AssigneeBox, AutoCompleteBox#EditAssigneeBox">
       <Setter Property="Width" Value="150" />
@@ -45,8 +59,28 @@
       <Setter Property="Width" Value="320" />
     </Style>
 
+    <Style Selector="StackPanel#DockFields, StackPanel#EditFields">
+      <Setter Property="Spacing" Value="12" />
+    </Style>
+    <!-- A touch device's text is a step larger, and HINZUFÜGEN ran off a 10" tablet. -->
+    <Style Selector=":is(Control).touch StackPanel#DockFields">
+      <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector=":is(Control).touch Panel#WorkspaceRoot:not(.narrow) StackPanel#EditFields">
+      <Setter Property="Spacing" Value="6" />
+    </Style>
+    <Style Selector=":is(Control).touch AutoCompleteBox#AssigneeBox">
+      <Setter Property="Width" Value="125" />
+    </Style>
+    <Style Selector=":is(Control).touch TextBox#TaskNewTextBox">
+      <Setter Property="Width" Value="235" />
+    </Style>
+    <Style Selector=":is(Control).touch StackPanel#DockFields ListBox.triage Border.seg > TextBlock">
+      <Setter Property="Margin" Value="6,0" />
+    </Style>
+
     <!-- The narrow layout, keyed off the workspace's "narrow" class (#685). -->
-    <Style Selector="Panel#WorkspaceRoot.narrow StackPanel#DockFields, Panel#WorkspaceRoot.narrow StackPanel#EditFields">
+    <Style Selector="Panel#WorkspaceRoot.narrow StackPanel#DockFields, Panel#WorkspaceRoot.narrow StackPanel#EditFields, Panel#WorkspaceRoot.narrow StackPanel.edit-line">
       <Setter Property="Orientation" Value="Vertical" />
     </Style>
     <!-- The bottom bar already says AUFGABEN; the heading would only cost the filters room. -->
@@ -111,12 +145,12 @@
     <!-- Input dock. Enter submits from every field; focus then goes back to WICHTIGKEIT, the
          first field in reading order (#540). The view model keeps WICHTIGKEIT, DRINGLICHKEIT and
          ZUGETEILT between tasks, so Tab walks past them unchanged. -->
-    <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="3" DockPanel.Dock="Bottom" Margin="0,16,0,0" IsEnabled="{Binding !IsReadOnly}"
+    <Border KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="3" DockPanel.Dock="Bottom" Classes="input-dock" IsEnabled="{Binding !IsReadOnly}"
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddTaskCommand}"
             b:EntryForm.FirstField="{Binding #ImportanceBox}"
             Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
-            CornerRadius="{StaticResource RadiusMd}" Padding="14">
+            CornerRadius="{StaticResource RadiusMd}">
       <!-- Scrolls so a focused field stays reachable once Android's AdjustResize has given the
            bottom of the window to the soft keyboard. -->
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -133,7 +167,7 @@
                       Data="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z" />
           </Button>
         </Grid>
-        <StackPanel x:Name="DockFields" Spacing="12">
+        <StackPanel x:Name="DockFields">
           <HeaderedContentControl Classes="field" Header="WICHTIGKEIT">
             <ListBox x:Name="ImportanceBox" Classes="triage" ItemsSource="{Binding ImportanceOptions}"
                      SelectedValue="{Binding NewImportance}" SelectedValueBinding="{Binding Value}"
@@ -180,9 +214,9 @@
          and Dringlichkeit in their colours, which is what it is read for. It keeps the overlay
          keyboard contract (#538) as an inline panel, as the ETB's does; closing hands focus back
          to the row's pencil. -->
-    <Border KeyboardNavigation.TabIndex="2" DockPanel.Dock="Bottom" x:Name="TaskEditPanel" Margin="0,16,0,0"
+    <Border KeyboardNavigation.TabIndex="2" DockPanel.Dock="Bottom" x:Name="TaskEditPanel" Classes="input-dock"
             Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
-            CornerRadius="{StaticResource RadiusMd}" Padding="14"
+            CornerRadius="{StaticResource RadiusMd}"
             IsVisible="{Binding IsEditing}"
             b:Overlay.IsInline="True"
             b:Overlay.CancelCommand="{Binding CancelEditCommand}" b:Overlay.PrimaryCommand="{Binding SaveEditCommand}"
@@ -190,7 +224,8 @@
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="6">
         <TextBlock Text="AUFGABE BEARBEITEN" Classes="overline" Margin="0,0,0,4" />
-        <StackPanel x:Name="EditFields" Spacing="12">
+        <StackPanel x:Name="EditFields">
+          <StackPanel Classes="edit-line" Spacing="12">
           <HeaderedContentControl Classes="field" Header="WICHTIGKEIT">
             <ListBox x:Name="EditImportanceBox" Classes="triage" ItemsSource="{Binding ImportanceOptions}"
                      SelectedValue="{Binding EditImportance}" SelectedValueBinding="{Binding Value}"
@@ -231,6 +266,8 @@
                       Command="{Binding ExtendEditingTimerCommand}" />
             </StackPanel>
           </HeaderedContentControl>
+          </StackPanel>
+          <StackPanel Classes="edit-line" Spacing="12">
           <HeaderedContentControl Classes="field required" Header="AUFGABE"
                                     Classes.invalid="{Binding EditTextError, Converter={x:Static ObjectConverters.IsNotNull}}">
             <!-- Freitext: kein Platzhalter, siehe #137 -->
@@ -243,6 +280,7 @@
                   VerticalAlignment="Bottom" Margin="0,0,0,1" />
           <Button x:Name="CancelEditButton" Classes="dock-action" Content="ABBRECHEN" Command="{Binding CancelEditCommand}"
                   VerticalAlignment="Bottom" Margin="0,0,0,1" />
+          </StackPanel>
         </StackPanel>
         <!-- Was noch fehlt (#412), as in the dock. -->
         <TextBlock x:Name="EditErrorSummary" Classes="field-error"

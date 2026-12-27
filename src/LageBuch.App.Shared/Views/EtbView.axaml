@@ -71,13 +71,44 @@
     <Style Selector="StackPanel#EditFields">
       <Setter Property="Orientation" Value="Horizontal" />
     </Style>
+    <!-- On a tablet every line around the list is a line less of the list. -->
+    <Style Selector="Border.input-dock">
+      <Setter Property="Margin" Value="0,16,0,0" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector=":is(Control).touch Border.input-dock">
+      <Setter Property="Margin" Value="0,6,0,0" />
+      <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <!-- The filters above the list: spelled out on the desktop, behind one button on a touch device,
+         where they took three lines and left the list a single entry. -->
+    <Style Selector="WrapPanel#EtbHeaderActions">
+      <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
+    <Style Selector=":is(Control).touch WrapPanel#EtbHeaderActions">
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="Button#EtbFilterButton">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(Control).touch Button#EtbFilterButton">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector=":is(Control).touch CheckBox.desktop-filter, :is(Control).touch Panel#SectionFilterLine">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Button#EtbFilterButton.active">
+      <Setter Property="Background" Value="{DynamicResource LinkWashBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LinkBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource LinkInkBrush}" />
+    </Style>
     <Style Selector="AutoCompleteBox#FromBox, AutoCompleteBox#EditFromBox">
       <Setter Property="Width" Value="150" />
     </Style>
     <Style Selector="AutoCompleteBox#ToBox, AutoCompleteBox#EditToBox">
       <Setter Property="Width" Value="150" />
     </Style>
-    <Style Selector="ctrl|NodeChoicePicker#SectionEntryPicker">
+    <Style Selector="ctrl|NodeChoicePicker#SectionEntryPicker, ctrl|NodeChoicePicker#EditSectionPicker">
       <Setter Property="Width" Value="150" />
     </Style>
     <!-- The picker's own button keeps a local padding and size, so the label is what lines up with
@@ -93,6 +124,16 @@
          SPEICHERN and ABBRECHEN have to stay on a 1280px screen beside the nav rail. -->
     <Style Selector="TextBox#EditTextBox">
       <Setter Property="Width" Value="320" />
+    </Style>
+    <!-- A touch device's text is a step larger, and HINZUFÜGEN & AUFGABE ran off a 10" tablet. -->
+    <Style Selector=":is(Control).touch AutoCompleteBox#FromBox, :is(Control).touch AutoCompleteBox#EditFromBox, :is(Control).touch AutoCompleteBox#ToBox, :is(Control).touch AutoCompleteBox#EditToBox">
+      <Setter Property="Width" Value="125" />
+    </Style>
+    <Style Selector=":is(Control).touch ctrl|NodeChoicePicker#SectionEntryPicker, :is(Control).touch ctrl|NodeChoicePicker#EditSectionPicker">
+      <Setter Property="Width" Value="125" />
+    </Style>
+    <Style Selector=":is(Control).touch TextBox#EtbTextBox, :is(Control).touch TextBox#EditTextBox">
+      <Setter Property="Width" Value="290" />
     </Style>
     <!-- Wide enough for "Atemschutz Trupp 2" plus the count, and still one line on a phone. -->
     <Style Selector="TextBox#EtbSearchBox">
@@ -148,7 +189,7 @@
     <!-- No EINSATZTAGEBUCH heading: the ETB's tab names it. A WrapPanel rather than fixed
          columns, so on a phone the five controls wrap onto more lines instead of overflowing. -->
     <WrapPanel DockPanel.Dock="Top" x:Name="EtbHeaderActions" Orientation="Horizontal" HorizontalAlignment="Right"
-               ItemSpacing="12" LineSpacing="6" Margin="0,0,0,14"
+               ItemSpacing="12" LineSpacing="6"
                KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0">
       <!-- The search, built like the Beteiligte one (#831): every typed word has to appear in the
            Eintrag, Von, An, Abschnitt or Erfasst von. A long Einsatz runs to hundreds of entries, and this is
@@ -182,23 +223,61 @@
       <Button x:Name="OpenSpellingHelperButton" Classes="ghost" Content="BUCHSTABIEREN"
               VerticalAlignment="Center"
               Command="{Binding OpenSpellingHelperCommand}" />
-      <CheckBox x:Name="OnlySituationReportsCheckBox"
+      <!-- The same filters as the checkboxes and the Abschnitt line, for a touch device. The button
+           names the one in force: entries must not be missing without the list saying why. -->
+      <Button x:Name="EtbFilterButton" Classes.active="{Binding HasActiveFilter}" MaxWidth="320"
+              VerticalAlignment="Center"
+              ToolTip.Tip="Einträge filtern" AutomationProperties.Name="{Binding FilterLabel}">
+        <TextBlock Text="{Binding FilterLabel}" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource DisplayFont}" />
+        <Button.Flyout>
+          <Flyout Placement="BottomEdgeAlignedRight">
+            <StackPanel x:Name="EtbFilterChoices" Spacing="2" MinWidth="260" MaxWidth="340">
+              <CheckBox MinHeight="{StaticResource ControlHeightTouch}" Content="Nur Lagemeldungen"
+                        IsChecked="{Binding ShowOnlySituationReports}" />
+              <CheckBox MinHeight="{StaticResource ControlHeightTouch}" Content="Messwerte ausblenden"
+                        IsChecked="{Binding HideMeasurementEntries}" />
+              <CheckBox MinHeight="{StaticResource ControlHeightTouch}" Content="Systemmeldungen ausblenden"
+                        IsChecked="{Binding HideSystemEntries}" />
+              <StackPanel IsVisible="{Binding HasFilterChoices}" Spacing="8" Margin="0,8,0,0">
+                <TextBlock Text="ABSCHNITT" Classes="overline" />
+                <ItemsControl x:Name="SectionFilterChoices" ItemsSource="{Binding FilterChoices}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EtbSectionChoice">
+                      <Button Classes="section-chip" Classes.selected="{Binding IsSelected}"
+                              MinHeight="{StaticResource ControlHeightTouch}"
+                              Content="{Binding Label}" Command="{Binding SelectCommand}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+      <CheckBox x:Name="OnlySituationReportsCheckBox" Classes="desktop-filter"
                 Content="Nur Lagemeldungen"
                 IsChecked="{Binding ShowOnlySituationReports}" />
       <!-- #972: the Gasmessung lines, hidden by default and independently of the System ones. -->
-      <CheckBox x:Name="HideMeasurementsCheckBox"
+      <CheckBox x:Name="HideMeasurementsCheckBox" Classes="desktop-filter"
                 Content="Messwerte ausblenden"
                 IsChecked="{Binding HideMeasurementEntries}" />
-      <CheckBox x:Name="HideSystemCheckBox"
+      <CheckBox x:Name="HideSystemCheckBox" Classes="desktop-filter"
                 Content="Systemmeldungen ausblenden"
                 IsChecked="{Binding HideSystemEntries}" />
     </WrapPanel>
 
     <!-- The quick filter (#971): only the entries of one Einsatzabschnitt, combined with the two
          checkboxes above. Shown once the incident has an Abschnitt to filter by. -->
-    <DockPanel DockPanel.Dock="Top" x:Name="SectionFilterBar" Margin="0,0,0,10"
-               IsVisible="{Binding HasFilterChoices}"
-               KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0">
+    <!-- The Panel is what a touch device hides: the bar's own IsVisible is bound, and a binding
+         outranks a style. -->
+    <Panel DockPanel.Dock="Top" x:Name="SectionFilterLine"
+           KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0">
+    <DockPanel x:Name="SectionFilterBar" Margin="0,0,0,10" IsVisible="{Binding HasFilterChoices}">
       <TextBlock DockPanel.Dock="Left" Text="ABSCHNITT" Classes="overline" VerticalAlignment="Center" Margin="0,0,12,0" />
       <ItemsControl x:Name="SectionFilterStrip" ItemsSource="{Binding FilterChoices}">
         <ItemsControl.ItemsPanel>
@@ -215,6 +294,7 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </DockPanel>
+    </Panel>
 
     <!-- The phone's way in to the dock. Full width and at the bottom edge of the list, where the
          thumb already is; on a wide window the dock is simply always open and this never shows. -->
@@ -230,13 +310,13 @@
     <!-- Enter submits from every field; focus then goes back to VON, cleared like AN (#540): an
          entry starts with who sent it, in reading order. VON is deliberately not sticky: a
          leftover sender would put the next message in the record under the wrong unit. -->
-    <Border DockPanel.Dock="Bottom" Margin="0,16,0,0" IsEnabled="{Binding !IsReadOnly}"
+    <Border DockPanel.Dock="Bottom" Classes="input-dock" IsEnabled="{Binding !IsReadOnly}"
             KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="4"
             IsVisible="{Binding ShowComposer}"
             b:EntryForm.SubmitCommand="{Binding AddEntryCommand}"
             b:EntryForm.FirstField="{Binding #FromBox}"
             Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
-            CornerRadius="{StaticResource RadiusMd}" Padding="14">
+            CornerRadius="{StaticResource RadiusMd}">
       <!-- Scrolls so a focused field can still be reached once Android's AdjustResize has taken
            the bottom half of the window for the soft keyboard. On a wide window the dock is one
            row tall and the scrollbar never appears. -->
@@ -307,10 +387,10 @@
          only while a row is being edited (not inline DataGrid cell editing). It keeps the overlay
          keyboard contract (#538) as an inline panel. Closing hands focus back to the row's edit
          button; if a rebuild has taken that away meanwhile, to the entry field. -->
-    <Border DockPanel.Dock="Bottom" x:Name="EditPanel" Margin="0,16,0,0"
+    <Border DockPanel.Dock="Bottom" x:Name="EditPanel" Classes="input-dock"
             KeyboardNavigation.TabIndex="3"
             Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
-            CornerRadius="{StaticResource RadiusMd}" Padding="14"
+            CornerRadius="{StaticResource RadiusMd}"
             IsVisible="{Binding IsEditing}"
             b:Overlay.IsInline="True"
             b:Overlay.CancelCommand="{Binding CancelEditCommand}" b:Overlay.PrimaryCommand="{Binding SaveEditCommand}"
@@ -335,7 +415,7 @@
           </HeaderedContentControl>
           <!-- Set, change or remove the entry's Einsatzabschnitt (#971); written with SPEICHERN. -->
           <HeaderedContentControl Classes="field" Header="ABSCHNITT" IsVisible="{Binding HasEditSectionChoices}">
-            <ctrl:NodeChoicePicker x:Name="EditSectionPicker" Width="150"
+            <ctrl:NodeChoicePicker x:Name="EditSectionPicker"
                                    Choices="{Binding EditSectionChoices}" Label="{Binding EditSectionLabel}"
                                    PickerName="Abschnitt des Eintrags wählen" />
           </HeaderedContentControl>
