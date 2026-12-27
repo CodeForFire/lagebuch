@@ -25,6 +25,14 @@ public class BackKeyTests
         return back.Handled;
     }
 
+    // What a tap beside a text field does on a touch device, to close the keyboard.
+    private static void ClearFocus(ShellHarness shell)
+    {
+        var focus = shell.Window.FocusManager;
+        Assert.NotNull(focus);
+        focus.Focus(null);
+    }
+
     [AvaloniaFact]
     public void Back_on_the_Startseite_does_nothing()
     {
@@ -81,12 +89,37 @@ public class BackKeyTests
         var shell = OnTouch(ShellHarness.ShowHome());
         shell.Main.ShowAboutCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        shell.Window.FocusManager!.Focus(null);
+        ClearFocus(shell);
 
         // No RunJobs in between: the overlay would take the focus back.
         shell.Window.RaiseEvent(new RoutedEventArgs(TopLevel.BackRequestedEvent));
 
         Assert.Null(shell.Main.PendingAbout);
+        shell.Window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Back_cancels_an_edit_in_the_list_that_does_not_hold_the_focus()
+    {
+        var shell = OnTouch(ShellHarness.ShowIncident());
+        var workspace = shell.Workspace;
+        workspace.SelectedNavItem = workspace.NavItems.Single(item => item.Header == "ETB");
+        workspace.Etb.NewText = "Lagemeldung übermittelt";
+        workspace.Etb.AddEntryCommand.Execute(null);
+        workspace.Etb.Entries.Single(entry => entry.Text == "Lagemeldung übermittelt").BeginEditCommand.Execute(null);
+        workspace.EditIncidentDataCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(workspace.Etb.IsEditing);
+
+        // The dialog lies above the edit, so it goes first.
+        Assert.True(PressBack(shell));
+        Assert.Null(workspace.PendingIncidentDataDialog);
+        Assert.True(workspace.Etb.IsEditing);
+
+        ClearFocus(shell);
+        Assert.True(PressBack(shell));
+        Assert.False(workspace.Etb.IsEditing);
+        Assert.Contains(workspace.Etb.Entries, entry => entry.Text == "Lagemeldung übermittelt");
         shell.Window.Close();
     }
 
@@ -128,13 +161,15 @@ public class BackKeyTests
         Dispatcher.UIThread.RunJobs();
         var menu = shell.Window.GetVisualDescendants().OfType<Button>()
             .Single(b => b.Name == "MoreActionsButton" && b.IsEffectivelyVisible);
+        var flyout = menu.Flyout;
+        Assert.NotNull(flyout);
         menu.Focus();
-        menu.Flyout!.ShowAt(menu);
+        flyout.ShowAt(menu);
         Dispatcher.UIThread.RunJobs();
-        Assert.True(menu.Flyout.IsOpen);
+        Assert.True(flyout.IsOpen);
 
         Assert.True(PressBack(shell));
-        Assert.False(menu.Flyout.IsOpen);
+        Assert.False(flyout.IsOpen);
         Assert.IsType<MasterDataEditorViewModel>(shell.Main.CurrentView);
 
         Assert.True(PressBack(shell));

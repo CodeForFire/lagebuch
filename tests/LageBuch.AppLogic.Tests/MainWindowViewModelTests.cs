@@ -166,7 +166,7 @@ public class MainWindowViewModelTests
         var home = new HomeViewModel(store, new MvFakeMasterData(), new FakeRecent(), new OpenPathDialogs(), clock, new FakeTicker(), new FakeAlarmService(), new NoopIncidentHostController(), "1.0.0");
         var vm = new MainWindowViewModel(home, new MasterDataEditorViewModel(new MvFakeMasterData(), new FakeDialogs(), new NoFiles()), new FakeDialogs(), "0.1.0");
         vm.RequestOpenFileCommand.Execute(null);
-        var workspace = Assert.IsType<IncidentWorkspaceViewModel>(vm.CurrentView);
+        using var workspace = Assert.IsType<IncidentWorkspaceViewModel>(vm.CurrentView);
         workspace.Lagekarte.ToggleFullScreenCommand.Execute(null);
         var module = workspace.SelectedNavItem;
 
