@@ -66,7 +66,7 @@ public class MapSignTests
         var entries = incident.Journal.Count;
 
         incident.ChangeMapSign(clock, op, sign.Id, isSuspected: true);
-        incident.ChangeMapSign(clock, op, sign.Id, rotation: 45);
+        incident.ChangeMapSign(clock, op, sign.Id, turnBy: 45);
         var changed = incident.ChangeMapSign(clock, op, sign.Id, isAcute: true);
 
         Assert.Equal((true, true, 45), (changed.IsSuspected, changed.IsAcute, changed.Rotation));
@@ -83,7 +83,7 @@ public class MapSignTests
         var (incident, clock, op) = NewIncident();
         var sign = incident.AddMapSign(clock, op, "gesperrt", "Gesperrt", Hauptstrasse);
 
-        Assert.Equal(kept, incident.ChangeMapSign(clock, op, sign.Id, rotation: given).Rotation);
+        Assert.Equal(kept, incident.ChangeMapSign(clock, op, sign.Id, turnBy: given).Rotation);
     }
 
     [Fact]
@@ -170,5 +170,23 @@ public class MapSignTests
         Assert.Equal(MapSign.MaxNameLength, sign.Name.Length);
         Assert.Equal((string.Empty, true, false, 270), (sign.PlacedBy, sign.IsSuspected, sign.IsAcute, sign.Rotation));
         Assert.Equal("Taktisches Zeichen", MapSign.Rehydrate(Guid.NewGuid(), "x", " ", Hauptstrasse, T0, null, false, false, 0).Name);
+    }
+
+    [Fact]
+    public void Turns_add_up()
+    {
+        var sign = MapSign.Create("gesperrt", "Gesperrt", Hauptstrasse, T0, "Bauer").With(null, null, 350);
+
+        Assert.Equal(20, sign.With(null, null, 30).Rotation);
+        Assert.InRange(sign.With(null, null, int.MaxValue).Rotation, 0, 359);
+        Assert.InRange(sign.With(null, null, int.MinValue).Rotation, 0, 359);
+    }
+
+    [Theory]
+    [InlineData("bereitstellungsraum")]
+    [InlineData(" Bereitstellungsraum ")]
+    public void A_Bereitstellungsraum_is_never_placed_as_a_sign_of_its_own(string key)
+    {
+        Assert.Throws<ArgumentException>(() => MapSign.Create(key, "Bereitstellungsraum", Hauptstrasse, T0, "Bauer"));
     }
 }

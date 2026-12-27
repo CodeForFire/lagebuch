@@ -15,6 +15,9 @@ public sealed partial class SignPickerViewModel : ObservableObject
     private readonly Action<SignDefinition> _pick;
     private bool _updating;
 
+    // The group a search was started from, which an emptied search goes back to.
+    private SignPickerCategory? _searchedFrom;
+
     public SignPickerViewModel(SignFavourites favourites, Action<SignDefinition> pick)
     {
         ArgumentNullException.ThrowIfNull(favourites);
@@ -55,7 +58,23 @@ public sealed partial class SignPickerViewModel : ObservableObject
 
     private bool IsSearching => !string.IsNullOrWhiteSpace(Query);
 
-    partial void OnQueryChanged(string value) => ShowSigns();
+    partial void OnQueryChanged(string value)
+    {
+        // No group is selected during a search, so that a tap on any of them, also the last one, ends it.
+        _updating = true;
+        if (IsSearching)
+        {
+            _searchedFrom = SelectedCategory ?? _searchedFrom;
+            SelectedCategory = null;
+        }
+        else
+        {
+            SelectedCategory ??= _searchedFrom is { IsFavourites: true } ? Categories[0] : _searchedFrom;
+        }
+
+        _updating = false;
+        ShowSigns();
+    }
 
     partial void OnSelectedCategoryChanged(SignPickerCategory? value)
     {

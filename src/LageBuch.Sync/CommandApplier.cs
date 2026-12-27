@@ -140,7 +140,7 @@ public static class CommandApplier
                 incident.MoveMapSign(clock, Operator(c.Operator), c.SignId, RequiredPosition(c.Latitude, c.Longitude));
                 break;
             case ChangeMapSignCommand c:
-                incident.ChangeMapSign(clock, Operator(c.Operator), c.SignId, c.IsSuspected, c.IsAcute, c.Rotation);
+                incident.ChangeMapSign(clock, Operator(c.Operator), c.SignId, c.IsSuspected, c.IsAcute, c.TurnBy);
                 break;
             case RemoveMapSignCommand c:
                 incident.RemoveMapSign(clock, Operator(c.Operator), c.SignId);

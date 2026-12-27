@@ -1,4 +1,5 @@
 using System.Globalization;
+using LageBuch.Domain.Map;
 
 namespace LageBuch.AppLogic.Services.Map.Signs;
 
@@ -11,7 +12,7 @@ namespace LageBuch.AppLogic.Services.Map.Signs;
 public static class SignCatalogue
 {
     /// <summary>Leads to a Bereitstellungsraum of the Organisation (#966), never to a sign of its own.</summary>
-    public const string BereitstellungsraumKey = "bereitstellungsraum";
+    public const string BereitstellungsraumKey = MapSign.BereitstellungsraumKey;
 
     public const string VermutungKey = "vermutung";
 

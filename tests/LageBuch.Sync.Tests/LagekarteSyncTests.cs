@@ -286,7 +286,8 @@ public class LagekarteSyncTests
 
         ApplyOverWire(new MoveMapSignCommand(Peer, sign.Id, 48.17633, 11.25881), incident, clock);
         ApplyOverWire(new ChangeMapSignCommand(Peer, sign.Id, IsSuspected: true), incident, clock);
-        ApplyOverWire(new ChangeMapSignCommand(Peer, sign.Id, Rotation: 30), incident, clock);
+        ApplyOverWire(new ChangeMapSignCommand(Peer, sign.Id, TurnBy: 15), incident, clock);
+        ApplyOverWire(new ChangeMapSignCommand(Peer, sign.Id, TurnBy: 15), incident, clock);
         var changed = Assert.Single(incident.MapSigns);
         Assert.Equal(
             (new GeoPoint(48.17633, 11.25881), true, false, 30),
@@ -318,7 +319,7 @@ public class LagekarteSyncTests
         var (incident, clock) = NewIncident();
         var op = new SessionOperator("Host", "FFB 1");
         var sign = incident.AddMapSign(clock, op, "einbahnstrasse", "Einbahnstraßenregelung", new GeoPoint(48.1785, 11.2555));
-        incident.ChangeMapSign(clock, op, sign.Id, isSuspected: true, isAcute: true, rotation: 45);
+        incident.ChangeMapSign(clock, op, sign.Id, isSuspected: true, isAcute: true, turnBy: 45);
         incident.AddMapSign(clock, op, "neues-zeichen", "Neues Zeichen", new GeoPoint(48.17633, 11.25881));
 
         var json = SyncJson.Serialize(SnapshotMapper.ToSnapshot(incident));

@@ -542,6 +542,8 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
 
     public void AddMapSign(string key, string name, GeoPoint position)
     {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(position);
         Send(new AddMapSignCommand(Op(), key, name, position.Latitude, position.Longitude));
     }
@@ -552,8 +554,8 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
         Send(new MoveMapSignCommand(Op(), signId, position.Latitude, position.Longitude));
     }
 
-    public void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? rotation = null) =>
-        Send(new ChangeMapSignCommand(Op(), signId, isSuspected, isAcute, rotation));
+    public void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? turnBy = null) =>
+        Send(new ChangeMapSignCommand(Op(), signId, isSuspected, isAcute, turnBy));
 
     public void RemoveMapSign(Guid signId) => Send(new RemoveMapSignCommand(Op(), signId));
 

@@ -224,9 +224,10 @@ public sealed record AddMapSignCommand(
 
 public sealed record MoveMapSignCommand(OperatorDto Operator, Guid SignId, double? Latitude, double? Longitude) : SyncCommand;
 
-// Null leaves a value as it is.
+// Null leaves a value as it is. The turn is relative: absolute ones, sent before the first snapshot
+// is back, would overwrite each other.
 public sealed record ChangeMapSignCommand(
-    OperatorDto Operator, Guid SignId, bool? IsSuspected = null, bool? IsAcute = null, int? Rotation = null) : SyncCommand;
+    OperatorDto Operator, Guid SignId, bool? IsSuspected = null, bool? IsAcute = null, int? TurnBy = null) : SyncCommand;
 
 public sealed record RemoveMapSignCommand(OperatorDto Operator, Guid SignId) : SyncCommand;
 

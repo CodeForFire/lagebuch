@@ -48,6 +48,34 @@ public class SignPickerViewModelTests
     }
 
     [Fact]
+    public void The_group_a_search_was_started_from_ends_it_too()
+    {
+        var (vm, _, _) = Open();
+        var all = vm.SelectedCategory;
+
+        vm.Query = "brand";
+        Assert.Null(vm.SelectedCategory);
+        vm.SelectedCategory = all;
+
+        Assert.Equal((string.Empty, "Alle", SignCatalogue.All.Count), (vm.Query, vm.Heading, vm.Signs.Count));
+    }
+
+    [Fact]
+    public void An_emptied_search_goes_back_to_the_group_it_was_started_from()
+    {
+        var (vm, _, _) = Open();
+        vm.SelectedCategory = vm.Categories[0];
+
+        vm.Query = "brand";
+        vm.Query = "brandx";
+        vm.ToggleFavouriteCommand.Execute(new SignTile(SignCatalogue.All[0], isFavourite: true));
+        vm.Query = string.Empty;
+
+        Assert.Same(vm.Categories[0], vm.SelectedCategory);
+        Assert.Equal(22, vm.Signs.Count);
+    }
+
+    [Fact]
     public void A_search_without_a_hit_says_so()
     {
         var (vm, _, _) = Open();

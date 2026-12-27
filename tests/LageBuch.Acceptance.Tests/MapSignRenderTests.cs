@@ -67,6 +67,7 @@ public sealed class MapSignRenderTests : IDisposable
     public void A_mark_in_front_does_not_move_a_sign_off_its_spot()
     {
         var (window, view, vm, session) = Show();
+        using var map = vm;
         session.AddMapSign("gefahr", "Gefahr", Marktplatz);
         Dispatcher.UIThread.RunJobs();
         var before = Middle(view, Placed(view).Single());
@@ -79,7 +80,6 @@ public sealed class MapSignRenderTests : IDisposable
         Assert.True(sign.Bounds.Width > sign.Bounds.Height);
         Assert.InRange(Math.Abs(after.X - before.X), 0, 1.0);
         Assert.InRange(Math.Abs(after.Y - before.Y), 0, 1.0);
-        vm.Dispose();
         window.Close();
     }
 
@@ -89,6 +89,7 @@ public sealed class MapSignRenderTests : IDisposable
     public void The_Lage_is_marked_with_signs_on_the_map(bool night)
     {
         var (window, view, vm, session) = Show();
+        using var map = vm;
         vm.IsNightMap = night;
         session.SetIncidentLocation(Marktplatz);
         PlaceTheLage(session);
@@ -112,7 +113,6 @@ public sealed class MapSignRenderTests : IDisposable
 
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame.");
         frame.SavePng(Path.Join(Shots(), night ? "karte-zeichen-nacht.png" : "karte-zeichen.png"));
-        vm.Dispose();
         window.Close();
     }
 
@@ -120,6 +120,7 @@ public sealed class MapSignRenderTests : IDisposable
     public void A_road_sign_turns_with_the_map_and_the_others_stay_upright()
     {
         var (window, view, vm, session) = Show();
+        using var map = vm;
         PlaceTheLage(session);
         vm.Map.ChangeViewCommand.Execute(new MapViewChange(Marktplatz, 17, 45));
         Dispatcher.UIThread.RunJobs();
@@ -127,7 +128,6 @@ public sealed class MapSignRenderTests : IDisposable
         Assert.All(Placed(view), s => Assert.Equal(45, s.MapRotation, precision: 0));
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame.");
         frame.SavePng(Path.Join(Shots(), "karte-zeichen-gedreht.png"));
-        vm.Dispose();
         window.Close();
     }
 
@@ -135,6 +135,7 @@ public sealed class MapSignRenderTests : IDisposable
     public void The_sign_for_a_Bereitstellungsraum_asks_which_one()
     {
         var (window, view, vm, session) = Show();
+        using var map = vm;
         session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Nord");
         session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Süd");
         vm.PlaceSignCommand.Execute(vm.Favourites[0]);
@@ -143,7 +144,6 @@ public sealed class MapSignRenderTests : IDisposable
         Assert.True(Named<Border>(view, "BereitstellungChoice").IsEffectivelyVisible);
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame.");
         frame.SavePng(Path.Join(Shots(), "karte-zeichen-bereitstellung.png"));
-        vm.Dispose();
         window.Close();
     }
 
@@ -153,6 +153,7 @@ public sealed class MapSignRenderTests : IDisposable
     public void On_a_phone_the_favourites_start_folded_and_leave_the_units_their_room(bool unfolded)
     {
         var (window, view, vm, session) = Show(narrow: true);
+        using var map = vm;
         session.AddForceUnit("FF Musterstadt", 9, "Florian Musterstadt 40/1", "Im Einsatz", officerCount: 1, vehicleType: "HLF");
         vm.IsNarrow = true;
         Assert.False(vm.IsSignsExpanded);
@@ -170,7 +171,6 @@ public sealed class MapSignRenderTests : IDisposable
 
         // The list keeps its full height; the panel around it scrolls.
         Assert.True(units.Bounds.Height >= 24 && units.Bounds.Height >= units.Extent.Height - 1, $"unit list {units.Bounds.Height} px tall");
-        vm.Dispose();
         window.Close();
     }
 
@@ -213,7 +213,7 @@ public sealed class MapSignRenderTests : IDisposable
         session.AddMapSign("teilzerstoert", "Teilzerstört", new GeoPoint(48.1779, 11.2538));
         session.AddMapSign("gesperrt", "Gesperrt", new GeoPoint(48.1771, 11.2555));
         session.AddMapSign("einbahnstrasse", "Einbahnstraßenregelung", new GeoPoint(48.1785, 11.2570));
-        session.ChangeMapSign(session.Incident.MapSigns[^1].Id, rotation: 90);
+        session.ChangeMapSign(session.Incident.MapSigns[^1].Id, turnBy: 90);
         session.AddMapSign("gibt-es-noch-nicht", "Neues Zeichen", new GeoPoint(48.1793, 11.2540));
     }
 

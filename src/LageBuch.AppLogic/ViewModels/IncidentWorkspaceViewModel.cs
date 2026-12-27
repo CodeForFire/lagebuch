@@ -192,6 +192,7 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
         // Withdrawn first, so whoever reacts to the banner never sees it beside the offer.
         CloseUndoNotice();
         CommandRejected = $"Änderung nicht übernommen: {reason}";
+        Lagekarte.ChangeRefused();
 
         // Stryker restore all
     }

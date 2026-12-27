@@ -156,8 +156,8 @@ public interface IIncidentSession
 
     void MoveMapSign(Guid signId, GeoPoint position);
 
-    /// <summary>Sets a sign's Vermutung, akute Situation or turn; null leaves one as it is. See <c>Incident.ChangeMapSign</c>.</summary>
-    void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? rotation = null);
+    /// <summary>Sets a sign's Vermutung or akute Situation, or turns it by some degrees; null leaves one as it is. See <c>Incident.ChangeMapSign</c>.</summary>
+    void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? turnBy = null);
 
     void RemoveMapSign(Guid signId);
 

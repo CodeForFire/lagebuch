@@ -62,7 +62,7 @@ public sealed class MapSignRoundTripTests : IDisposable
         var op = new SessionOperator("Muster", "FFB 12/1");
         var incident = Incident.Start(clock, op);
         var sign = incident.AddMapSign(clock, op, "einbahnstrasse", "Einbahnstraßenregelung", new GeoPoint(48.1785, 11.2555));
-        incident.ChangeMapSign(clock, op, sign.Id, isSuspected: true, isAcute: true, rotation: 45);
+        incident.ChangeMapSign(clock, op, sign.Id, isSuspected: true, isAcute: true, turnBy: 45);
         incident.AddMapSign(clock, op, "vollbrand", "Vollbrand", new GeoPoint(48.17633, 11.25881));
         return incident;
     }

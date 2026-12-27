@@ -14,6 +14,12 @@ public sealed record MapSign
 
     public const int MaxNameLength = 120;
 
+    /// <summary>
+    /// The one sign that is never placed as a sign: a Bereitstellungsraum on the map is always one of
+    /// the Organisation's (#966), so nobody sees a second one there that the Organisation lacks.
+    /// </summary>
+    public const string BereitstellungsraumKey = "bereitstellungsraum";
+
     private const string UnknownKey = "unbekannt";
     private const string UnknownName = "Taktisches Zeichen";
 
@@ -62,6 +68,11 @@ public sealed record MapSign
             throw new ArgumentException("Bezeichnung des taktischen Zeichens ist zu lang.", nameof(name));
         }
 
+        if (string.Equals(key.Trim(), BereitstellungsraumKey, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("Ein Bereitstellungsraum wird in der Organisation eingerichtet und von dort platziert.", nameof(key));
+        }
+
         return new MapSign(Guid.NewGuid(), key.Trim(), name.Trim(), position, placedAt, placedBy);
     }
 
@@ -101,12 +112,12 @@ public sealed record MapSign
         return this with { Position = position };
     }
 
-    /// <summary>The sign with the given marks and turn; null leaves one as it is.</summary>
-    public MapSign With(bool? isSuspected, bool? isAcute, int? rotation) => this with
+    /// <summary>The sign with the given marks, turned by some degrees; null leaves one as it is.</summary>
+    public MapSign With(bool? isSuspected, bool? isAcute, int? turnBy) => this with
     {
         IsSuspected = isSuspected ?? IsSuspected,
         IsAcute = isAcute ?? IsAcute,
-        Rotation = rotation is { } degrees ? WithinOneTurn(degrees) : Rotation,
+        Rotation = WithinOneTurn(Rotation + WithinOneTurn(turnBy ?? 0)),
     };
 
     private static int WithinOneTurn(int degrees) => ((degrees % 360) + 360) % 360;

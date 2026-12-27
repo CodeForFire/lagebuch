@@ -2289,18 +2289,19 @@ public sealed class Incident
     }
 
     /// <summary>
-    /// Sets a sign's Vermutung, akute Situation or turn. Null leaves one as it is, so two devices
-    /// changing different things about one sign do not undo each other.
+    /// Sets a sign's Vermutung or akute Situation, or turns it further. Null leaves one as it is, so
+    /// two devices changing different things about one sign do not undo each other. The turn is
+    /// relative, so that taps in quick succession add up although a joined device sees each only later.
     /// </summary>
     public MapSign ChangeMapSign(
-        IClock clock, SessionOperator op, Guid signId, bool? isSuspected = null, bool? isAcute = null, int? rotation = null)
+        IClock clock, SessionOperator op, Guid signId, bool? isSuspected = null, bool? isAcute = null, int? turnBy = null)
     {
         EnsureOpen();
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(op);
 
         var index = FindMapSignIndex(signId);
-        return _mapSigns[index] = _mapSigns[index].With(isSuspected, isAcute, rotation);
+        return _mapSigns[index] = _mapSigns[index].With(isSuspected, isAcute, turnBy);
     }
 
     public void RemoveMapSign(IClock clock, SessionOperator op, Guid signId)

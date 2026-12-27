@@ -16,6 +16,9 @@ public sealed class SignCard
         Definition = SignCatalogue.Find(sign.Key);
     }
 
+    /// <summary>The card as it reads once a change of the marks has arrived.</summary>
+    internal SignCard Marked(bool? isSuspected, bool? isAcute) => new(_sign.With(isSuspected, isAcute, null));
+
     public Guid SignId => _sign.Id;
 
     /// <summary>How the sign is drawn; null when only another release knows it.</summary>

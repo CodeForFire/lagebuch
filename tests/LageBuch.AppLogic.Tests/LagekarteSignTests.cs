@@ -1,8 +1,11 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using LageBuch.AppLogic.Services.Map.Signs;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
 using LageBuch.Domain.Leadership;
 using LageBuch.Domain.ValueObjects;
+using LageBuch.Sync;
 
 namespace LageBuch.AppLogic.Tests;
 
@@ -265,6 +268,66 @@ public sealed class LagekarteSignTests : IDisposable
         Assert.False(vm.IsPlacing);
     }
 
+    // Two joined devices set up the same name: the host refuses this one's, before or after the
+    // other's room arrived here.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Another_devices_Bereitstellungsraum_is_not_picked_when_ones_own_was_refused(bool refusedFirst)
+    {
+        var (session, vm) = Open();
+        vm.PlaceSignCommand.Execute(Tile(vm, SignCatalogue.BereitstellungsraumKey));
+        Assert.NotNull(_created);
+        _created("BR Nord");
+
+        if (refusedFirst)
+        {
+            vm.ChangeRefused();
+            session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Nord");
+        }
+        else
+        {
+            session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Nord");
+            vm.ChangeRefused();
+        }
+
+        Assert.False(vm.IsPlacing);
+    }
+
+    [Fact]
+    public void A_refusal_of_something_else_leaves_a_picked_sign_alone()
+    {
+        var (_, vm) = Open();
+        vm.PlaceSignCommand.Execute(Tile(vm, "gesperrt"));
+
+        vm.ChangeRefused();
+
+        Assert.True(vm.IsPlacing);
+    }
+
+    [Fact]
+    public void A_second_tap_before_the_host_answered_takes_the_mark_back()
+    {
+        var (local, _) = Open();
+        local.AddMapSign("gesperrt", "Gesperrt", Hauptstrasse);
+        var session = UnansweredSession.Over(local, out var sent);
+        using var vm = new LagekarteViewModel(session, () => { });
+        Tap(vm, 0);
+
+        vm.ToggleAcuteCommand.Execute(null);
+        Assert.True(vm.SelectedSign?.IsAcute);
+        vm.ToggleAcuteCommand.Execute(null);
+        vm.TurnSignRightCommand.Execute(null);
+        vm.TurnSignRightCommand.Execute(null);
+
+        Assert.Equal<(bool?, int?)>([(true, null), (false, null), (null, 15), (null, 15)], sent);
+
+        // Refused: the card says again what the Einsatz has.
+        vm.ToggleAcuteCommand.Execute(null);
+        vm.ChangeRefused();
+        Assert.False(vm.SelectedSign?.IsAcute);
+    }
+
     [Fact]
     public void A_closed_Einsatz_shows_a_signs_card_but_changes_nothing()
     {
@@ -319,5 +382,35 @@ public sealed class LagekarteSignTests : IDisposable
             });
         _opened.Add(vm);
         return (session, vm);
+    }
+
+    // A joined device whose host has not answered yet: a change of a sign is sent and nothing moves.
+    [SuppressMessage("Performance", "CA1812", Justification = "DispatchProxy creates it, through a class derived at run time.")]
+    [SuppressMessage("Performance", "CA1852", Justification = "DispatchProxy creates it, through a class derived at run time.")]
+    internal class UnansweredSession : DispatchProxy
+    {
+        private readonly List<(bool? IsAcute, int? TurnBy)> _sent = new();
+        private IIncidentSession? _inner;
+
+        public static IIncidentSession Over(IIncidentSession inner, out IReadOnlyList<(bool? IsAcute, int? TurnBy)> sent)
+        {
+            var session = Create<IIncidentSession, UnansweredSession>();
+            var proxy = Assert.IsAssignableFrom<UnansweredSession>(session);
+            proxy._inner = inner;
+            sent = proxy._sent;
+            return session;
+        }
+
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        {
+            ArgumentNullException.ThrowIfNull(targetMethod);
+            if (targetMethod.Name == nameof(IIncidentSession.ChangeMapSign) && args is [_, _, var acute, var turnBy])
+            {
+                _sent.Add(((bool?)acute, (int?)turnBy));
+                return null;
+            }
+
+            return targetMethod.Invoke(_inner, args);
+        }
     }
 }

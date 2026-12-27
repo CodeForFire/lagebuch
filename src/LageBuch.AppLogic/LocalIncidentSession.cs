@@ -221,8 +221,8 @@ public sealed class LocalIncidentSession : IIncidentSession
     public void MoveMapSign(Guid signId, GeoPoint position) =>
         Mutate(() => Incident.MoveMapSign(_clock, RequireOperator(), signId, position));
 
-    public void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? rotation = null) =>
-        Mutate(() => Incident.ChangeMapSign(_clock, RequireOperator(), signId, isSuspected, isAcute, rotation));
+    public void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? turnBy = null) =>
+        Mutate(() => Incident.ChangeMapSign(_clock, RequireOperator(), signId, isSuspected, isAcute, turnBy));
 
     public void RemoveMapSign(Guid signId) =>
         Mutate(() => Incident.RemoveMapSign(_clock, RequireOperator(), signId));

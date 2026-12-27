@@ -43,7 +43,7 @@ public class CommandSerializationTests
         new AddMapSignCommand(Op, "gesperrt", "Gesperrt", 48.1801, 11.2533),
         new MoveMapSignCommand(Op, Guid.NewGuid(), 48.1801, 11.2533),
         new ChangeMapSignCommand(Op, Guid.NewGuid(), IsSuspected: true),
-        new ChangeMapSignCommand(Op, Guid.NewGuid(), IsAcute: false, Rotation: 345),
+        new ChangeMapSignCommand(Op, Guid.NewGuid(), IsAcute: false, TurnBy: -15),
         new RemoveMapSignCommand(Op, Guid.NewGuid()),
         new PlaceRoleAssignmentCommand(Op, Guid.NewGuid(), Guid.NewGuid(), RoleSlot.Leiter),
         new PlaceRoleAssignmentCommand(Op, Guid.NewGuid(), null, RoleSlot.None),

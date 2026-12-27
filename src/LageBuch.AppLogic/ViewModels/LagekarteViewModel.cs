@@ -634,10 +634,15 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
 
     private void PickAwaitedBereitstellung()
     {
-        if (_awaitedBereitstellung is { } awaited
-            && Bereitstellungen.FirstOrDefault(b => !awaited.Known.Contains(b.NodeId) && b.Title == awaited.Name) is { } created)
+        if (Placing is null
+            && _awaitedBereitstellung is { } awaited
+            && Bereitstellungen.FirstOrDefault(b => !awaited.Known.Contains(b.NodeId) && !b.IsPlaced && b.Title == awaited.Name) is { } created)
         {
+            var awaitedStill = _awaitedBereitstellung;
             PlaceBereitstellung(created);
+
+            // Kept while it is picked: the refusal can arrive after another device's room of that name.
+            _awaitedBereitstellung = awaitedStill;
         }
     }
 
@@ -653,23 +658,53 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     }
 
     [RelayCommand]
-    private void ToggleSuspected() => ChangeSelectedSign(s => _session.ChangeMapSign(s.SignId, isSuspected: !s.IsSuspected));
+    private void ToggleSuspected() => MarkSelectedSign(isSuspected: !(SelectedSign?.IsSuspected ?? false));
 
     [RelayCommand]
-    private void ToggleAcute() => ChangeSelectedSign(s => _session.ChangeMapSign(s.SignId, isAcute: !s.IsAcute));
+    private void ToggleAcute() => MarkSelectedSign(isAcute: !(SelectedSign?.IsAcute ?? false));
 
     [RelayCommand]
-    private void TurnSignLeft() => ChangeSelectedSign(s => _session.ChangeMapSign(s.SignId, rotation: s.Rotation - SignTurnDegrees));
+    private void TurnSignLeft() => TurnSelectedSign(-SignTurnDegrees);
 
     [RelayCommand]
-    private void TurnSignRight() => ChangeSelectedSign(s => _session.ChangeMapSign(s.SignId, rotation: s.Rotation + SignTurnDegrees));
+    private void TurnSignRight() => TurnSelectedSign(SignTurnDegrees);
 
-    private void ChangeSelectedSign(Action<SignCard> change)
+    private void TurnSelectedSign(int degrees)
     {
         if (SelectedSign is { } sign && CanEdit)
         {
-            Run(() => change(sign));
+            Run(() => _session.ChangeMapSign(sign.SignId, turnBy: degrees));
         }
+    }
+
+    private void MarkSelectedSign(bool? isSuspected = null, bool? isAcute = null)
+    {
+        if (SelectedSign is not { } sign || !CanEdit)
+        {
+            return;
+        }
+
+        // On a joined device the sign only changes with the host's answer. The card says already what
+        // was asked for, or a second tap before that would ask for the same again.
+        if (Run(() => _session.ChangeMapSign(sign.SignId, isSuspected, isAcute)) && ReferenceEquals(SelectedSign, sign))
+        {
+            SelectedSign = sign.Marked(isSuspected, isAcute);
+        }
+    }
+
+    /// <summary>
+    /// The host refused a change of this joined device. The card goes back to what the Einsatz says,
+    /// and a Bereitstellungsraum that was not set up is no longer waited for: one of the same name
+    /// is another device's, and not to be moved by the next tap.
+    /// </summary>
+    public void ChangeRefused()
+    {
+        if (_awaitedBereitstellung is not null)
+        {
+            CancelPlacing();
+        }
+
+        Refresh();
     }
 
     /// <summary>Takes the open card's sign off the map, once confirmed as for a Fahrzeug (#965).</summary>
@@ -796,7 +831,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
             return;
         }
 
-        Placing = null;
+        CancelPlacing();
         Place(target, point);
     }
 
@@ -806,7 +841,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     {
         if (Placing is { } target)
         {
-            Placing = null;
+            CancelPlacing();
             Place(target, Map.Center);
         }
     }
@@ -1082,7 +1117,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         ClearAddressHits();
         if (CanEdit)
         {
-            Placing = null;
+            CancelPlacing();
             if (!Place(LagekarteTarget.Einsatzort, row.Position))
             {
                 return;

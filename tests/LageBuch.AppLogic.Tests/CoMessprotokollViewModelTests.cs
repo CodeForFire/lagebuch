@@ -1333,8 +1333,8 @@ internal sealed class SnapshotRoundTrippingSession : IIncidentSession
 
     public void MoveMapSign(Guid signId, GeoPoint position) => _inner.MoveMapSign(signId, position);
 
-    public void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? rotation = null) =>
-        _inner.ChangeMapSign(signId, isSuspected, isAcute, rotation);
+    public void ChangeMapSign(Guid signId, bool? isSuspected = null, bool? isAcute = null, int? turnBy = null) =>
+        _inner.ChangeMapSign(signId, isSuspected, isAcute, turnBy);
 
     public void RemoveMapSign(Guid signId) => _inner.RemoveMapSign(signId);
 
