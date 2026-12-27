@@ -12,7 +12,8 @@
        its container's DESCENDANTS and not the container element itself — a container declared on
        the bar could hide things inside the bar but never shorten the bar. -->
   <!-- The global shortcuts (#544) are caught here, on the root both platforms share. -->
-  <Panel Container.Name="Shell" Container.Sizing="Width" b:GlobalShortcuts.IsEnabled="True">
+  <Panel Container.Name="Shell" Container.Sizing="Width" b:GlobalShortcuts.IsEnabled="True"
+         b:SoftKeyboard.ClosesOnTap="True">
     <DockPanel>
       <!-- ===== Command bar ===== -->
       <!-- Six actions in one Auto column is wider than a phone: NEUER EINSATZ used to render at

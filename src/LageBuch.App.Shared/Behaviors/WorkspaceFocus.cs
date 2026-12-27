@@ -282,8 +282,11 @@ public static class WorkspaceFocus
 
                     if (StartField(content) is { } start)
                     {
-                        start.Focus(NavigationMethod.Tab);
-                        EntryForm.SelectText(start);
+                        // Refused on a touch device: the tapped tab keeps focus.
+                        if (SoftKeyboard.TryFocus(start, NavigationMethod.Tab))
+                        {
+                            EntryForm.SelectText(start);
+                        }
                     }
                     else
                     {
@@ -313,7 +316,10 @@ public static class WorkspaceFocus
                             Place.Rail => SelectedRailTab(),
                             _ => null,
                         };
-                    target?.Focus(NavigationMethod.Tab);
+                    if (target is not null)
+                    {
+                        SoftKeyboard.TryFocus(target, NavigationMethod.Tab);
+                    }
                 },
                 DispatcherPriority.ContextIdle);
 

@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using LageBuch.App.Shared.Behaviors;
 using LageBuch.AppLogic.ViewModels;
 
 namespace LageBuch.App.Shared.Views;
@@ -115,10 +116,12 @@ public partial class ScbaView : UserControl
             () =>
             {
                 Control list = TruppGrid.IsEffectivelyVisible ? TruppGrid : ScbaCards;
-                list.GetVisualDescendants()
+                if (list.GetVisualDescendants()
                     .OfType<NumericUpDown>()
-                    .FirstOrDefault(n => n.Name == "PressureInput" && ReferenceEquals(n.DataContext, row))
-                    ?.Focus(NavigationMethod.Tab);
+                    .FirstOrDefault(n => n.Name == "PressureInput" && ReferenceEquals(n.DataContext, row)) is { } pressure)
+                {
+                    SoftKeyboard.TryFocus(pressure, NavigationMethod.Tab);
+                }
             },
             DispatcherPriority.Background);
 }

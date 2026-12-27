@@ -198,13 +198,15 @@ public static class Overlay
         }
 
         var target = GetInitialFocus(root) ?? FirstTabStop(root);
-        if (target is null)
+
+        // A field that would open the soft keyboard leaves focus on the overlay itself, so it is
+        // not left on the page behind.
+        if (target is null || !SoftKeyboard.TryFocus(target, NavigationMethod.Tab))
         {
             root.Focus();
             return;
         }
 
-        target.Focus(NavigationMethod.Tab);
         if (target is TextBox box)
         {
             box.SelectAll();
@@ -281,7 +283,10 @@ public static class Overlay
             }
 
             var target = CanTakeFocus(opener) ? opener : CanTakeFocus(fallback) ? fallback : null;
-            target?.Focus(NavigationMethod.Tab);
+            if (target is InputElement element)
+            {
+                SoftKeyboard.TryFocus(element, NavigationMethod.Tab);
+            }
         });
     }
 
