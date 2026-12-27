@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace LageBuch.AppLogic.Services.Map.Signs;
 
 /// <summary>Chapter 5.8 of the Empfehlungen, Gefahren- und Schadendarstellung, in its order.</summary>
@@ -22,20 +20,20 @@ internal static class GefahrenUndSchaedenSigns
             null,
             "5.8.1.1",
             new SignShape("M61,30 L30,51 V205 L61,226", SignInk.Red),
-            Thrust(62, SignInk.Blue)) with { IsRotatable = true },
+            new SignShape("M62,65 Q114,90 170,90 V62 L234,128 L170,194 V166 Q114,166 62,191", SignInk.Blue)) with { IsRotatable = true },
         Sign(
             "einsatztaktik-angreifen",
             "Einsatztaktik: Angreifen",
             null,
             "5.8.1.2",
-            Thrust(26, SignInk.Blue),
+            new SignShape("M26,65 Q78,90 134,90 V62 L198,128 L134,194 V166 Q78,166 26,191", SignInk.Blue),
             new SignShape("M192,30 L223,51 V205 L192,226", SignInk.Red)) with { IsRotatable = true },
         Sign(
             "einsatztaktik-verteidigen",
             "Einsatztaktik: Verteidigen",
             null,
             "5.8.1.3",
-            Thrust(16, SignInk.Red),
+            new SignShape("M16,65 Q68,90 124,90 V62 L188,128 L124,194 V166 Q68,166 16,191", SignInk.Red),
             new SignShape("M240,30 L209,51 V205 L240,226", SignInk.Blue)) with { IsRotatable = true },
         Sign(
             "einsatztaktik-rueckzug",
@@ -43,7 +41,7 @@ internal static class GefahrenUndSchaedenSigns
             null,
             "5.8.1.4",
             new SignShape("M14,30 L45,51 V205 L14,226", SignInk.Red),
-            Thrust(69, SignInk.Blue)) with { IsRotatable = true },
+            new SignShape("M69,65 Q121,90 177,90 V62 L241,128 L177,194 V166 Q121,166 69,191", SignInk.Blue)) with { IsRotatable = true },
         new(
             "ueberschwemmtes-gebiet",
             "Überschwemmtes Gebiet",
@@ -234,21 +232,21 @@ internal static class GefahrenUndSchaedenSigns
             null,
             SignCategory.GefahrenUndSchaeden,
             "5.8.5.1",
-            [new SignShape(Flames(88, 1), SignInk.Red, SignInk.White)]),
+            [new SignShape("M88,224 L168,32 V224 Z", SignInk.Red, SignInk.White)]),
         new(
             "fortentwickelter-brand",
             "Fortentwickelter Brand",
             null,
             SignCategory.GefahrenUndSchaeden,
             "5.8.5.2",
-            [new SignShape(Flames(48, 2), SignInk.Red, SignInk.White)]),
+            [new SignShape("M48,224 L128,32 V224 Z M128,224 L208,32 V224 Z", SignInk.Red, SignInk.White)]),
         new(
             "vollbrand",
             "Vollbrand",
             null,
             SignCategory.GefahrenUndSchaeden,
             "5.8.5.3",
-            [new SignShape(Flames(8, 3), SignInk.Red, SignInk.White)]),
+            [new SignShape("M8,224 L88,32 V224 Z M88,224 L168,32 V224 Z M168,224 L248,32 V224 Z", SignInk.Red, SignInk.White)]),
 
         Sign(
             "tier-verletzt",
@@ -532,17 +530,4 @@ internal static class GefahrenUndSchaedenSigns
 
     private static SignDefinition Sign(string key, string name, string? meaning, string reference, params SignPart[] parts) =>
         new(key, name, meaning, SignCategory.GefahrenUndSchaeden, reference, parts);
-
-    // The broad arrow of the Einsatztaktik, pointing right from its tail at x.
-    private static SignShape Thrust(int x, SignInk ink) => new(
-        string.Create(
-            CultureInfo.InvariantCulture,
-            $"M{x},65 Q{x + 52},90 {x + 108},90 V62 L{x + 172},128 L{x + 108},194 V166 Q{x + 52},166 {x},191"),
-        ink);
-
-    // A fire's triangles side by side, each 80 wide: one more for each step of its growth.
-    private static string Flames(int left, int count) => string.Join(
-        ' ',
-        Enumerable.Range(0, count).Select(i => string.Create(
-            CultureInfo.InvariantCulture, $"M{left + (i * 80)},224 L{left + (i * 80) + 80},32 V224 Z")));
 }
