@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import signal
+import stat
 import sys
 import tarfile
 from http.client import HTTPException
@@ -142,6 +143,12 @@ def _write(contents: dict[Path, bytes]) -> None:
         raise SyncError(f"The files could not be written, so nothing was changed: {error}") from error
 
 
+def _delete(path: Path) -> None:
+    if path.exists():
+        path.chmod(stat.S_IRUSR | stat.S_IWUSR)  # it has its target's mode, and Windows keeps read-only files
+    path.unlink(missing_ok=True)
+
+
 def _undo(folders: list[Path], staged: dict[Path, Path], before: dict[Path, bytes | None]) -> list[str]:
     """Puts back whatever it can, and says what it could not."""
     failed, leftovers = [], dict(staged)
@@ -157,7 +164,7 @@ def _undo(folders: list[Path], staged: dict[Path, Path], before: dict[Path, byte
         except OSError as error:
             failed.append(f"{target} ({error})")
             del leftovers[target]  # may hold the only copy of the old content
-    for remove, paths in ((lambda p: p.unlink(missing_ok=True), leftovers.values()), (Path.rmdir, reversed(folders))):
+    for remove, paths in ((_delete, leftovers.values()), (Path.rmdir, reversed(folders))):
         for path in paths:
             try:
                 remove(path)
