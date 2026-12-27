@@ -10,8 +10,9 @@ list it in its own brand.json. Paths there are relative to the folder brand.json
     { "version": "v1.0.0", "commit": "<40 hex digits>",
       "files": [ { "from": "dist/avalonia/Scale.axaml", "to": "src/App/Theme/Scale.axaml" } ] }
 
-"commit" decides what is fetched; "version" is there for people. Exit code 2 means that nothing
-was compared or changed, and says why.
+"version" is the tag of the release that is fetched, and "commit" the commit it has to be. A commit
+that is not that release is refused: GitHub would also serve one from somebody's fork. Exit code 2
+means that nothing was compared or changed, and says why.
 """
 
 import argparse
@@ -27,9 +28,10 @@ import sys
 import tarfile
 from http.client import HTTPException
 from pathlib import Path, PurePosixPath
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
-ARCHIVE = "https://codeload.github.com/CodeForFire/brand/tar.gz/{commit}"
+ARCHIVE = "https://codeload.github.com/CodeForFire/brand/tar.gz/refs/tags/{version}"
 MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
 TIMEOUT_SECONDS = 60
 
@@ -41,39 +43,53 @@ class SyncError(Exception):
     """Nothing can be synced; the message says why."""
 
 
-def _read_config(path: Path) -> tuple[str, list[tuple[str, str]]]:
+def _read_config(path: Path) -> tuple[str, str, list[tuple[str, str]]]:
     try:
         config = json.loads(path.read_text(encoding="utf-8"))
-        commit = config["commit"]
+        version, commit = config["version"], config["commit"]
         files = [(entry["from"], entry["to"]) for entry in config["files"]]
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise SyncError(f"{path.name} cannot be used: {type(error).__name__}: {error}") from error
+    if not isinstance(version, str) or not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise SyncError(f'{path.name}: "version" has to be the tag of a release, such as v1.0.0')
     if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise SyncError(f'{path.name}: "commit" has to be a full commit hash of 40 hex digits')
     for name in (name for pair in files for name in pair):
         if not isinstance(name, str) or not name or "\\" in name or ".." in PurePosixPath(name).parts \
                 or PurePosixPath(name).is_absolute():
             raise SyncError(f"{path.name}: {name!r} is not a plain relative path")
-    return commit, [(PurePosixPath(source).as_posix(), target) for source, target in files]
+    return version, commit, [(PurePosixPath(source).as_posix(), target) for source, target in files]
 
 
 def _from_folder(folder: Path, names: list[str]) -> dict[str, bytes]:
     return {name: (folder / name).read_bytes() for name in names if (folder / name).is_file()}
 
 
-def _from_github(commit: str, names: list[str]) -> dict[str, bytes]:
+def _from_github(version: str, commit: str, names: list[str]) -> dict[str, bytes]:
+    """The files of the release, if it is the commit asked for.
+
+    Asking for the commit itself would not do: under this repository's address GitHub also serves
+    commits that exist only in a fork or a pull request. Only this repository can have the tag.
+    """
     try:
-        with urlopen(ARCHIVE.format(commit=commit), timeout=TIMEOUT_SECONDS) as response:
+        with urlopen(ARCHIVE.format(version=version), timeout=TIMEOUT_SECONDS) as response:
             data = response.read(MAX_ARCHIVE_BYTES + 1)
         if len(data) > MAX_ARCHIVE_BYTES:
             raise SyncError("The brand archive is larger than expected")
         found = {}
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+            actual = archive.pax_headers.get("comment")  # git writes the commit there
+            if actual != commit:
+                raise SyncError(f"Release {version} of the brand is commit {actual or 'unknown'}, not {commit}")
             for member in archive:
                 name = member.name.partition("/")[2]  # the archive has one folder at the top
                 if name in names and member.isfile():
                     found[name] = archive.extractfile(member).read()
         return found
+    except HTTPError as error:
+        if error.code == 404:
+            raise SyncError(f"CodeForFire/brand has no release {version}") from error
+        raise SyncError(f"The brand files could not be downloaded: {error}") from error
     except (OSError, HTTPException, tarfile.TarError, EOFError) as error:
         raise SyncError(f"The brand files could not be downloaded: {error}") from error
 
@@ -187,13 +203,13 @@ def main(arguments: list[str] | None = None) -> int:
     options = parser.parse_args(arguments)
 
     try:
-        commit, files = _read_config(options.config)
+        version, commit, files = _read_config(options.config)
         targets = _targets(options.config, files)
         names = [source for source, _ in files]
-        brand = _from_folder(options.source, names) if options.source else _from_github(commit, names)
+        brand = _from_folder(options.source, names) if options.source else _from_github(version, commit, names)
         missing = [name for name in names if name not in brand]
         if missing:
-            raise SyncError(f"The brand repository has no {', '.join(missing)} at this commit")
+            raise SyncError(f"The brand repository has no {', '.join(missing)} in this release")
         if not options.check:
             with _ctrl_c_waits():
                 _write({targets[name]: brand[source] for source, name in files})
