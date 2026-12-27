@@ -22,28 +22,28 @@ internal static class GefahrenUndSchaedenSigns
             null,
             "5.8.1.1",
             new SignShape("M61,30 L30,51 V205 L61,226", SignInk.Red),
-            Thrust(62, SignInk.Blue)),
+            Thrust(62, SignInk.Blue)) with { IsRotatable = true },
         Sign(
             "einsatztaktik-angreifen",
             "Einsatztaktik: Angreifen",
             null,
             "5.8.1.2",
             Thrust(26, SignInk.Blue),
-            new SignShape("M192,30 L223,51 V205 L192,226", SignInk.Red)),
+            new SignShape("M192,30 L223,51 V205 L192,226", SignInk.Red)) with { IsRotatable = true },
         Sign(
             "einsatztaktik-verteidigen",
             "Einsatztaktik: Verteidigen",
             null,
             "5.8.1.3",
             Thrust(16, SignInk.Red),
-            new SignShape("M240,30 L209,51 V205 L240,226", SignInk.Blue)),
+            new SignShape("M240,30 L209,51 V205 L240,226", SignInk.Blue)) with { IsRotatable = true },
         Sign(
             "einsatztaktik-rueckzug",
             "Einsatztaktik: Rückzug",
             null,
             "5.8.1.4",
             new SignShape("M14,30 L45,51 V205 L14,226", SignInk.Red),
-            Thrust(69, SignInk.Blue)),
+            Thrust(69, SignInk.Blue)) with { IsRotatable = true },
         new(
             "ueberschwemmtes-gebiet",
             "Überschwemmtes Gebiet",
@@ -340,7 +340,7 @@ internal static class GefahrenUndSchaedenSigns
             "Windig",
             "Wettergefahr",
             "5.8.7.10",
-            new SignShape("M34,128 H246 M210,92 L246,128 L210,164 M34,128 l-24,-36 M70,128 l-24,-36 M106,128 l-24,-36 M142,128 l-24,-36", SignInk.Black)),
+            new SignShape("M34,128 H246 M210,92 L246,128 L210,164 M34,128 l-24,-36 M70,128 l-24,-36 M106,128 l-24,-36 M142,128 l-24,-36", SignInk.Black)) with { IsRotatable = true },
 
         Sign(
             "person-unverletzt",

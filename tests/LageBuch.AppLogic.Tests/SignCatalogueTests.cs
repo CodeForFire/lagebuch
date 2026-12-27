@@ -54,10 +54,20 @@ public class SignCatalogueTests
     }
 
     [Fact]
-    public void Only_the_signs_for_Zu_und_Abwege_can_be_turned()
+    public void Only_the_signs_that_point_somewhere_or_follow_a_road_can_be_turned()
     {
         Assert.Equal(
-            ["gesperrt", "einbahnstrasse", "schwierig-befahrbar", "nicht-befahrbar"],
+            [
+                "einsatztaktik-retten",
+                "einsatztaktik-angreifen",
+                "einsatztaktik-verteidigen",
+                "einsatztaktik-rueckzug",
+                "wetter-windig",
+                "gesperrt",
+                "einbahnstrasse",
+                "schwierig-befahrbar",
+                "nicht-befahrbar",
+            ],
             SignCatalogue.All.Where(s => s.IsRotatable).Select(s => s.Key));
     }
 

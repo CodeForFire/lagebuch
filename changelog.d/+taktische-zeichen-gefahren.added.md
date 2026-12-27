@@ -1,1 +1,1 @@
-The Lagekarte offers 44 more taktische Zeichen and with them all of the Empfehlungen's Gefahren and Schäden: the condition of people and animals, weather, Ausfallgrade, Tendenzen and the four signs of the Einsatztaktik (#1079).
+The Lagekarte offers 44 more taktische Zeichen and with them all of the Empfehlungen's Gefahren and Schäden: the condition of people and animals, weather, Ausfallgrade, Tendenzen and the Einsatztaktik, whose arrows can be turned like that of the wind (#1079).

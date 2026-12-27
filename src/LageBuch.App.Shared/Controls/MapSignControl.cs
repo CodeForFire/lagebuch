@@ -41,7 +41,7 @@ public sealed class MapSignControl : Control
     public static readonly StyledProperty<double> RotationProperty =
         AvaloniaProperty.Register<MapSignControl, double>(nameof(Rotation));
 
-    /// <summary>The map's turn. Only a sign that follows a road turns with it; the others stay upright.</summary>
+    /// <summary>The map's turn. Only a sign that can be turned itself turns with it; the others stay upright.</summary>
     public static readonly StyledProperty<double> MapRotationProperty =
         AvaloniaProperty.Register<MapSignControl, double>(nameof(MapRotation));
 

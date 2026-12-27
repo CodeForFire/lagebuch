@@ -146,11 +146,14 @@ public sealed class MapSignRenderTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_road_sign_turns_with_the_map_and_the_others_stay_upright()
+    public void A_sign_with_a_direction_turns_with_the_map_and_the_others_stay_upright()
     {
         var (window, view, vm, session) = Show();
         using var map = vm;
         PlaceTheLage(session);
+        session.AddMapSign("wetter-windig", "Windig", new GeoPoint(48.1788, 11.2548));
+        session.ChangeMapSign(session.Incident.MapSigns[^1].Id, turnBy: 90);
+        session.AddMapSign("einsatztaktik-angreifen", "Einsatztaktik: Angreifen", new GeoPoint(48.1781, 11.2566));
         vm.Map.ChangeViewCommand.Execute(new MapViewChange(Marktplatz, 17, 45));
         Dispatcher.UIThread.RunJobs();
 

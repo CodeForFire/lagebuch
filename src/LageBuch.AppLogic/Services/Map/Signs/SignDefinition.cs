@@ -25,7 +25,7 @@ public sealed record SignDefinition(
     /// <summary>The drawing's width and height in its own units.</summary>
     public const double GridSize = 256;
 
-    /// <summary>Follows a road, so it can be turned and stays with the road when the map is turned.</summary>
+    /// <summary>Follows a road or points somewhere, so it can be turned and keeps its direction when the map is turned.</summary>
     public bool IsRotatable { get; init; }
 
     /// <summary>
