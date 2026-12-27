@@ -21,14 +21,18 @@
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="Panel.sign-tile">
-      <Setter Property="Width" Value="132" />
+      <Setter Property="Width" Value="140" />
     </Style>
     <Style Selector="Panel#WorkspaceRoot.narrow Panel.sign-tile">
       <Setter Property="Width" Value="156" />
     </Style>
+    <!-- A style, because a value set in the tile's template loses to Button.icon-btn's own. -->
+    <Style Selector="Button.icon-btn PathIcon.favourite">
+      <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
+    </Style>
     <Style Selector="Button.sign-choice">
       <Setter Property="Height" Value="NaN" />
-      <Setter Property="Padding" Value="8,10" />
+      <Setter Property="Padding" Value="2,10" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="VerticalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -38,7 +42,7 @@
 
   <Border Background="{DynamicResource ScrimBrush}" Padding="16" b:Overlay.CancelCommand="{Binding CloseCommand}"
           b:Overlay.InitialFocus="{Binding #SignQueryBox}">
-    <Border x:Name="SignPickerCard" MaxWidth="1010" MaxHeight="760"
+    <Border x:Name="SignPickerCard" MaxWidth="1050" MaxHeight="760"
             VerticalAlignment="Center" HorizontalAlignment="Stretch"
             Background="{DynamicResource SurfaceRaisedBrush}"
             BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
@@ -117,8 +121,10 @@
                         </Border>
                         <TextBlock Classes="sign-name" Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center"
                                    FontSize="{DynamicResource FontSizeSmall}" />
-                        <TextBlock Classes="sign-meaning" Text="{Binding Meaning}" TextWrapping="Wrap" TextAlignment="Center"
-                                   FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Panel IsVisible="{Binding HasMeaning}">
+                          <TextBlock Classes="sign-meaning" Text="{Binding Meaning}" TextWrapping="Wrap" TextAlignment="Center"
+                                     FontSize="{DynamicResource FontSizeTiny}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Panel>
                       </StackPanel>
                     </Button>
                     <Button Classes="icon-btn" HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -126,7 +132,7 @@
                             Command="{ReflectionBinding $parent[ItemsControl].DataContext.ToggleFavouriteCommand}"
                             CommandParameter="{Binding}">
                       <Panel>
-                        <PathIcon IsVisible="{Binding IsFavourite}" Foreground="{DynamicResource AmberTextBrush}" Data="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                        <PathIcon IsVisible="{Binding IsFavourite}" Classes="favourite" Data="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                         <PathIcon IsVisible="{Binding !IsFavourite}" Data="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z" />
                       </Panel>
                     </Button>

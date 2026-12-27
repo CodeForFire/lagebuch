@@ -60,7 +60,9 @@ public sealed class MapSignControl : Control
     private static readonly ImmutableSolidColorBrush Yellow = new(Color.FromRgb(0xFF, 0xFF, 0x00));
     private static readonly IPen PlateOutline = new ImmutablePen(Brushes.Black, 1);
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("de-DE");
-    private static readonly Typeface Bold = new(FontFamily.Default, FontStyle.Normal, FontWeight.Bold);
+
+    // The app's own font: the system's falls back glyph by glyph, and drew one sign with serifs.
+    private static readonly Typeface Bold = new(new FontFamily("avares://LageBuch.App.Shared/Assets/Fonts#Barlow"), FontStyle.Normal, FontWeight.SemiBold);
 
     // The catalogue's paths are few and fixed, so each is parsed once.
     private static readonly ConcurrentDictionary<string, Geometry> Geometries = new(StringComparer.Ordinal);
