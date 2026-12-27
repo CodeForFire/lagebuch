@@ -76,6 +76,43 @@ public class SignPickerViewModelTests
     }
 
     [Fact]
+    public void An_emptied_search_goes_back_to_a_group_other_than_the_favourites()
+    {
+        var (vm, _, _) = Open();
+        var fuehrung = vm.Categories.Single(c => c.Label == "Führung");
+        vm.SelectedCategory = fuehrung;
+
+        vm.Query = "brand";
+        vm.Query = string.Empty;
+
+        Assert.Same(fuehrung, vm.SelectedCategory);
+        Assert.Equal(2, vm.Signs.Count);
+    }
+
+    [Fact]
+    public void A_group_can_be_opened_after_a_star_was_set()
+    {
+        var (vm, _, _) = Open();
+        vm.ToggleFavouriteCommand.Execute(vm.Signs[0]);
+
+        vm.SelectedCategory = vm.Categories.Single(c => c.Label == "Führung");
+
+        Assert.Equal(2, vm.Signs.Count);
+    }
+
+    [Fact]
+    public void The_hint_for_no_hit_is_announced()
+    {
+        var (vm, _, _) = Open();
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        vm.Query = "gibtesnicht";
+
+        Assert.Contains(nameof(vm.EmptyHint), raised);
+    }
+
+    [Fact]
     public void A_search_without_a_hit_says_so()
     {
         var (vm, _, _) = Open();
@@ -94,6 +131,7 @@ public class SignPickerViewModelTests
 
         vm.ToggleFavouriteCommand.Execute(tile);
         Assert.False(tile.IsFavourite);
+        Assert.Equal("Gefahr: Zu den Favoriten", tile.StarLabel);
         Assert.False(favourites.Contains("gefahr"));
         Assert.Equal(22, vm.Categories[0].Count);
 

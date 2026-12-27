@@ -5,6 +5,7 @@ using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
 using LageBuch.Domain.Leadership;
 using LageBuch.Domain.ValueObjects;
+using LageBuch.Persistence.Map;
 using LageBuch.Sync;
 
 namespace LageBuch.AppLogic.Tests;
@@ -265,6 +266,140 @@ public sealed class LagekarteSignTests : IDisposable
         // Picked once: a later change of the Einsatz does not pick it again.
         vm.CancelPlacingCommand.Execute(null);
         session.AddCommandNode(CommandNodeKind.Abschnitt, "Abschnitt 1");
+        Assert.False(vm.IsPlacing);
+    }
+
+    [Fact]
+    public void The_favourites_fold_and_start_folded_on_a_phone()
+    {
+        var (_, vm) = Open();
+        Assert.True(vm.IsSignsExpanded);
+
+        vm.ToggleSignsCommand.Execute(null);
+        Assert.False(vm.IsSignsExpanded);
+        vm.ToggleSignsCommand.Execute(null);
+        Assert.True(vm.IsSignsExpanded);
+
+        vm.IsNarrow = true;
+        Assert.False(vm.IsSignsExpanded);
+    }
+
+    [Fact]
+    public void The_card_closes_on_request()
+    {
+        var (_, vm) = Open();
+        Put(vm, "gesperrt", Hauptstrasse);
+        Tap(vm, 0);
+
+        vm.CloseSignCommand.Execute(null);
+
+        Assert.False(vm.HasSelectedSign);
+    }
+
+    [Fact]
+    public void Picking_a_Bereitstellungsraum_drops_the_sign_picked_before()
+    {
+        var (session, vm) = Open();
+        session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Nord");
+        session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Süd");
+        vm.PlaceSignCommand.Execute(Tile(vm, "gesperrt"));
+
+        vm.PlaceSignCommand.Execute(Tile(vm, SignCatalogue.BereitstellungsraumKey));
+
+        Assert.False(vm.IsPlacing);
+        Assert.True(vm.IsChoosingBereitstellung);
+    }
+
+    [Fact]
+    public void A_new_Bereitstellungsraum_can_be_set_up_instead_of_choosing_one()
+    {
+        var (session, vm) = Open();
+        session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Nord");
+        session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Süd");
+        vm.PlaceSignCommand.Execute(Tile(vm, SignCatalogue.BereitstellungsraumKey));
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        vm.CreateBereitstellungCommand.Execute(null);
+
+        Assert.False(vm.IsChoosingBereitstellung);
+        Assert.Contains(nameof(vm.IsChoosingBereitstellung), raised);
+        Assert.Equal(1, _createRequests);
+    }
+
+    [Fact]
+    public void Without_the_Organisations_dialog_a_hint_says_where_to_set_one_up()
+    {
+        var (session, _) = Open();
+        using var vm = new LagekarteViewModel(session, () => { });
+
+        vm.PlaceSignCommand.Execute(Tile(vm, SignCatalogue.BereitstellungsraumKey));
+
+        Assert.Equal("Kein freier Bereitstellungsraum. Unter ORGANISATION einrichten.", vm.ActionError);
+        vm.PlaceSignCommand.Execute(Tile(vm, "gesperrt"));
+        Assert.Null(vm.ActionError);
+    }
+
+    [Fact]
+    public void A_closed_Einsatz_sets_up_no_Bereitstellungsraum()
+    {
+        var (session, _) = Open();
+        session.Close();
+        using var vm = new LagekarteViewModel(session, () => { }, createBereitstellung: _ => _createRequests++);
+
+        vm.CreateBereitstellungCommand.Execute(null);
+
+        Assert.Equal(0, _createRequests);
+    }
+
+    [Fact]
+    public void A_Bereitstellungsraum_there_was_before_is_not_taken_for_the_new_one()
+    {
+        var (session, vm) = Open();
+        session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Nord");
+        vm.CreateBereitstellungCommand.Execute(null);
+        Assert.NotNull(_created);
+
+        _created("BR Nord");
+
+        Assert.False(vm.IsPlacing);
+    }
+
+    [Fact]
+    public void A_disposed_map_no_longer_follows_the_favourites()
+    {
+        var favourites = new SignFavourites();
+        var (_, vm) = Open(favourites: favourites);
+        vm.Dispose();
+
+        favourites.Toggle("gefahr");
+
+        Assert.Equal(23, vm.Favourites.Count);
+    }
+
+    [Fact]
+    public void The_favourites_beside_the_map_are_starred_and_say_what_a_tap_does()
+    {
+        var (_, vm) = Open();
+
+        Assert.All(vm.Favourites, f => Assert.True(f.IsFavourite));
+        Assert.True(Tile(vm, "gesperrt").HasMeaning);
+        Assert.False(Tile(vm, "gefahr").HasMeaning);
+        Assert.Contains("Für Einsatzkräfte befahrbar", Tile(vm, "gesperrt").Definition.Description, StringComparison.Ordinal);
+        Assert.Equal("Gefahr", Tile(vm, "gefahr").Definition.Description);
+    }
+
+    [Fact]
+    public void Choosing_an_address_ends_the_wait_for_a_new_Bereitstellungsraum()
+    {
+        var (session, vm) = Open();
+        vm.PlaceSignCommand.Execute(Tile(vm, SignCatalogue.BereitstellungsraumKey));
+        Assert.NotNull(_created);
+        _created("BR Nord");
+
+        vm.ChooseAddressCommand.Execute(new LagekarteAddressRow(new AddressHit("Hauptstraße", "12", "82256", "Fürstenfeldbruck", string.Empty, Festwiese), null));
+        session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Nord");
+
         Assert.False(vm.IsPlacing);
     }
 
