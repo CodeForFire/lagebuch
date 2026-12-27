@@ -1316,7 +1316,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         // Nor a Bereitstellungsraum dissolved meanwhile.
         if (Placing is { NodeId: { } pickedNode } && bereitstellungen.All(n => n.Id != pickedNode))
         {
-            Placing = null;
+            CancelPlacing();
         }
 
         // Nor may the list to choose from offer one that is dissolved or placed by now.

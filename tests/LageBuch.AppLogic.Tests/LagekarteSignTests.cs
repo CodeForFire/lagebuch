@@ -403,6 +403,22 @@ public sealed class LagekarteSignTests : IDisposable
         Assert.False(vm.IsPlacing);
     }
 
+    [Fact]
+    public void A_later_room_of_the_same_name_is_not_picked_after_the_new_one_was_dissolved()
+    {
+        var (session, vm) = Open();
+        vm.PlaceSignCommand.Execute(Tile(vm, SignCatalogue.BereitstellungsraumKey));
+        Assert.NotNull(_created);
+        session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Nord");
+        _created("BR Nord");
+        Assert.True(vm.IsPlacing);
+
+        session.DissolveCommandNode(session.Incident.CommandNodes.Single().Id);
+        session.AddCommandNode(CommandNodeKind.Bereitstellung, "BR Nord");
+
+        Assert.False(vm.IsPlacing);
+    }
+
     // Two joined devices set up the same name: the host refuses this one's, before or after the
     // other's room arrived here.
     [Theory]
