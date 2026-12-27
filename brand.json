@@ -1,6 +1,6 @@
 {
-  "version": "v1.0.1",
-  "commit": "5ae0154b8e6c63ee0a5fe57cc8ae4fdb64e0d1cd",
+  "version": "v1.0.2",
+  "commit": "3a2c2f5dc169edce83265edbaa7a6b36addca78f",
   "files": [
     { "from": "scripts/sync.py", "to": "scripts/brand-sync.py" },
     { "from": "dist/fonts/Barlow-Medium.ttf", "to": "src/LageBuch.App.Shared/Assets/Fonts/Barlow-Medium.ttf" },

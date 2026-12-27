@@ -447,9 +447,9 @@ truncates silently rather than warning — and greps the text for the wording in
 
 **The icon is the brand's full, square tile.** Play rounds the corners itself, so
 transparent ones would show up as clipped. It is a copy from
-[`CodeForFire/brand`](https://github.com/CodeForFire/brand) and has no alpha
-channel, while Play's guidance names a 32-bit PNG. If the Console refuses it,
-the fix belongs in the brand repository.
+[`CodeForFire/brand`](https://github.com/CodeForFire/brand): a 32-bit PNG with an
+alpha channel, as Play's guidance asks, but fully opaque. If the Console refuses
+it, the fix belongs in the brand repository.
 
 **The screenshots are harness renders, not device captures.** They come from
 `DemoFlowRenderTests` — the same fictional Einsatz as the README grid, the same
