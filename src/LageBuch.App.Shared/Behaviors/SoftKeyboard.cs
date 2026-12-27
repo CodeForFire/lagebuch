@@ -78,7 +78,7 @@ public static class SoftKeyboard
         }
     }
 
-    private static bool IsOnTouchDevice(Visual visual) =>
+    internal static bool IsOnTouchDevice(Visual visual) =>
         visual.GetSelfAndVisualAncestors().OfType<StyledElement>().Any(e => e.Classes.Contains("touch"));
 
     private static bool IsInTextInput(Visual visual) =>
