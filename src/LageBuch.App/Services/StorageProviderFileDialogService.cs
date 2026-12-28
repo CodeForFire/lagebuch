@@ -29,7 +29,7 @@ internal sealed class StorageProviderFileDialogService : IFileDialogService
         new("Bild oder PDF") { Patterns = new[] { "*.jpg", "*.jpeg", "*.png", "*.gif", "*.webp", "*.pdf" } };
 
     private static readonly FilePickerFileType MapOverlay =
-        new("GeoJSON oder ZIP") { Patterns = new[] { "*.geojson", "*.json", "*.zip" } };
+        new("GeoJSON, GPX oder ZIP") { Patterns = new[] { "*.geojson", "*.json", "*.gpx", "*.zip" } };
 
     private static readonly FilePickerFileType AlarmMail =
         new("Alarm-Mail") { Patterns = new[] { "*.eml", "*.html", "*.htm", "*.xml" } };

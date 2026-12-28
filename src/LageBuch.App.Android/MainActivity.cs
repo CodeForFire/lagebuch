@@ -46,9 +46,9 @@ public class MainActivity : AvaloniaMainActivity
     private static readonly string[] AttachmentMimeTypes =
         ["image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"];
 
-    // A .geojson often arrives typed as octet-stream: few providers know the extension.
+    // A .geojson or .gpx often arrives typed as octet-stream or plain XML: few providers know the extension.
     private static readonly string[] MapOverlayMimeTypes =
-        ["application/geo+json", "application/json", "application/zip", "application/octet-stream"];
+        ["application/geo+json", "application/json", "application/zip", "application/gpx+xml", "application/xml", "text/xml", "application/octet-stream"];
 
     private ActivityResultLauncher? _importLauncher;
     private ActivityResultLauncher? _attachmentLauncher;
