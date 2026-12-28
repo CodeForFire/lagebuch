@@ -467,7 +467,16 @@ public class VersionHandshakeTests
     {
         // 50 lets a client send addMapSign and its siblings (#1079), which a host at 49 does not
         // know: a 49 and a 50 must not connect.
-        Assert.Equal(50, SyncProtocol.ProtocolVersion);
-        Assert.Equal(50, SyncProtocol.MinimumProtocolVersion);
+        Assert.InRange(SyncProtocol.ProtocolVersion, 50, int.MaxValue);
+        Assert.InRange(SyncProtocol.MinimumProtocolVersion, 50, int.MaxValue);
+    }
+
+    [Fact]
+    public void GPX_Ebenen_raise_the_protocol_and_the_floor_to_fifty_one()
+    {
+        // 51 lets an Ebene's file be a GPX, which a host at 50 refuses and a peer at 50 would read
+        // as GeoJSON: a 50 and a 51 must not connect.
+        Assert.Equal(51, SyncProtocol.ProtocolVersion);
+        Assert.Equal(51, SyncProtocol.MinimumProtocolVersion);
     }
 }

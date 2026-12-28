@@ -25,6 +25,9 @@ public enum IncidentPdfSections
 
     /// <summary>Every measured value in time order (#972), which the ETB section leaves out.</summary>
     Measurements = 1 << 12,
+
+    /// <summary>The Schlauchstrecken imported onto the Lagekarte, with their stations.</summary>
+    HoseLines = 1 << 13,
     All = Checklist | Etb | Roles | Forces | Tasks | Atemschutz | CoMessprotokoll | Files | InvolvedParties
-        | SituationReports | IssuedItems | Fuehrungsorganisation | Measurements,
+        | SituationReports | IssuedItems | Fuehrungsorganisation | Measurements | HoseLines,
 }

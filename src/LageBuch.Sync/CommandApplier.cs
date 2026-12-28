@@ -269,7 +269,8 @@ public static class CommandApplier
                         c.LastTime,
                         c.Kind,
                         GeoBox.TryCreate(c.West, c.South, c.East, c.North),
-                        c.Attribution));
+                        c.Attribution,
+                        c.HoseLine?.ToDomain()));
                 return incident.Files.First(f => f.Id == c.FileId);
             case RemoveMapOverlayCommand c:
                 return incident.RemoveMapOverlay(clock, Operator(c.Operator), c.OverlayId);

@@ -181,6 +181,51 @@ public class MapOverlaySyncTests
         Assert.Empty(SnapshotMapper.FromSnapshot(snapshot).MapOverlays);
     }
 
+    private static AddMapOverlayCommand Schlauchstrecke(HoseLineDto? figures = null) =>
+        new(Peer, Guid.NewGuid(), Guid.NewGuid(), "strecke.gpx", "application/gpx+xml", 18_000, "Strecke Nord", 1, null, null)
+        {
+            HoseLine = figures ?? new HoseLineDto(1635, 12.5, [new(HoseLineStationKind.Intake, "Wasserentnahme", 0, 521), new(HoseLineStationKind.Pump, "Verstärkerpumpe 2", 449, null), new(HoseLineStationKind.Outlet, "Wasserabgabe", 1635, 533.5)]),
+        };
+
+    [Fact]
+    public void A_Schlauchstrecke_imported_on_a_client_reaches_the_host_and_every_other_client_with_its_figures()
+    {
+        var (incident, clock) = NewIncident();
+
+        ApplyOverWire(Schlauchstrecke(), incident, clock);
+
+        var line = Assert.Single(incident.MapOverlays).HoseLine;
+        Assert.NotNull(line);
+        Assert.Equal(["Wasserentnahme", "Verstärkerpumpe 2", "Wasserabgabe"], line.Stations.Select(s => s.Name));
+        var json = SyncJson.Serialize(SnapshotMapper.ToSnapshot(incident));
+        Assert.Equal(incident.MapOverlays, SnapshotMapper.FromSnapshot(SyncJson.Deserialize<IncidentSnapshot>(json)).MapOverlays);
+    }
+
+    public static TheoryData<HoseLineDto> BrokenFigures =>
+    [
+        new HoseLineDto(-1, null, []),
+        new HoseLineDto(1635, null, null),
+        new HoseLineDto(1635, null, [null, null]),
+        new HoseLineDto(1635, null, [new(HoseLineStationKind.Intake, null, 0, null), new(HoseLineStationKind.Outlet, "Wasserabgabe", 1635, null)]),
+        new HoseLineDto(1635, 1e300, [new(HoseLineStationKind.Intake, "Wasserentnahme", 0, null), new(HoseLineStationKind.Outlet, "Wasserabgabe", 1635, null)]),
+    ];
+
+    [Theory]
+    [MemberData(nameof(BrokenFigures))]
+    public void A_peer_s_made_up_figures_are_refused_and_a_host_s_are_left_out(HoseLineDto figures)
+    {
+        var (incident, clock) = NewIncident();
+        Assert.Throws<ArgumentException>(() => ApplyOverWire(Schlauchstrecke(figures), incident, clock));
+        Assert.Empty(incident.MapOverlays);
+        Assert.Empty(incident.Files);
+
+        ApplyOverWire(Schlauchstrecke(), incident, clock);
+        var snapshot = SnapshotMapper.ToSnapshot(incident);
+        var copy = SnapshotMapper.FromSnapshot(snapshot with { MapOverlays = [snapshot.MapOverlays![0] with { HoseLine = figures }] });
+
+        Assert.Null(Assert.Single(copy.MapOverlays).HoseLine);
+    }
+
     private static (Incident Incident, FixedClock Clock) NewIncident()
     {
         var clock = new FixedClock();

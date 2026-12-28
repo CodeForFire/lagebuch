@@ -131,6 +131,7 @@ internal static class SchemaGuard
         new("map_overlays", "east", "REAL", false, null),
         new("map_overlays", "north", "REAL", false, null),
         new("map_overlays", "attribution", "TEXT", false, null),
+        new("map_overlays", "hose_line", "TEXT", false, null),
         new("map_signs", "is_suspected", "INTEGER", true, "0"),
         new("map_signs", "is_acute", "INTEGER", true, "0"),
         new("map_signs", "rotation", "INTEGER", true, "0"),

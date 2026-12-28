@@ -1,4 +1,5 @@
 using System.Globalization;
+using LageBuch.Domain.Map;
 using LageBuch.Domain.Tasks;
 using LageBuch.Domain.ValueObjects;
 
@@ -54,6 +55,43 @@ public static class Formatting
             < 0 => "−" + (-rounded).ToString(De) + " m",
             _ => "±0 m",
         };
+    }
+
+    /// <summary>A length in whole metres with grouping, "1.635 m", as FwAssist shows a Schlauchstrecke's.</summary>
+    public static string GroupedMetres(double metres) => Math.Round(metres).ToString("N0", De) + " m";
+
+    /// <summary>A height difference to a tenth of a metre, signed: "+12,5 m", "−3,0 m", "±0 m".</summary>
+    public static string PreciseHeightDifference(double metres)
+    {
+        var tenths = Math.Round(metres * 10);
+        var amount = (Math.Abs(tenths) / 10).ToString("0.0", De);
+        return tenths switch
+        {
+            > 0 => $"+{amount} m",
+            < 0 => $"−{amount} m",
+            _ => "±0 m",
+        };
+    }
+
+    /// <summary>
+    /// A Schlauchstrecke in one line, "1.635 m · +12,5 m · 3 Verstärkerpumpen", its parts joined by
+    /// <paramref name="separator"/>. What the recording lacks is left out.
+    /// </summary>
+    public static string HoseLineFigures(HoseLine line, string separator)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        var parts = new List<string> { GroupedMetres(line.LengthMetres) };
+        if (line.HeightDifferenceMetres is { } difference)
+        {
+            parts.Add(PreciseHeightDifference(difference));
+        }
+
+        if (line.PumpCount is > 0 and var pumps)
+        {
+            parts.Add(pumps == 1 ? "1 Verstärkerpumpe" : $"{Number(pumps)} Verstärkerpumpen");
+        }
+
+        return string.Join(separator, parts);
     }
 
     /// <summary>

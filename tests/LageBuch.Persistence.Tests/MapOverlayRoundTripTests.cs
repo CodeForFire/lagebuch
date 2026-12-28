@@ -128,6 +128,77 @@ public sealed class MapOverlayRoundTripTests : IDisposable
         Assert.Null(loaded.MapOverlays[^1].Bounds);
     }
 
+    [Fact]
+    public void A_Schlauchstrecke_keeps_its_figures_across_save_and_load()
+    {
+        var incident = IncidentWithEbenen();
+        AddSchlauchstrecke(incident);
+
+        IncidentRepository.Save(Path_, incident);
+        var loaded = IncidentRepository.Load(Path_);
+
+        Assert.NotNull(loaded.MapOverlays[^1].HoseLine);
+        Assert.Equal(incident.MapOverlays, loaded.MapOverlays);
+        Assert.All(loaded.MapOverlays.Take(2), o => Assert.Null(o.HoseLine));
+    }
+
+    [Fact]
+    public void An_Einsatz_from_before_V51_loads_its_Ebenen_without_figures()
+    {
+        IncidentRepository.Save(Path_, IncidentWithEbenen());
+        Tamper("ALTER TABLE map_overlays DROP COLUMN hose_line;");
+        Tamper("UPDATE schema_version SET version = 50;");
+
+        var loaded = IncidentRepository.Load(Path_);
+
+        Assert.Equal(2, loaded.MapOverlays.Count);
+        Assert.All(loaded.MapOverlays, o => Assert.Null(o.HoseLine));
+    }
+
+    [Theory]
+    [InlineData("'kein JSON'")]
+    [InlineData("'null'")]
+    [InlineData("'[]'")]
+    [InlineData("'{}'")]
+    [InlineData("'{\"LengthMetres\":-5,\"Stations\":[null,null]}'")]
+    [InlineData("printf('%.*c', 100000, '[')")]
+    public void Figures_a_hostile_file_made_up_cost_the_figures_not_the_Ebene(string value)
+    {
+        var incident = IncidentWithEbenen();
+        AddSchlauchstrecke(incident);
+        IncidentRepository.Save(Path_, incident);
+        Tamper($"UPDATE map_overlays SET hose_line = {value};");
+
+        var loaded = IncidentRepository.Load(Path_);
+
+        Assert.Equal(3, loaded.MapOverlays.Count);
+        Assert.All(loaded.MapOverlays, o => Assert.Null(o.HoseLine));
+    }
+
+    [Fact]
+    public void The_longest_figures_a_line_can_have_still_read_back()
+    {
+        var name = new string('ß', HoseLine.MaxNameLength);
+        var pumps = Enumerable.Range(1, HoseLine.MaxStations - 2).Select(i => new HoseLineStation(HoseLineStationKind.Pump, name, i + (1 / 3.0), -1234.56789012345));
+        var line = HoseLine.Create(999_999.123456789, -1234.56789012345, [new(HoseLineStationKind.Intake, name, 0, 1 / 3.0), .. pumps, new(HoseLineStationKind.Outlet, name, 999_999.123456789, 1 / 3.0)]);
+
+        Assert.Equal(line, HoseLineJson.Read(HoseLineJson.Write(line)));
+    }
+
+    private static void AddSchlauchstrecke(Incident incident) =>
+        incident.AddMapOverlay(
+            new FixedTestClock(),
+            new SessionOperator("Muster", "FFB 12/1"),
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            "strecke.gpx",
+            "application/gpx+xml",
+            18_000,
+            new MapOverlaySummary("Strecke Nord", 1, null, null, HoseLine: HoseLine.Create(
+                1634.6,
+                12.5,
+                [new(HoseLineStationKind.Intake, "Wasserentnahme", 0, 521), new(HoseLineStationKind.Pump, "Verstärkerpumpe 2", 449.04, null), new(HoseLineStationKind.Outlet, "Wasserabgabe", 1634.6, 533.5)])));
+
     private static void AddLuftbild(Incident incident)
     {
         var clock = new FixedTestClock();

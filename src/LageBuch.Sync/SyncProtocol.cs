@@ -290,15 +290,21 @@ public static class SyncProtocol
     /// its key and its name. A later release that only draws more signs changes nothing on the
     /// wire: a device shows a key it does not know by its name.
     /// </para>
+    /// <para>
+    /// 51: GPX Ebenen. An Ebene's file may be <c>application/gpx+xml</c>, and <c>addMapOverlay</c>
+    /// and the snapshot's <c>mapOverlays</c> carry an optional <c>hoseLine</c>, the figures of a
+    /// Schlauchstrecke. A host at 50 refuses that file type, and a peer at 50 would try to read the
+    /// file as GeoJSON, so the floor rises to 51.
+    /// </para>
     /// </summary>
-    public const int ProtocolVersion = 50;
+    public const int ProtocolVersion = 51;
 
     /// <summary>
     /// The oldest contract this build still speaks. A peer below it is refused with a message naming
     /// which end to update; a peer at or above it is served. See <see cref="ProtocolVersion"/> for
     /// when to raise this.
     /// </summary>
-    public const int MinimumProtocolVersion = 50;
+    public const int MinimumProtocolVersion = 51;
 
     /// <summary>
     /// What an absent or zero protocol number on the wire means: the contract as it stood at v0.6.1,
