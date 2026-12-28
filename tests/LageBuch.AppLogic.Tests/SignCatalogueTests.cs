@@ -49,6 +49,7 @@ public class SignCatalogueTests
     [InlineData("hagelnd", new[] { "wetter-hagelnd-schwach", "wetter-hagelnd-mittelstark", "wetter-hagelnd-stark", "wetter-hagelnd-extrem" })]
     [InlineData("gewittrig", new[] { "wetter-gewittrig-schwach", "wetter-gewittrig-mittelstark", "wetter-gewittrig-stark", "wetter-gewittrig-extrem" })]
     [InlineData("schneiend", new[] { "wetter-schneiend-schwach", "wetter-schneiend-mittelstark", "wetter-schneiend-stark", "wetter-schneiend-extrem" })]
+    [InlineData("LNA", new[] { "leitender-notarzt" })]
     [InlineData("gibtesnicht", new string[0])]
     public void The_search_reads_name_meaning_and_number_whatever_case_or_umlaut(string query, string[] keys)
     {
@@ -91,6 +92,27 @@ public class SignCatalogueTests
         Assert.Equal(
             expected,
             SignCatalogue.All.Where(s => s.Category == SignCategory.GefahrenUndSchaeden).Select(s => s.Reference).Distinct());
+    }
+
+    [Fact]
+    public void Fuehrung_has_its_general_signs_in_the_order_of_the_Empfehlungen()
+    {
+        // Left out: D.2.2, which would be a second kind of Bereitstellungsraum, and the examples of single
+        // organisations and districts, D.3.8 to D.4.5.
+        var expected = Enumerable.Range(1, 9).Select(n => $"D.1.{n}")
+            .Concat(["D.2.1", "D.2.3", "D.2.4", "D.2.5", "D.2.6", "D.2.7"])
+            .Concat(Enumerable.Range(1, 7).Select(n => $"D.3.{n}"));
+
+        Assert.Equal(expected, SignCatalogue.All.Where(s => s.Category == SignCategory.Fuehrung).Select(s => s.Reference));
+    }
+
+    [Fact]
+    public void A_Fuehrung_sign_is_found_by_the_abbreviation_drawn_on_it()
+    {
+        var labelled = SignCatalogue.All.Where(s => s.Category == SignCategory.Fuehrung)
+            .SelectMany(s => s.Parts.OfType<SignText>(), (s, text) => (Sign: s, text.Text));
+
+        Assert.All(labelled, l => Assert.Contains(l.Sign, SignCatalogue.Search(l.Text)));
     }
 
     [Fact]
