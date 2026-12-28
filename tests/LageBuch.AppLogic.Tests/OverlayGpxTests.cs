@@ -82,6 +82,61 @@ public class OverlayGpxTests
         Assert.Equal(9 * Thousandth, stations[2].DistanceMetres, tolerance: 5);
     }
 
+    // Pump 3 stands by the way out too, but the line has passed that spot before it reaches pump 2.
+    [Fact]
+    public void A_station_never_stands_on_a_stretch_the_line_has_already_passed()
+    {
+        var data = Parse(Gpx(
+            Wpt(0, 0, "Wasserentnahme") + Wpt(0, 0.008, "Verstärkerpumpe 2") + Wpt(0.0002, 0.002, "Verstärkerpumpe 3") + Wpt(0.0005, 0, "Wasserabgabe")
+            + Track("x", [(0, 0), (0, 0.01), (0.0005, 0.01), (0.0005, 0)])));
+
+        var stations = HoseOf(data).Stations;
+        Assert.Equal(8 * Thousandth, stations[1].DistanceMetres, tolerance: 0.1);
+        Assert.Equal(18.5 * Thousandth, stations[2].DistanceMetres, tolerance: 0.1);
+    }
+
+    [Fact]
+    public void A_station_stays_on_the_first_pass_when_a_separate_later_one_is_slightly_nearer()
+    {
+        var data = Parse(Gpx(
+            Wpt(0, 0, "Wasserentnahme") + Wpt(0.000015, 0.002, "Verstärkerpumpe 2") + Wpt(0.00002, 0.0005, "Wasserabgabe")
+            + Track("x", [(0, 0), (0, 0.005), (0.00002, 0.005), (0.00002, 0.0005)])));
+
+        Assert.Equal(2 * Thousandth, HoseOf(data).Stations[1].DistanceMetres, tolerance: 0.1);
+    }
+
+    // Standing still, a recorder writes the same spot twice.
+    [Fact]
+    public void A_spot_recorded_twice_does_not_stop_the_search_short_of_the_station()
+    {
+        var data = Parse(Gpx(
+            Wpt(0, 0, "Wasserentnahme") + Wpt(0.0004, 0.002, "Verstärkerpumpe 2") + Wpt(0, 0.01, "Wasserabgabe")
+            + Track("x", [(0, 0), (0, 0.0019), (0, 0.0019), (0, 0.01)])));
+
+        Assert.Equal(2 * Thousandth, HoseOf(data).Stations[1].DistanceMetres, tolerance: 0.1);
+    }
+
+    [Fact]
+    public void Pumps_listed_from_the_Entnahme_keep_their_order_on_a_line_driven_from_the_Abgabe()
+    {
+        var data = Parse(Gpx(
+            Wpt(0, 0, "Wasserentnahme") + Wpt(0, 0.0035, "Verstärkerpumpe 2") + Wpt(0, 0.007, "Verstärkerpumpe 3") + Wpt(0, 0.01, "Wasserabgabe")
+            + Track("x", [(0, 0.01), (0, 0.005), (0, 0)])));
+
+        var stations = HoseOf(data).Stations;
+        Assert.Equal(["Wasserentnahme", "Verstärkerpumpe 2", "Verstärkerpumpe 3", "Wasserabgabe"], stations.Select(s => s.Name));
+        Assert.Equal(3.5 * Thousandth, stations[1].DistanceMetres, tolerance: 0.1);
+    }
+
+    [Fact]
+    public void A_name_written_in_several_pieces_is_read_whole()
+    {
+        var data = Parse(HoseLine("AB<![CDATA[CD]]><!-- x -->EF").Replace("Wasserentnahme", "Wasser<![CDATA[entnahme]]>", StringComparison.Ordinal));
+
+        Assert.Equal("ABCDEF", data.Name);
+        Assert.Equal("Wasserentnahme", HoseOf(data).Stations[0].Name);
+    }
+
     [Fact]
     public void Without_heights_there_is_no_height_difference()
     {

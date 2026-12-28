@@ -90,6 +90,28 @@ public sealed class LagekarteGpxRenderTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void At_the_edge_of_the_map_a_flag_goes_to_the_side_where_it_can_be_read()
+    {
+        var pump = Shapes().Single(s => s.Station?.Kind == HoseLineStationKind.Pump);
+        var at = MapDrawing.ToScreen(Middle, 16, MapSize, Middle);
+
+        // Just wide enough that the pump, in the middle, stands ten pixels from the right edge.
+        var center = MapDrawing.ToGeo(Middle, 16, MapSize, at - new Point((MapSize.Width / 2) - 10, 0));
+        var marker = Assert.Single(HoseLineMarkers.LayOut([pump], center, 16, MapSize, 0));
+
+        Assert.True(new Rect(MapSize).Contains(Assert.NotNull(marker.Flag)));
+        Assert.Null(Assert.Single(HoseLineMarkers.LayOut([pump], Middle, 16, new Size(30, 30), 0)).Flag);
+    }
+
+    [AvaloniaFact]
+    public void The_room_kept_for_the_Entnahme_holds_the_tip_of_its_drop()
+    {
+        var intake = Assert.Single(HoseLineMarkers.LayOut([Shapes().Single(s => s.Station?.Kind == HoseLineStationKind.Intake)], new GeoPoint(48.1770, 11.2600), 16, new Size(60, 60), 0));
+
+        Assert.True(intake.Bounds.Contains(intake.At - new Point(0, 18)));
+    }
+
+    [AvaloniaFact]
     public async Task An_imported_Schlauchstrecke_stands_on_the_map_with_its_stations_and_figures()
     {
         var (window, view, vm) = await ShowAsync();

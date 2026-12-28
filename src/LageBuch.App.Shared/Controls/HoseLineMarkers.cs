@@ -18,8 +18,9 @@ namespace LageBuch.App.Shared.Controls;
 /// </summary>
 public static class HoseLineMarkers
 {
-    /// <summary>How far a symbol reaches from its spot, its contour included.</summary>
-    public const double Reach = 12;
+    // How far a symbol reaches from its spot, its contour included: the tip of the drop stands higher.
+    private const double Reach = 12;
+    private const double DropReach = 18;
 
     private const double Radius = 10;
     private const double FlagGap = 3;
@@ -58,14 +59,14 @@ public static class HoseLineMarkers
 
     /// <summary>
     /// The stations among the <paramref name="shapes"/> that lie on the screen. A flag goes to the
-    /// right of its symbol, else to the left, above or below, wherever it covers no symbol and no
-    /// other flag; where none of the four is free, zoomed far out, the symbol stands alone. A side
+    /// right of its symbol, else to the left, above or below, wherever it is whole on the screen and
+    /// covers no symbol and no other flag; where none of the four is free, the symbol stands alone. A side
     /// that covers none of <paramref name="hydrants"/>, the water points' signs, is taken first.
     /// </summary>
     public static IReadOnlyList<HoseLineMarker> LayOut(IReadOnlyList<OverlayShape> shapes, GeoPoint center, int zoom, Size size, double rotation, IReadOnlyList<Rect>? hydrants = null)
     {
         ArgumentNullException.ThrowIfNull(shapes);
-        var screen = new Rect(size).Inflate(Reach);
+        var screen = new Rect(size);
         var stations = new List<(OverlayStation Station, Point At)>();
         foreach (var shape in shapes)
         {
@@ -75,19 +76,19 @@ public static class HoseLineMarkers
             }
 
             var at = MapDrawing.ToScreen(center, zoom, size, shape.Parts[0][0], rotation);
-            if (screen.Contains(at))
+            if (screen.Intersects(Around(station.Kind, at)))
             {
                 stations.Add((station, at));
             }
         }
 
-        var taken = stations.Select(s => Around(s.At)).ToList();
+        var taken = stations.Select(s => Around(s.Station.Kind, s.At)).ToList();
         var markers = new List<HoseLineMarker>();
         foreach (var (station, at) in stations)
         {
             var text = Text(FlagText(station), 12);
             var flag = FlagPlaces(at, new Size(text.Width + (2 * FlagPadding), text.Height + 4))
-                .Where(place => !taken.Any(t => t.Intersects(place)))
+                .Where(place => screen.Contains(place) && !taken.Any(t => t.Intersects(place)))
                 .OrderBy(place => hydrants?.Any(h => h.Intersects(place)) == true)
                 .Select(place => (Rect?)place)
                 .FirstOrDefault();
@@ -158,14 +159,18 @@ public static class HoseLineMarkers
         _ => Formatting.GroupedMetres(station.DistanceMetres),
     };
 
-    internal static Rect Around(Point at) => new(at.X - Reach, at.Y - Reach, 2 * Reach, 2 * Reach);
+    internal static Rect Around(HoseLineStationKind kind, Point at)
+    {
+        var above = kind == HoseLineStationKind.Intake ? DropReach : Reach;
+        return new Rect(at.X - Reach, at.Y - above, 2 * Reach, above + Reach);
+    }
 
     private static Rect[] FlagPlaces(Point at, Size flag)
     {
         const double away = Reach + FlagGap;
 
         // Above clears the tip of the drop, which stands higher than the other symbols reach.
-        const double above = away + 6;
+        const double above = DropReach + FlagGap;
         return
         [
             new Rect(new Point(at.X + away, at.Y - (flag.Height / 2)), flag),
@@ -185,5 +190,5 @@ public static class HoseLineMarkers
 public sealed record HoseLineMarker(OverlayStation Station, Point At, Rect? Flag, FormattedText Text)
 {
     /// <summary>What a street's name keeps clear of.</summary>
-    public Rect Bounds => Flag is { } flag ? HoseLineMarkers.Around(At).Union(flag) : HoseLineMarkers.Around(At);
+    public Rect Bounds => Flag is { } flag ? HoseLineMarkers.Around(Station.Kind, At).Union(flag) : HoseLineMarkers.Around(Station.Kind, At);
 }

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Text;
 using System.Xml;
 using LageBuch.Domain.Files;
 using LageBuch.Domain.Map;
@@ -90,16 +91,16 @@ public static class OverlayGpx
         return 2 * EarthRadius * Math.Asin(Math.Min(1, Math.Sqrt(h)));
     }
 
-    // How far p lies from the piece a-b, and where along it (0 to 1) the nearest spot is. On a plane
-    // laid at p: a piece of a recorded track is metres long, so the globe's curve does not show.
-    private static (double Offset, double Along) Project(GeoPoint p, GeoPoint a, GeoPoint b)
+    // How far p lies from the piece a-b, and where along it (`start` to 1) the nearest spot is. On a
+    // plane laid at p: a piece of a recorded track is metres long, so the globe's curve does not show.
+    private static (double Offset, double Along) Project(GeoPoint p, GeoPoint a, GeoPoint b, double start)
     {
         var perLat = double.DegreesToRadians(1) * EarthRadius;
         var perLon = perLat * Math.Cos(double.DegreesToRadians(p.Latitude));
         var (ax, ay) = ((a.Longitude - p.Longitude) * perLon, (a.Latitude - p.Latitude) * perLat);
         var (dx, dy) = ((b.Longitude - a.Longitude) * perLon, (b.Latitude - a.Latitude) * perLat);
         var square = (dx * dx) + (dy * dy);
-        var along = square > 0 ? Math.Clamp(-((ax * dx) + (ay * dy)) / square, 0, 1) : 0;
+        var along = square > 0 ? Math.Clamp(-((ax * dx) + (ay * dy)) / square, start, 1) : start;
         var (x, y) = (ax + (along * dx), ay + (along * dy));
         return (Math.Sqrt((x * x) + (y * y)), along);
     }
@@ -108,7 +109,7 @@ public static class OverlayGpx
     // that comes about as near as any later one. Null when no pass comes near enough.
     private static double? Locate(GeoPoint station, List<Fix> line, double[] distances, double from)
     {
-        var passes = new List<(double Offset, double At)>();
+        var passes = new List<(int Piece, double Offset, double At)>();
         for (var i = 1; i < line.Count; i++)
         {
             if (distances[i] < from)
@@ -116,11 +117,13 @@ public static class OverlayGpx
                 continue;
             }
 
-            var (offset, along) = Project(station, line[i - 1].Point, line[i].Point);
-            var at = distances[i - 1] + (along * (distances[i] - distances[i - 1]));
+            // Of the piece that holds `from`, only the rest is still ahead.
+            var length = distances[i] - distances[i - 1];
+            var start = from > distances[i - 1] ? Math.Min(1, (from - distances[i - 1]) / length) : 0;
+            var (offset, along) = Project(station, line[i - 1].Point, line[i].Point, start);
             if (offset <= MaxStationOffset)
             {
-                passes.Add((offset, Math.Clamp(at, from, distances[^1])));
+                passes.Add((i, offset, Math.Clamp(distances[i - 1] + (along * length), from, distances[^1])));
             }
         }
 
@@ -131,7 +134,9 @@ public static class OverlayGpx
 
         var limit = passes.Min(p => p.Offset) + PassTolerance;
         var best = passes.FindIndex(p => p.Offset <= limit);
-        while (best + 1 < passes.Count && passes[best + 1].Offset < passes[best].Offset)
+
+        // On to the nearest spot of this pass, across a spot recorded twice, but never over to another pass.
+        while (best + 1 < passes.Count && passes[best + 1].Piece == passes[best].Piece + 1 && passes[best + 1].Offset <= passes[best].Offset)
         {
             best++;
         }
@@ -175,6 +180,9 @@ public static class OverlayGpx
             // The open elements by depth, the root at 0. Only an element whose whole path is known
             // counts, so nothing inside an <extensions> is ever mistaken for a point.
             var path = new string[MaxDepth + 1];
+
+            // An element's text can come in several pieces, around a comment or a CDATA section.
+            var text = new StringBuilder();
             while (reader.Read())
             {
                 if (reader.Depth > MaxDepth)
@@ -184,15 +192,21 @@ public static class OverlayGpx
 
                 if (reader.NodeType == XmlNodeType.Element)
                 {
+                    text.Clear();
                     path[reader.Depth] = reader.LocalName;
                     if (Open(reader, string.Join('/', path, 0, reader.Depth + 1)) is { } error)
                     {
                         return error;
                     }
                 }
-                else if (reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA)
+                else if (reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace)
                 {
-                    Text(string.Join('/', path, 0, reader.Depth), reader.Value);
+                    text.Append(reader.Value);
+                }
+                else if (reader.NodeType == XmlNodeType.EndElement)
+                {
+                    Text(string.Join('/', path, 0, reader.Depth + 1), text.ToString());
+                    text.Clear();
                 }
             }
 
@@ -310,6 +324,12 @@ public static class OverlayGpx
             if (Metres(intake.Fix.Point, line[^1].Point) < Metres(intake.Fix.Point, line[0].Point))
             {
                 line.Reverse();
+            }
+
+            // The pumps are listed from one end to the other, whichever way the line was driven: the
+            // end that is listed first says from which.
+            if (_waypoints.IndexOf(outlets[0]) < _waypoints.IndexOf(intake))
+            {
                 pumps.Reverse();
             }
 
