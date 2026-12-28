@@ -164,6 +164,14 @@ public sealed class MapSignRenderTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_road_sign_is_drawn_turned_with_the_map_and_a_danger_sign_upright()
+    {
+        Assert.NotEqual(Pixels("einbahnstrasse", 0, 0), Pixels("einbahnstrasse", 0, 45));
+        Assert.Equal(Pixels("einbahnstrasse", 45, 0), Pixels("einbahnstrasse", 0, 45));
+        Assert.Equal(Pixels("gefahr", 0, 0), Pixels("gefahr", 0, 45));
+    }
+
+    [AvaloniaFact]
     public void The_sign_for_a_Bereitstellungsraum_asks_which_one()
     {
         var (window, view, vm, session) = Show();
@@ -257,6 +265,22 @@ public sealed class MapSignRenderTests : IDisposable
 
     private static Point Middle(LagekarteView view, MapSignControl sign) =>
         sign.TranslatePoint(new Point(sign.Bounds.Width / 2, sign.Bounds.Height / 2), view) ?? default;
+
+    private static byte[] Pixels(string key, double rotation, double mapRotation)
+    {
+        const int size = 128;
+        var sign = new MapSignControl { Definition = SignCatalogue.Find(key), SymbolSize = size, Rotation = rotation, MapRotation = mapRotation };
+        var window = new Window { Content = sign, Background = Brushes.Gray, Width = size, Height = size };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame.");
+        using var buffer = frame.Lock();
+        var pixels = new byte[buffer.RowBytes * buffer.Size.Height];
+        Marshal.Copy(buffer.Address, pixels, 0, pixels.Length);
+        window.Close();
+        return pixels;
+    }
 
     private static string Shots()
     {
