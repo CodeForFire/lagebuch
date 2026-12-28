@@ -32,7 +32,8 @@ public static class MapDrawing
     /// <paramref name="flowPath"/> over the Kartenebenen. All of it but the terrain, the
     /// Kartenebenen and the Fließweg in the colours of the cache's <see cref="MapTileCache.Style"/>.
     /// The <paramref name="rasters"/>, the pictures of the Luftbild Ebenen, lie on the tiles and
-    /// under the terrain, in their own colours by day and by night.
+    /// under the terrain, in their own colours by day and by night. The stations of a Schlauchstrecke
+    /// among the Kartenebenen stand on top of everything, and names keep clear of them.
     /// </summary>
     public static void Draw(DrawingContext context, MapTileCache tiles, GeoPoint center, int zoom, Size size, double rotation = 0, IReadOnlyList<WaterPoint>? waterPoints = null, WaterPoint? selected = null, TerrainTileCache? terrain = null, IReadOnlyList<OverlayShape>? overlays = null, IReadOnlyList<GeoPoint>? flowPath = null, IReadOnlyList<(Bitmap Image, GeoBox Bounds)>? rasters = null)
     {
@@ -47,6 +48,7 @@ public static class MapDrawing
         var style = tiles.Style;
         context.FillRectangle(style.Background, new Rect(size));
         var marks = waterPoints is null ? [] : WaterPointMarkers.LayOut(waterPoints, center, zoom, size, selected, rotation);
+        IReadOnlyList<HoseLineMarker> stations = overlays is null ? [] : HoseLineMarkers.LayOut(overlays, center, zoom, size, rotation, [.. marks.Select(m => m.Bounds)]);
         var labels = new List<(MapLabel Label, Point At)>();
         var turn = Turn(size, rotation);
         IReadOnlyList<IMapTileSource> layers = tiles.Source switch
@@ -91,7 +93,7 @@ public static class MapDrawing
         {
             // The names of every vector tile, over all tiles and unclipped, so none is cut at a tile's
             // edge. Only a water point's flag keeps names away: a bare disc is drawn over the name.
-            var reserved = marks.Where(m => m.HasText).Select(m => m.Bounds).ToList();
+            var reserved = marks.Where(m => m.HasText).Select(m => m.Bounds).Concat(stations.Select(s => s.Bounds)).ToList();
             foreach (var (label, placement) in PlaceLabels(labels, size, rotation, reserved))
             {
                 using (context.PushTransform(placement))
@@ -109,6 +111,11 @@ public static class MapDrawing
         foreach (var mark in marks)
         {
             WaterPointMarkers.Draw(context, mark, style.SelectedRing);
+        }
+
+        foreach (var station in stations)
+        {
+            HoseLineMarkers.Draw(context, station);
         }
     }
 
@@ -369,7 +376,8 @@ public static class MapDrawing
 
         foreach (var shape in shapes)
         {
-            if (!shape.Bounds.Intersects(view))
+            // A station of a Schlauchstrecke is drawn over the names, by HoseLineMarkers.
+            if (shape.Station is not null || !shape.Bounds.Intersects(view))
             {
                 continue;
             }
@@ -409,6 +417,13 @@ public static class MapDrawing
 
                     path.EndFigure(isClosed: area);
                 }
+            }
+
+            if (shape.IsHoseLine)
+            {
+                context.DrawGeometry(null, HoseLineMarkers.Casing, geometry);
+                context.DrawGeometry(null, HoseLineMarkers.Dashes(shape.Style), geometry);
+                continue;
             }
 
             context.DrawGeometry(area ? fill : null, stroke, geometry);
