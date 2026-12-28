@@ -12,7 +12,7 @@ public class SignPickerViewModelTests
 
         Assert.Equal(SignCatalogue.All.Count, vm.Signs.Count);
         Assert.Equal("Alle", vm.Heading);
-        Assert.Equal(["Favoriten", "Alle", "Grundzeichen", "Gefahren und Schäden", "Führung", "Sanität und Betreuung", "Deichverteidigung", "Vegetationsbrand"], vm.Categories.Select(c => c.Label));
+        Assert.Equal(["Favoriten", "Alle", "Grundzeichen", "Gefahren und Schäden", "Führung", "Sanität und Betreuung", "Bauwerksschäden", "Deichverteidigung", "Vegetationsbrand"], vm.Categories.Select(c => c.Label));
         Assert.Equal(SignCatalogue.All.Count, vm.Categories.Where(c => c.Category is not null).Sum(c => c.Count));
         Assert.Null(vm.EmptyHint);
     }

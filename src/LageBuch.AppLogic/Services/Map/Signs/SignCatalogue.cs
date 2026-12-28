@@ -34,6 +34,8 @@ public static class SignCatalogue
 
         .. SanitaetSigns.All,
 
+        .. BauwerkSigns.All,
+
         .. DeichSigns.All,
 
         .. VegetationsbrandSigns.All,
@@ -92,6 +94,7 @@ public static class SignCatalogue
         SignCategory.GefahrenUndSchaeden => "Gefahren und Schäden",
         SignCategory.Fuehrung => "Führung",
         SignCategory.SanitaetUndBetreuung => "Sanität und Betreuung",
+        SignCategory.Bauwerksschaeden => "Bauwerksschäden",
         SignCategory.Deichverteidigung => "Deichverteidigung",
         SignCategory.Vegetationsbrand => "Vegetationsbrand",
         _ => throw new ArgumentOutOfRangeException(nameof(category), category, "Unknown category."),
