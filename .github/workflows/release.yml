@@ -465,8 +465,10 @@ jobs:
             auflösen (nach einem \`dpkg -i\` hilft \`sudo apt-get -f install\`).
           - **Android**: aktiviere einmalig *Installation aus unbekannten Quellen* für den
             Browser/Dateimanager, mit dem die APK geöffnet wird.
-          - **macOS**: Rechtsklick auf Lagebuch.app → *Öffnen* (einmalig bestätigen),
-            oder \`xattr -dr com.apple.quarantine /Applications/Lagebuch.app\`.
+          - **macOS**: ab macOS 15 Lagebuch.app einmal starten, dann in den Systemeinstellungen
+            unter *Datenschutz & Sicherheit* auf *Dennoch öffnen* klicken; bis macOS 14
+            Rechtsklick auf Lagebuch.app → *Öffnen*. Oder im Terminal:
+            \`xattr -dr com.apple.quarantine /Applications/Lagebuch.app\`.
           EOF
       # `gh release create` could do this too (zizmor's superfluous-actions); swapping a working
       # release step is a change of its own, tested on a tag.
