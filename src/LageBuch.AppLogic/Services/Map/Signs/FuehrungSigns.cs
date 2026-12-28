@@ -125,7 +125,7 @@ internal static class FuehrungSigns
         Sign(
             "leitstelle",
             "Leitstelle",
-            null,
+            "LtS",
             "D.2.5",
             Roof,
             RoofedPlace,
@@ -150,7 +150,7 @@ internal static class FuehrungSigns
         Sign(
             "leiter-technische-einsatzleitung",
             "Leiter der Technischen Einsatzleitung",
-            null,
+            "TEL",
             "D.3.1",
             TwoStars,
             LoweredLeader,

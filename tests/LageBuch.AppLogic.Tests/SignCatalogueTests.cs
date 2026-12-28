@@ -107,6 +107,15 @@ public class SignCatalogueTests
     }
 
     [Fact]
+    public void A_Fuehrung_sign_is_found_by_the_abbreviation_drawn_on_it()
+    {
+        var labelled = SignCatalogue.All.Where(s => s.Category == SignCategory.Fuehrung)
+            .SelectMany(s => s.Parts.OfType<SignText>(), (s, text) => (Sign: s, text.Text));
+
+        Assert.All(labelled, l => Assert.Contains(l.Sign, SignCatalogue.Search(l.Text)));
+    }
+
+    [Fact]
     public void Every_group_has_a_label()
     {
         Assert.All(Enum.GetValues<SignCategory>(), c => Assert.NotEmpty(SignCatalogue.Label(c)));
