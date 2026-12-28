@@ -44,6 +44,9 @@ jobs:
             solution: LageBuch.Desktop.slnf
             android: false
     runs-on: ${{ matrix.os }}
+    # Usually done within 15 minutes. When the Linux runner died in the middle of the tests, GitHub
+    # took 56 minutes to notice.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -127,7 +130,20 @@ jobs:
         run: dotnet build ${{ matrix.solution }} --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test ${{ matrix.solution }} --configuration Release --no-build --verbosity normal
+        # bash on Windows too: one script for both, whose last command decides the step.
+        shell: bash
+        run: |
+          # The Linux runner has died in this step without a word, and too little memory is one
+          # possible cause: note what is left and which test projects hold the most.
+          if [ "$RUNNER_OS" = Linux ]; then
+            while sleep 15 > /dev/null 2>&1; do
+              left=$(free -m | awk '/^Mem:/ { m = $7 } /^Swap:/ { s = $3 } END { printf "%d MB available, %d MB swap used", m, s }')
+              most=$(ps -eo rss=,args= --sort=-rss | awk 'match($0, /LageBuch\.[A-Za-z.]*Tests/) && n < 3 { printf ", %s %d MB", substr($0, RSTART, RLENGTH), $1 / 1024; n++ }')
+              echo "[memory] $left$most"
+            done &
+            trap 'kill $! || true' EXIT
+          fi
+          dotnet test ${{ matrix.solution }} --configuration Release --no-build --verbosity normal
 
   # The files listed in brand.json are copies from CodeForFire/brand. This fails if
   # somebody edited one here; AGENTS.md, "Brand files", says how to change them.
