@@ -41,7 +41,7 @@ public sealed class MapSignControl : Control
     public static readonly StyledProperty<double> RotationProperty =
         AvaloniaProperty.Register<MapSignControl, double>(nameof(Rotation));
 
-    /// <summary>The map's turn. Only a sign that follows a road turns with it; the others stay upright.</summary>
+    /// <summary>The map's turn. Only a sign that can be turned itself turns with it; the others stay upright.</summary>
     public static readonly StyledProperty<double> MapRotationProperty =
         AvaloniaProperty.Register<MapSignControl, double>(nameof(MapRotation));
 
@@ -58,6 +58,7 @@ public sealed class MapSignControl : Control
     private static readonly ImmutableSolidColorBrush Red = new(Color.FromRgb(0xF0, 0x10, 0x10));
     private static readonly ImmutableSolidColorBrush Blue = new(Color.FromRgb(0x1F, 0x55, 0xE6));
     private static readonly ImmutableSolidColorBrush Yellow = new(Color.FromRgb(0xFF, 0xFF, 0x00));
+    private static readonly ImmutableSolidColorBrush Green = new(Color.FromRgb(0x18, 0xA0, 0x20));
     private static readonly IPen PlateOutline = new ImmutablePen(Brushes.Black, 1);
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("de-DE");
 
@@ -181,6 +182,16 @@ public sealed class MapSignControl : Control
                 context.DrawGeometry(null, Pen(SignInk.White, line + (2 * Halo)), Parsed(shape.Path));
             }
 
+            // A letter beside the shape, such as a person's "B", needs the rim as much as a line does.
+            foreach (var text in sign.Parts.OfType<SignText>())
+            {
+                var letters = Letters(text);
+                if (letters.BuildGeometry(Place(text, letters)) is { } outline)
+                {
+                    context.DrawGeometry(null, Pen(SignInk.White, 2 * Halo), outline);
+                }
+            }
+
             foreach (var part in sign.Parts)
             {
                 switch (part)
@@ -192,8 +203,8 @@ public sealed class MapSignControl : Control
                             Parsed(shape.Path));
                         break;
                     case SignText text:
-                        var formatted = new FormattedText(text.Text, Culture, FlowDirection.LeftToRight, Bold, text.Size, Brush(text.Ink));
-                        context.DrawText(formatted, new Point(text.CenterX - (formatted.Width / 2), text.CenterY - (formatted.Height / 2)));
+                        var letters = Letters(text);
+                        context.DrawText(letters, Place(text, letters));
                         break;
                     default:
                         throw new NotSupportedException($"Unknown part {part.GetType().Name}.");
@@ -201,6 +212,12 @@ public sealed class MapSignControl : Control
             }
         }
     }
+
+    private static FormattedText Letters(SignText text) =>
+        new(text.Text, Culture, FlowDirection.LeftToRight, Bold, text.Size, Brush(text.Ink));
+
+    private static Point Place(SignText text, FormattedText letters) =>
+        new(text.CenterX - (letters.Width / 2), text.CenterY - (letters.Height / 2));
 
     private static Geometry Parsed(string path) => Geometries.GetOrAdd(path, StreamGeometry.Parse);
 
@@ -214,6 +231,7 @@ public sealed class MapSignControl : Control
         SignInk.Red => Red,
         SignInk.Blue => Blue,
         SignInk.Yellow => Yellow,
+        SignInk.Green => Green,
         _ => null,
     };
 

@@ -37,6 +37,18 @@ public class SignCatalogueTests
     [InlineData("MINERALOL", new[] { "gefahr-mineraloel" })]
     [InlineData("einsatzkräfte befahrbar", new[] { "gesperrt", "nicht-befahrbar" })]
     [InlineData("5.8.9.2", new[] { "einbahnstrasse" })]
+    [InlineData("5.8.6", new[] { "tier-verletzt", "tier-kontaminiert", "tier-tot" })]
+    [InlineData("sichtungskategorie", new[] { "person-verletzt-sk-1", "person-verletzt-sk-2", "person-verletzt-sk-3", "person-verletzt-sk-4" })]
+    [InlineData("bedeckungsgrad", new[]
+    {
+        "wetter-bedeckungsgrad-0", "wetter-bedeckungsgrad-1", "wetter-bedeckungsgrad-2",
+        "wetter-bedeckungsgrad-3", "wetter-bedeckungsgrad-4", "wetter-bedeckungsgrad-5",
+        "wetter-bedeckungsgrad-6", "wetter-bedeckungsgrad-7", "wetter-bedeckungsgrad-8",
+    })]
+    [InlineData("regnerisch", new[] { "wetter-regnerisch-schwach", "wetter-regnerisch-mittelstark", "wetter-regnerisch-stark", "wetter-regnerisch-extrem" })]
+    [InlineData("hagelnd", new[] { "wetter-hagelnd-schwach", "wetter-hagelnd-mittelstark", "wetter-hagelnd-stark", "wetter-hagelnd-extrem" })]
+    [InlineData("gewittrig", new[] { "wetter-gewittrig-schwach", "wetter-gewittrig-mittelstark", "wetter-gewittrig-stark", "wetter-gewittrig-extrem" })]
+    [InlineData("schneiend", new[] { "wetter-schneiend-schwach", "wetter-schneiend-mittelstark", "wetter-schneiend-stark", "wetter-schneiend-extrem" })]
     [InlineData("gibtesnicht", new string[0])]
     public void The_search_reads_name_meaning_and_number_whatever_case_or_umlaut(string query, string[] keys)
     {
@@ -52,11 +64,33 @@ public class SignCatalogueTests
     }
 
     [Fact]
-    public void Only_the_signs_for_Zu_und_Abwege_can_be_turned()
+    public void Only_the_signs_that_point_somewhere_or_follow_a_road_can_be_turned()
     {
         Assert.Equal(
-            ["gesperrt", "einbahnstrasse", "schwierig-befahrbar", "nicht-befahrbar"],
+            [
+                "einsatztaktik-retten",
+                "einsatztaktik-angreifen",
+                "einsatztaktik-verteidigen",
+                "einsatztaktik-rueckzug",
+                "wetter-windig",
+                "gesperrt",
+                "einbahnstrasse",
+                "schwierig-befahrbar",
+                "nicht-befahrbar",
+            ],
             SignCatalogue.All.Where(s => s.IsRotatable).Select(s => s.Key));
+    }
+
+    [Fact]
+    public void Chapter_5_8_is_complete_and_in_the_order_of_the_Empfehlungen()
+    {
+        int[] signsPerSection = [14, 4, 3, 3, 3, 3, 10, 17, 4];
+        var expected = signsPerSection.SelectMany((count, i) => Enumerable.Range(1, count).Select(n => $"5.8.{i + 1}.{n}"));
+
+        // The Sichtungskategorien share a number, and so do the steps of the weather.
+        Assert.Equal(
+            expected,
+            SignCatalogue.All.Where(s => s.Category == SignCategory.GefahrenUndSchaeden).Select(s => s.Reference).Distinct());
     }
 
     [Fact]

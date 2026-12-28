@@ -35,7 +35,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     /// <summary>The most address hits listed; a longer list is a query that needs another word.</summary>
     public const int MaxAddressHits = 20;
 
-    /// <summary>How far one tap turns a sign that follows a road.</summary>
+    /// <summary>How far one tap turns a sign that follows a road or points somewhere.</summary>
     public const int SignTurnDegrees = 15;
 
     private const double MarkerTapSlop = 6;

@@ -10,4 +10,5 @@ public enum SignInk
     Red,
     Blue,
     Yellow,
+    Green,
 }
