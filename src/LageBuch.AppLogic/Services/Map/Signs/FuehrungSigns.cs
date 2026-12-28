@@ -17,11 +17,11 @@ internal static class FuehrungSigns
     private static readonly SignShape TwoStars = new(
         "M85,18 v28 M73,25 l24,14 M73,39 l24,-14 M171,18 v28 M159,25 l24,14 M159,39 l24,-14", SignInk.Black, Thickness: 7);
 
-    private static readonly SignShape Place = new("M20,128 A108,108 0 1 1 236,128 A108,108 0 1 1 20,128 Z", SignInk.Black, SignInk.Yellow);
+    internal static readonly SignShape Place = new("M20,128 A108,108 0 1 1 236,128 A108,108 0 1 1 20,128 Z", SignInk.Black, SignInk.Yellow);
 
     // A place under a roof is there to stay. It stands lower and is a little smaller.
-    private static readonly SignShape Roof = new("M23,93 L128,12 L233,93", SignInk.Black);
-    private static readonly SignShape RoofedPlace = new("M31,150 A97,97 0 1 1 225,150 A97,97 0 1 1 31,150 Z", SignInk.Black, SignInk.Yellow);
+    internal static readonly SignShape Roof = new("M23,93 L128,12 L233,93", SignInk.Black);
+    internal static readonly SignShape RoofedPlace = new("M31,150 A97,97 0 1 1 225,150 A97,97 0 1 1 31,150 Z", SignInk.Black, SignInk.Yellow);
 
     // Someone who leads is a diamond with a black tip, lower and smaller where a rank stands above it.
     private static readonly SignShape Leader = new("M128,20 L236,128 L128,236 L20,128 Z", SignInk.Black, SignInk.Yellow);

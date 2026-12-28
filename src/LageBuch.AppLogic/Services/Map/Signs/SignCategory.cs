@@ -9,4 +9,5 @@ public enum SignCategory
     Grundzeichen,
     GefahrenUndSchaeden,
     Fuehrung,
+    SanitaetUndBetreuung,
 }
