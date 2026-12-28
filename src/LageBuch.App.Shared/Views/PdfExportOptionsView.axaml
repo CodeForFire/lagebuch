@@ -20,36 +20,43 @@
       <DockPanel>
         <Border DockPanel.Dock="Top" Height="4" Background="{DynamicResource SignalGradientBrush}"
                 CornerRadius="12,12,0,0" />
-        <StackPanel Margin="26,22,26,24" Spacing="10" IsEnabled="{Binding !IsBusy}">
-          <TextBlock Text="PDF exportieren" Classes="display" FontSize="{DynamicResource FontSizeDisplay}" />
-          <TextBlock Text="Welche Abschnitte sollen enthalten sein?" Classes="secondary" TextWrapping="Wrap" />
-          <ItemsControl ItemsSource="{Binding Items}" Margin="0,4,0,0">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:PdfSectionOptionViewModel">
-                <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Label}" Margin="0,0,0,7" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <Border x:Name="BusyBanner" Background="{DynamicResource SurfaceBrush}"
-                  BorderBrush="{DynamicResource IncomingBrush}" BorderThickness="1"
-                  CornerRadius="{StaticResource RadiusSm}" Padding="10,8" Margin="0,8,0,0"
-                  IsVisible="{Binding IsBusy}">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <TextBlock Text="⏳" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" />
-              <TextBlock Text="PDF wird erstellt…" VerticalAlignment="Center" Classes="secondary" />
-            </StackPanel>
-          </Border>
-          <!-- #412: no field to hang this on, the form being a list of checkboxes, so it sits
-               where the eye already is on the way to EXPORTIEREN. -->
-          <TextBlock x:Name="SelectionError" Classes="field-error" Margin="0,8,0,0"
-                     Text="{Binding SelectionError}"
-                     IsVisible="{Binding SelectionError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <!-- Left, primary first (#694): the export starts under the sections it exports. -->
-          <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left" Margin="0,8,0,0">
-            <Button x:Name="ExportButton" Classes="signal" Content="{Binding ExportLabel}" Command="{Binding ExportCommand}" />
-            <Button x:Name="CancelButton" Content="ABBRECHEN" Command="{Binding CancelCommand}" />
+        <!-- Only the list scrolls: title and buttons stay in view however many sections there are. -->
+        <DockPanel Margin="26,22,26,24" IsEnabled="{Binding !IsBusy}">
+          <StackPanel DockPanel.Dock="Top" Spacing="10">
+            <TextBlock Text="PDF exportieren" Classes="display" FontSize="{DynamicResource FontSizeDisplay}" />
+            <TextBlock Text="Welche Abschnitte sollen enthalten sein?" Classes="secondary" TextWrapping="Wrap" />
           </StackPanel>
-        </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom" Spacing="10" Margin="0,10,0,0">
+            <Border x:Name="BusyBanner" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource IncomingBrush}" BorderThickness="1"
+                    CornerRadius="{StaticResource RadiusSm}" Padding="10,8" Margin="0,8,0,0"
+                    IsVisible="{Binding IsBusy}">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="⏳" FontSize="{DynamicResource FontSizeBody}" VerticalAlignment="Center" />
+                <TextBlock Text="PDF wird erstellt…" VerticalAlignment="Center" Classes="secondary" />
+              </StackPanel>
+            </Border>
+            <!-- #412: no field to hang this on, the form being a list of checkboxes, so it sits
+                 where the eye already is on the way to EXPORTIEREN. -->
+            <TextBlock x:Name="SelectionError" Classes="field-error" Margin="0,8,0,0"
+                       Text="{Binding SelectionError}"
+                       IsVisible="{Binding SelectionError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <!-- Left, primary first (#694): the export starts under the sections it exports. -->
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left" Margin="0,8,0,0">
+              <Button x:Name="ExportButton" Classes="signal" Content="{Binding ExportLabel}" Command="{Binding ExportCommand}" />
+              <Button x:Name="CancelButton" Content="ABBRECHEN" Command="{Binding CancelCommand}" />
+            </StackPanel>
+          </StackPanel>
+          <ScrollViewer x:Name="SectionScroll" Margin="0,14,0,0">
+            <ItemsControl ItemsSource="{Binding Items}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PdfSectionOptionViewModel">
+                  <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Label}" Margin="0,0,0,7" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
       </DockPanel>
     </Border>
   </Border>
