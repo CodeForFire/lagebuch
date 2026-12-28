@@ -10,5 +10,6 @@ public enum SignCategory
     GefahrenUndSchaeden,
     Fuehrung,
     SanitaetUndBetreuung,
+    Deichverteidigung,
     Vegetationsbrand,
 }
