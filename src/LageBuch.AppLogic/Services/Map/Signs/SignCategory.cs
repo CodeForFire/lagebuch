@@ -10,4 +10,5 @@ public enum SignCategory
     GefahrenUndSchaeden,
     Fuehrung,
     SanitaetUndBetreuung,
+    Vegetationsbrand,
 }

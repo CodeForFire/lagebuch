@@ -33,7 +33,7 @@ public class SignCatalogueTests
     }
 
     [Theory]
-    [InlineData("brand", new[] { "entstehungsbrand", "fortentwickelter-brand", "vollbrand" })]
+    [InlineData("5.8 brand", new[] { "entstehungsbrand", "fortentwickelter-brand", "vollbrand" })]
     [InlineData("MINERALOL", new[] { "gefahr-mineraloel" })]
     [InlineData("einsatzkräfte befahrbar", new[] { "gesperrt", "nicht-befahrbar" })]
     [InlineData("5.8.9.2", new[] { "einbahnstrasse" })]
@@ -54,6 +54,8 @@ public class SignCatalogueTests
     [InlineData("BHP", new[] { "behandlungsplatz" })]
     [InlineData("RMHP", new[] { "rettungsmittelhalteplatz" })]
     [InlineData("Ladezone", new[] { "ladezone", "ladezone-betreuungspflichtige", "ladezone-mobilitaetseingeschraenkte" })]
+    [InlineData("Spotfeuer", new[] { "spotfeuer", "gefahr-spotfeuer" })]
+    [InlineData("Löschwasser", new[] { "loeschwasserfoerderung", "loeschwasserfoerderung-fahrzeuge" })]
     [InlineData("gibtesnicht", new string[0])]
     public void The_search_reads_name_meaning_and_number_whatever_case_or_umlaut(string query, string[] keys)
     {
@@ -126,6 +128,14 @@ public class SignCatalogueTests
         var expected = Enumerable.Range(1, 19).Where(n => n != 8).Select(n => $"F.3.{n}");
 
         Assert.Equal(expected, SignCatalogue.All.Where(s => s.Category == SignCategory.SanitaetUndBetreuung).Select(s => s.Reference));
+    }
+
+    [Fact]
+    public void Vegetationsbrand_is_complete_and_in_the_order_of_the_Empfehlungen()
+    {
+        Assert.Equal(
+            Enumerable.Range(1, 14).Select(n => $"M.{n}"),
+            SignCatalogue.All.Where(s => s.Category == SignCategory.Vegetationsbrand).Select(s => s.Reference));
     }
 
     [Fact]

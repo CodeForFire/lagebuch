@@ -33,6 +33,8 @@ public static class SignCatalogue
         .. FuehrungSigns.All,
 
         .. SanitaetSigns.All,
+
+        .. VegetationsbrandSigns.All,
     ];
 
     /// <summary>What a device without favourites of its own starts with, in the panel's order.</summary>
@@ -88,6 +90,7 @@ public static class SignCatalogue
         SignCategory.GefahrenUndSchaeden => "Gefahren und Schäden",
         SignCategory.Fuehrung => "Führung",
         SignCategory.SanitaetUndBetreuung => "Sanität und Betreuung",
+        SignCategory.Vegetationsbrand => "Vegetationsbrand",
         _ => throw new ArgumentOutOfRangeException(nameof(category), category, "Unknown category."),
     };
 
