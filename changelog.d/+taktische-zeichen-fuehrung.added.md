@@ -1,0 +1,1 @@
+The Lagekarte offers 20 more taktische Zeichen for the Führung: Führungsstellen from the Einsatzleitung to the Katastrophenschutzleitung, places such as Meldekopf, Lotsenstelle and Hubschrauberlandeplatz, and Führungspersonen such as Einsatzleiter and Leitender Notarzt (#1079).

@@ -86,7 +86,7 @@ public class SignPickerViewModelTests
         vm.Query = string.Empty;
 
         Assert.Same(fuehrung, vm.SelectedCategory);
-        Assert.Equal(2, vm.Signs.Count);
+        Assert.Equal(fuehrung.Count, vm.Signs.Count);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class SignPickerViewModelTests
 
         vm.SelectedCategory = vm.Categories.Single(c => c.Label == "Führung");
 
-        Assert.Equal(2, vm.Signs.Count);
+        Assert.Equal(vm.SelectedCategory.Count, vm.Signs.Count);
     }
 
     [Fact]

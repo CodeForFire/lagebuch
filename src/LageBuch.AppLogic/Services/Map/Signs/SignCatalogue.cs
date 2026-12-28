@@ -18,9 +18,8 @@ public static class SignCatalogue
 
     public const string AkuteSituationKey = "akute-situation";
 
-    // The Gefahr's triangle and the "Stelle" circle, which other signs are built on.
+    // The Gefahr's triangle, which other signs are built on.
     private const string Triangle = "M128,28 L238,212 L18,212 Z";
-    private const string Circle = "M20,128 A108,108 0 1 1 236,128 A108,108 0 1 1 20,128 Z";
 
     private static readonly CompareInfo German = CultureInfo.GetCultureInfo("de-DE").CompareInfo;
 
@@ -31,26 +30,7 @@ public static class SignCatalogue
 
         .. GefahrenUndSchaedenSigns.All,
 
-        new(
-            BereitstellungsraumKey,
-            "Bereitstellungsraum",
-            "Aus der Organisation, mit Namen und Angaben",
-            SignCategory.Fuehrung,
-            "D.2.1",
-            [
-                new SignShape(Circle, SignInk.Black, SignInk.Yellow),
-                new SignShape("M56,90 V166 H200 V90 Q128,128 56,90 Z", SignInk.Black),
-            ]),
-        new(
-            "hubschrauberlandezone",
-            "Hubschrauberlandezone",
-            "Übergabepunkt Luft-Boden",
-            SignCategory.Fuehrung,
-            "D.2.6",
-            [
-                new SignShape(Circle, SignInk.Black, SignInk.Yellow),
-                new SignShape("M48,100 L128,128 L48,156 Z M208,100 L128,128 L208,156 Z", Fill: SignInk.Black),
-            ]),
+        .. FuehrungSigns.All,
     ];
 
     /// <summary>What a device without favourites of its own starts with, in the panel's order.</summary>
