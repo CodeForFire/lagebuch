@@ -34,11 +34,17 @@ public static class SignCatalogue
 
         .. SanitaetSigns.All,
 
+        .. VersorgungSigns.All,
+
+        .. WasserrettungSigns.All,
+
         .. BauwerkSigns.All,
 
         .. DeichSigns.All,
 
         .. VegetationsbrandSigns.All,
+
+        .. SonstigeSigns.All,
     ];
 
     /// <summary>What a device without favourites of its own starts with, in the panel's order.</summary>
@@ -94,9 +100,12 @@ public static class SignCatalogue
         SignCategory.GefahrenUndSchaeden => "Gefahren und Schäden",
         SignCategory.Fuehrung => "Führung",
         SignCategory.SanitaetUndBetreuung => "Sanität und Betreuung",
+        SignCategory.Versorgung => "Versorgung",
+        SignCategory.Wasserrettung => "Wasserrettung",
         SignCategory.Bauwerksschaeden => "Bauwerksschäden",
         SignCategory.Deichverteidigung => "Deichverteidigung",
         SignCategory.Vegetationsbrand => "Vegetationsbrand",
+        SignCategory.Sonstige => "Sonstige",
         _ => throw new ArgumentOutOfRangeException(nameof(category), category, "Unknown category."),
     };
 

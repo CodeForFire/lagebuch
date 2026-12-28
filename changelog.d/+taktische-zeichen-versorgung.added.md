@@ -1,0 +1,1 @@
+The Lagekarte offers 16 more taktische Zeichen for Versorgung, Wasserrettung and Spontanhelfer, such as Versorgung mit Trinkwasser, Verpflegungsstelle, Slip-Stelle and Sammelraum für Spontanhelfer (#1079).

@@ -59,6 +59,7 @@ public sealed class MapSignControl : Control
     private static readonly ImmutableSolidColorBrush Blue = new(Color.FromRgb(0x1F, 0x55, 0xE6));
     private static readonly ImmutableSolidColorBrush Yellow = new(Color.FromRgb(0xFF, 0xFF, 0x00));
     private static readonly ImmutableSolidColorBrush Green = new(Color.FromRgb(0x18, 0xA0, 0x20));
+    private static readonly ImmutableSolidColorBrush Grey = new(Color.FromRgb(0xBE, 0xBE, 0xBE));
     private static readonly IPen PlateOutline = new ImmutablePen(Brushes.Black, 1);
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("de-DE");
 
@@ -232,6 +233,7 @@ public sealed class MapSignControl : Control
         SignInk.Blue => Blue,
         SignInk.Yellow => Yellow,
         SignInk.Green => Green,
+        SignInk.Grey => Grey,
         _ => null,
     };
 
