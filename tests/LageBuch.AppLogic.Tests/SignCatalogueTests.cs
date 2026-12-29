@@ -58,6 +58,8 @@ public class SignCatalogueTests
     [InlineData("Löschwasser", new[] { "loeschwasserfoerderung", "loeschwasserfoerderung-fahrzeuge" })]
     [InlineData("unterspulung", new[] { "punktuelle-unterspuelung", "unterspuelung" })]
     [InlineData("Geschosse", new[] { "obere-geschosse", "mittlere-geschosse", "untere-geschosse" })]
+    [InlineData("Boote", new[] { "slip-stelle", "anlegestelle" })]
+    [InlineData("Spontanhelfer", new[] { "sammelraum-spontanhelfer", "kontaktstelle-spontanhelfer" })]
     [InlineData("gibtesnicht", new string[0])]
     public void The_search_reads_name_meaning_and_number_whatever_case_or_umlaut(string query, string[] keys)
     {
@@ -130,6 +132,18 @@ public class SignCatalogueTests
         var expected = Enumerable.Range(1, 19).Where(n => n != 8).Select(n => $"F.3.{n}");
 
         Assert.Equal(expected, SignCatalogue.All.Where(s => s.Category == SignCategory.SanitaetUndBetreuung).Select(s => s.Reference));
+    }
+
+    [Fact]
+    public void Versorgung_Wasserrettung_and_Sonstige_have_their_general_signs_and_places()
+    {
+        // Left out: the units and vehicles, and places that are an example of the Polizei, the Bundeswehr or one day.
+        Assert.Equal([.. Enumerable.Range(1, 8).Select(n => $"G.{n}"), "G.3.1", "G.3.3", "G.3.4"], References(SignCategory.Versorgung));
+        Assert.Equal(["I.4.1", "I.4.2", "I.4.3"], References(SignCategory.Wasserrettung));
+        Assert.Equal(["N.2.1", "N.2.2"], References(SignCategory.Sonstige));
+
+        static IEnumerable<string> References(SignCategory category) =>
+            SignCatalogue.All.Where(s => s.Category == category).Select(s => s.Reference);
     }
 
     [Fact]
