@@ -261,9 +261,11 @@ public class MasterDataEditorRenderTests
 
         var header = view.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "PFLICHT");
         var checkBox = view.GetVisualDescendants().OfType<CheckBox>().First(c => c.Content as string == "Pflicht");
-        var headerLeft = header.TranslatePoint(new Point(0, 0), view)!.Value.X;
-        var checkBoxLeft = checkBox.TranslatePoint(new Point(0, 0), view)!.Value.X;
-        Assert.Equal(checkBoxLeft, headerLeft, precision: 0);
+        var headerOrigin = header.TranslatePoint(new Point(0, 0), view);
+        Assert.NotNull(headerOrigin);
+        var checkBoxOrigin = checkBox.TranslatePoint(new Point(0, 0), view);
+        Assert.NotNull(checkBoxOrigin);
+        Assert.Equal(checkBoxOrigin.Value.X, headerOrigin.Value.X, precision: 0);
     }
 
     // The Trupp-Typen editor gained a Staerke and an Einsatzzeit per row (#398), so it is no
