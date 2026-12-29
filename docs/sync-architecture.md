@@ -480,6 +480,12 @@ flowchart LR
 3. Raise `Reconciled` on success or `ReconcileFailed` on any failure. The loop
    never ends on a failure; only disposal ends it.
 
+**The state on connecting.** SignalR reports a client as connected before the
+server has added it to `Clients.All`, so a change in between is broadcast past
+it. `IncidentHub.OnConnectedAsync` runs once the client is added and sends it
+the current snapshot, on every connect and reconnect. `Supersedes` drops the
+copy when the client already holds that state.
+
 The workspace footer's **Stand** comes from these events: `Reconciled` stamps
 it as confirmed, `ReconcileFailed` turns it to "nicht bestätigt", and
 `Disconnected` does so at once. A received push alone does not count as

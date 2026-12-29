@@ -1,3 +1,9 @@
+using System.Text.Json.Serialization;
+using LageBuch.Domain;
+using LageBuch.Domain.Etb;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.DependencyInjection;
 using static LageBuch.Sync.Hosting.Tests.SnapshotFixture;
 
 namespace LageBuch.Sync.Hosting.Tests;
@@ -39,5 +45,43 @@ public class HubTransportTests
         await Assert.ThrowsAnyAsync<Exception>(() => ConnectAsync(host));
 
         Assert.DoesNotContain(host.HubRequests, r => !r.IsNegotiate && !r.IsServerSentEvents);
+    }
+
+    // SignalR tells the client it is connected before the server adds it to Clients.All. A change made
+    // in between was broadcast past the joining device, which then showed the old Stand until its next
+    // reconcile pass, up to ten seconds later. A bare connection, without the session's own reconcile
+    // pass, shows that the host sends the Stand by itself.
+    [Fact]
+    public async Task A_connecting_client_is_sent_the_current_state_without_waiting_for_a_change()
+    {
+        var clock = new FixedClock();
+        var session = TestSession.StartNew(
+            new InMemoryStore(),
+            clock,
+            new SessionOperator("Host", "FFB 1"),
+            "/x.lagebuch",
+            Array.Empty<(string, bool)>(),
+            Array.Empty<(string, bool)>());
+        var (host, port) = await TestHost.StartAsync(session, clock);
+        await using var _ = host;
+        session.AddJournalEntry(EtbDirection.Incoming, "Vor dem Beitritt");
+
+        await using var hub = new HubConnectionBuilder()
+            .WithUrl(new Uri($"https://127.0.0.1:{port}{SyncProtocol.HubPath}"), o =>
+            {
+                o.Headers.Add(SyncProtocol.PinHeader, TestHost.DefaultPin);
+                o.Headers.Add(SyncProtocol.ProtocolHeader, $"{SyncProtocol.ProtocolVersion}");
+                o.HttpMessageHandlerFactory = _ => TestHost.InsecureTrustAllHandler();
+                o.Transports = HttpTransportType.ServerSentEvents;
+            })
+            .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+            .Build();
+        var received = new TaskCompletionSource<IncidentSnapshot>(TaskCreationOptions.RunContinuationsAsynchronously);
+        hub.On<IncidentSnapshot>(SyncProtocol.SnapshotMethod, snapshot => received.TrySetResult(snapshot));
+        await hub.StartAsync();
+
+        var state = await received.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(1, state.Revision);
+        Assert.Contains(state.Journal, e => e.Text == "Vor dem Beitritt");
     }
 }

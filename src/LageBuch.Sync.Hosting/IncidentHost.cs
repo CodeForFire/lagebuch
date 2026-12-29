@@ -174,6 +174,9 @@ public sealed class IncidentHost : IAsyncDisposable
             }
         });
 
+        // IncidentHub asks this host for the current state.
+        builder.Services.AddSingleton(this);
+
         // Keep the hub's JSON aligned with SyncJson: enums as strings, web (camelCase) naming.
         builder.Services.AddSignalR().AddJsonProtocol(o =>
             o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -471,6 +474,9 @@ public sealed class IncidentHost : IAsyncDisposable
     /// </summary>
     private IncidentSnapshot CurrentSnapshot() =>
         SnapshotMapper.ToSnapshot(_session.Incident) with { Revision = _revision, Epoch = _epoch };
+
+    /// <summary><see cref="CurrentSnapshot"/> for a caller that is not on the UI thread.</summary>
+    internal Task<IncidentSnapshot> CurrentSnapshotAsync() => _ui.InvokeAsync(CurrentSnapshot);
 
     private Task Broadcast(IncidentSnapshot snapshot) =>
         _hub is null ? Task.CompletedTask : _hub.Clients.All.SendAsync(SyncProtocol.SnapshotMethod, snapshot);
