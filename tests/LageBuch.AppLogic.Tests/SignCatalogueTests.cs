@@ -56,6 +56,7 @@ public class SignCatalogueTests
     [InlineData("Ladezone", new[] { "ladezone", "ladezone-betreuungspflichtige", "ladezone-mobilitaetseingeschraenkte" })]
     [InlineData("Spotfeuer", new[] { "spotfeuer", "gefahr-spotfeuer" })]
     [InlineData("Löschwasser", new[] { "loeschwasserfoerderung", "loeschwasserfoerderung-fahrzeuge" })]
+    [InlineData("unterspulung", new[] { "punktuelle-unterspuelung", "unterspuelung" })]
     [InlineData("gibtesnicht", new string[0])]
     public void The_search_reads_name_meaning_and_number_whatever_case_or_umlaut(string query, string[] keys)
     {
@@ -128,6 +129,14 @@ public class SignCatalogueTests
         var expected = Enumerable.Range(1, 19).Where(n => n != 8).Select(n => $"F.3.{n}");
 
         Assert.Equal(expected, SignCatalogue.All.Where(s => s.Category == SignCategory.SanitaetUndBetreuung).Select(s => s.Reference));
+    }
+
+    [Fact]
+    public void Deichverteidigung_is_complete_and_in_the_order_of_the_Empfehlungen()
+    {
+        Assert.Equal(
+            Enumerable.Range(1, 10).Select(n => $"L.{n}"),
+            SignCatalogue.All.Where(s => s.Category == SignCategory.Deichverteidigung).Select(s => s.Reference));
     }
 
     [Fact]
