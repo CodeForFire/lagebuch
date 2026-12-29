@@ -39,6 +39,11 @@ Left out on purpose:
   one spot cannot show.
 - **Areas and signs that need a text**: Gebiet (1.9) and Ereignis (1.13), and
   Raum / Behälter (1.8), which says nothing on its own.
+- **Symbols of chapter 4 that name no measure**: substances (4.1.6 to 4.1.8,
+  4.3.2), animals (4.10.3 to 4.10.7), objects and facilities (4.6.6, 4.8.1,
+  4.8.3, 4.8.9, 4.8.10, 4.8.15, 4.8.16). Those of the Versorgung (4.8.2, 4.8.5,
+  4.8.6, 4.8.11 to 4.8.14) are for appendix G, and Wasserförderung (4.7.26) is
+  drawn like M.13.
 - **Examples of one organisation or district**, such as D.3.8 to D.4.5.
 - **Bereitstellungsraum mit Meldekopf** (D.2.2), a second kind of
   Bereitstellungsraum beside the one from the Organisation.
