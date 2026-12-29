@@ -138,6 +138,21 @@ public class MapCanvasControlTests
     }
 
     [AvaloniaFact]
+    public void A_pinch_zooms_one_level_and_keeps_the_spot_between_the_fingers_in_place()
+    {
+        var (_, control, viewport) = Show(new SolidTiles());
+        var pinchOrigin = new Point(300, 100);
+        var before = GeoUnder(control, viewport, pinchOrigin);
+
+        control.RaiseEvent(new PinchEventArgs(2.0, pinchOrigin, 0, 0));
+
+        Assert.Equal(14, viewport.Zoom);
+        var after = GeoUnder(control, viewport, pinchOrigin);
+        Assert.Equal(before.Latitude, after.Latitude, precision: 5);
+        Assert.Equal(before.Longitude, after.Longitude, precision: 5);
+    }
+
+    [AvaloniaFact]
     public void A_map_inside_a_scrolling_page_zooms_on_the_wheel_only_with_ctrl()
     {
         var (window, control, viewport) = Show(new SolidTiles());
