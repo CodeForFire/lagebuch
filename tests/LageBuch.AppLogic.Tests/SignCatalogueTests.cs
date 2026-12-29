@@ -57,6 +57,7 @@ public class SignCatalogueTests
     [InlineData("Spotfeuer", new[] { "spotfeuer", "gefahr-spotfeuer" })]
     [InlineData("Löschwasser", new[] { "loeschwasserfoerderung", "loeschwasserfoerderung-fahrzeuge" })]
     [InlineData("unterspulung", new[] { "punktuelle-unterspuelung", "unterspuelung" })]
+    [InlineData("Geschosse", new[] { "obere-geschosse", "mittlere-geschosse", "untere-geschosse" })]
     [InlineData("gibtesnicht", new string[0])]
     public void The_search_reads_name_meaning_and_number_whatever_case_or_umlaut(string query, string[] keys)
     {
@@ -129,6 +130,14 @@ public class SignCatalogueTests
         var expected = Enumerable.Range(1, 19).Where(n => n != 8).Select(n => $"F.3.{n}");
 
         Assert.Equal(expected, SignCatalogue.All.Where(s => s.Category == SignCategory.SanitaetUndBetreuung).Select(s => s.Reference));
+    }
+
+    [Fact]
+    public void Bauwerksschaeden_are_complete_and_in_the_order_of_the_Empfehlungen()
+    {
+        Assert.Equal(
+            Enumerable.Range(1, 18).Select(n => $"K.{n}"),
+            SignCatalogue.All.Where(s => s.Category == SignCategory.Bauwerksschaeden).Select(s => s.Reference));
     }
 
     [Fact]
