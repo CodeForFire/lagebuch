@@ -14,11 +14,12 @@ using LageBuch.Sync;
 namespace LageBuch.AppLogic.ViewModels;
 
 /// <summary>
-/// The EBENEN beside the Lagekarte: the GeoJSON files imported into the Einsatz, each switched on
+/// The EBENEN beside the Lagekarte: the GeoJSON and GPX files imported into the Einsatz, each switched on
 /// or off. Which Ebene is shown, and at which time, belongs to this screen and is not stored, like
 /// the HYDRANTEN switch; the Ebenen themselves are the Einsatz's and sync. A new Ebene is shown
 /// and the ones before it are hidden, so a newer Ausbreitungsprognose replaces the old one on the
-/// map while the old one stays on record. LUFTBILD LADEN adds the visible section's Luftbild and
+/// map while the old one stays on record. A GPX Ebene, such as a Schlauchstrecke, is shown beside
+/// them: it neither hides another nor is hidden. LUFTBILD LADEN adds the visible section's Luftbild and
 /// Flurstücksgrenzen as two raster Ebenen, which lie under every GeoJSON Ebene and so are shown
 /// beside them rather than in their place.
 /// </summary>
@@ -191,11 +192,18 @@ public sealed partial class MapOverlaysViewModel : ObservableObject
             if (!known.TryGetValue(overlay.Id, out var item))
             {
                 var contentType = _session.Incident.Files.FirstOrDefault(f => f.Id == overlay.FileId)?.ContentType;
-                item = new MapOverlayItem(overlay, this, _timeZone, string.Equals(contentType, "image/jpeg", StringComparison.OrdinalIgnoreCase));
+                item = new MapOverlayItem(overlay, this, _timeZone, contentType);
                 Track(LoadAsync(item));
             }
 
             Items.Add(item);
+        }
+
+        // A GPX Ebene is shown when it arrives and on opening: a Schlauchstrecke and a plume are
+        // looked at together, and so are two Schlauchstrecken.
+        foreach (var item in Items.Where(i => i.IsGpx && !known.ContainsKey(i.Id)))
+        {
+            item.IsVisible = true;
         }
 
         // The newest GeoJSON Ebene is shown when it arrives, here or from another device, and hides
@@ -221,9 +229,9 @@ public sealed partial class MapOverlaysViewModel : ObservableObject
             }
         }
 
-        if (Items.LastOrDefault(i => !i.IsRaster) is { } newest && (first || !known.ContainsKey(newest.Id)))
+        if (Items.LastOrDefault(i => i.IsGeoJson) is { } newest && (first || !known.ContainsKey(newest.Id)))
         {
-            foreach (var item in Items.Where(i => !i.IsRaster))
+            foreach (var item in Items.Where(i => i.IsGeoJson))
             {
                 item.IsVisible = ReferenceEquals(item, newest);
             }
@@ -498,7 +506,7 @@ public sealed partial class MapOverlaysViewModel : ObservableObject
         var fileName = Path.GetFileName(path);
         if (!IncidentFile.MapOverlayMimeTypesByExtension.TryGetValue(Path.GetExtension(fileName), out var contentType))
         {
-            return "Nur GeoJSON-Dateien (.geojson, .json) oder ZIP-Archive davon.";
+            return "Nur GeoJSON- (.geojson, .json) und GPX-Dateien (.gpx) oder ZIP-Archive mit GeoJSON.";
         }
 
         if (new FileInfo(path).Length > IncidentFile.MaxSizeBytes)
@@ -507,7 +515,7 @@ public sealed partial class MapOverlaysViewModel : ObservableObject
         }
 
         var bytes = await File.ReadAllBytesAsync(path);
-        var (data, error) = await Task.Run(() => Parse(bytes));
+        var (data, error) = await Task.Run(() => Parse(bytes, contentType));
         if (data is null)
         {
             return error;
@@ -520,11 +528,11 @@ public sealed partial class MapOverlaysViewModel : ObservableObject
     }
 
     // A DWD Ausbreitungsprognose is named for when it starts, in the Einsatz's time: its file name
-    // is a run id nobody can read. Anything else keeps its file's name.
+    // is a run id nobody can read. A GPX track says its own name; anything else keeps its file's.
     private string NameFor(OverlayData data, string fileName) =>
         data.IsDwdForecast && data.Frames[0].Time is { } first
             ? $"Ausbreitungsprognose DWD {Formatting.Timestamp(TimeZoneInfo.ConvertTime(first, _timeZone))}"
-            : Path.GetFileNameWithoutExtension(fileName);
+            : data.Name ?? Path.GetFileNameWithoutExtension(fileName);
 
     internal void ConfirmRemove(MapOverlayItem item)
     {
@@ -588,7 +596,7 @@ public sealed partial class MapOverlaysViewModel : ObservableObject
             var changesAtStart = _changes;
             if (!_loads.TryGetValue(fileId, out var load))
             {
-                load = Fetch(fileId, item.RasterBounds);
+                load = Fetch(item);
                 _loads[fileId] = load;
             }
 
@@ -622,8 +630,9 @@ public sealed partial class MapOverlaysViewModel : ObservableObject
 
     // A raster Ebene's file is only checked here, never decoded: that is the map's job, and the
     // header check is what keeps a hostile file from asking it for more than it can hold.
-    private async Task<LoadResult> Fetch(Guid fileId, GeoBox? rasterBounds)
+    private async Task<LoadResult> Fetch(MapOverlayItem item)
     {
+        var (fileId, rasterBounds) = (item.FileId, item.RasterBounds);
         var bytes = await _session.GetFileBytesAsync(fileId);
         if (bytes is null)
         {
@@ -637,12 +646,20 @@ public sealed partial class MapOverlaysViewModel : ObservableObject
                 : new LoadResult(null, null, rasterError, true);
         }
 
-        var (data, error) = await Task.Run(() => Parse(bytes));
+        var (data, error) = await Task.Run(() => Parse(bytes, item.ContentType));
         return new LoadResult(data, null, error, true);
     }
 
-    private static (OverlayData? Data, string? Error) Parse(byte[] bytes) =>
-        OverlayGeoJson.TryParse(bytes, out var data, out var error) ? (data, null) : (null, error);
+    private static (OverlayData? Data, string? Error) Parse(byte[] bytes, string? contentType)
+    {
+        var read = IsGpx(contentType)
+            ? OverlayGpx.TryParse(bytes, out var data, out var error)
+            : OverlayGeoJson.TryParse(bytes, out data, out error);
+        return read ? (data, null) : (null, error);
+    }
+
+    internal static bool IsGpx(string? contentType) =>
+        string.Equals(contentType, IncidentFile.GpxContentType, StringComparison.OrdinalIgnoreCase);
 
     // What reading an Ebene's file came to: shapes or a picture, or why neither, and whether the
     // file was there to read at all.
@@ -655,15 +672,17 @@ public sealed partial class MapOverlayItem : ObservableObject
     private readonly MapOverlaysViewModel _owner;
     private readonly TimeZoneInfo _timeZone;
 
-    internal MapOverlayItem(MapOverlay overlay, MapOverlaysViewModel owner, TimeZoneInfo timeZone, bool isPhoto)
+    internal MapOverlayItem(MapOverlay overlay, MapOverlaysViewModel owner, TimeZoneInfo timeZone, string? contentType)
     {
-        IsPhoto = isPhoto;
+        ContentType = contentType;
+        IsPhoto = string.Equals(contentType, "image/jpeg", StringComparison.OrdinalIgnoreCase);
         _timeZone = timeZone;
         Id = overlay.Id;
         FileId = overlay.FileId;
         Name = overlay.Name;
         RasterBounds = overlay.Kind == MapOverlayKind.Raster ? overlay.Bounds : null;
         Attribution = overlay.Attribution;
+        HoseLineSummary = overlay.HoseLine is { } line ? Formatting.HoseLineFigures(line, " · ") : null;
         Detail = $"{Formatting.Timestamp(overlay.ImportedAt)} · {overlay.ImportedBy}";
         _owner = owner;
     }
@@ -677,7 +696,19 @@ public sealed partial class MapOverlayItem : ObservableObject
     /// <summary>When and by whom it was imported.</summary>
     public string Detail { get; }
 
-    /// <summary>Where a raster Ebene's picture lies; null for a GeoJSON Ebene.</summary>
+    /// <summary>„1.635 m · +12,5 m · 3 Verstärkerpumpen“ for a Schlauchstrecke; null for every other Ebene.</summary>
+    public string? HoseLineSummary { get; }
+
+    /// <summary>The type of the Ebene's file, which says how it is read; null when the Einsatz lost the file.</summary>
+    public string? ContentType { get; }
+
+    /// <summary>A GPX file: shown beside the other Ebenen, never in their place.</summary>
+    public bool IsGpx => !IsRaster && MapOverlaysViewModel.IsGpx(ContentType);
+
+    /// <summary>A GeoJSON Ebene, of which a newer one replaces the older on the map.</summary>
+    public bool IsGeoJson => !IsRaster && !IsGpx;
+
+    /// <summary>Where a raster Ebene's picture lies; null for a GeoJSON or GPX Ebene.</summary>
     public GeoBox? RasterBounds { get; }
 
     /// <summary>A raster Ebene: a Luftbild or Flurstücksgrenzen.</summary>

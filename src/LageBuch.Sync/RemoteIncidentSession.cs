@@ -964,7 +964,8 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
                 summary.Bounds?.South,
                 summary.Bounds?.East,
                 summary.Bounds?.North,
-                summary.Attribution),
+                summary.Attribution,
+                HoseLineDto.From(summary.HoseLine)),
             cancellationToken);
 
         try

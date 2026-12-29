@@ -20,7 +20,7 @@ public class MapOverlayRulesTests
         incident.AddMapOverlay(clock, op, Guid.NewGuid(), Guid.NewGuid(), "x.zip", "application/zip", 10, summary);
 
     [Fact]
-    public void The_overlay_file_types_are_exactly_GeoJSON_and_zip()
+    public void The_overlay_file_types_are_exactly_GeoJSON_zip_and_GPX()
     {
         Assert.Equal(
             new Dictionary<string, string>
@@ -28,6 +28,7 @@ public class MapOverlayRulesTests
                 [".geojson"] = "application/geo+json",
                 [".json"] = "application/geo+json",
                 [".zip"] = "application/zip",
+                [".gpx"] = "application/gpx+xml",
             },
             IncidentFile.MapOverlayMimeTypesByExtension);
         Assert.True(IncidentFile.MapOverlayMimeTypesByExtension.ContainsKey(".GEOJSON"));

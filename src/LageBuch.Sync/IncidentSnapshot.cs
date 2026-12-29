@@ -130,7 +130,10 @@ public sealed record MapOverlayDto(
     double? South = null,
     double? East = null,
     double? North = null,
-    string? Attribution = null);
+    string? Attribution = null,
+
+    // Protocol 51: the figures of a Schlauchstrecke imported as GPX.
+    HoseLineDto? HoseLine = null);
 
 public sealed record TimerDto(
     string Key,

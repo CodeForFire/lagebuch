@@ -101,6 +101,11 @@ public sealed class IncidentReportDocument : IDocument
                     column.Item().Element(c => ForcesSection.Compose(c, _incident));
                 }
 
+                if (_sections.HasFlag(IncidentPdfSections.HoseLines) && HoseLinesSection.HasContent(_incident))
+                {
+                    column.Item().Element(c => HoseLinesSection.Compose(c, _incident));
+                }
+
                 if (_sections.HasFlag(IncidentPdfSections.InvolvedParties))
                 {
                     column.Item().Element(c => InvolvedPartiesSection.Compose(c, _incident));

@@ -9,11 +9,12 @@ public class PdfExportOptionsViewModelTests
         new(onExport ?? (_ => Task.CompletedTask));
 
     [Fact]
-    public void All_thirteen_sections_are_selected_by_default()
+    public void All_fourteen_sections_are_selected_by_default()
     {
         var vm = NewVm();
 
-        Assert.Equal(13, vm.Items.Count);
+        Assert.Equal(14, vm.Items.Count);
+        Assert.Equal("Schlauchstrecken", Assert.Single(vm.Items, i => i.Section == IncidentPdfSections.HoseLines).Label);
         Assert.Equal(IncidentPdfSections.Fuehrungsorganisation, vm.Items[5].Section);
         Assert.Equal("Führungsorganisation", vm.Items[5].Label);
         Assert.All(vm.Items, i => Assert.True(i.IsSelected));

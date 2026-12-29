@@ -28,7 +28,7 @@ public interface IFileDialogService
     Task<string?> PickAttachmentAsync();
 
     /// <summary>
-    /// Lets the user pick a GeoJSON file or a zip of them to import as a Kartenebene; a local path
+    /// Lets the user pick a GeoJSON file, a zip of them or a GPX file to import as a Kartenebene; a local path
     /// as <see cref="PickAttachmentAsync"/> returns one. Null where the platform has no picker for
     /// it, which is what a test double gets without saying otherwise.
     /// </summary>

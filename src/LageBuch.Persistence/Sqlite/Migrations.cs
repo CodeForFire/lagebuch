@@ -8,7 +8,7 @@ namespace LageBuch.Persistence.Sqlite;
 
 public static class Migrations
 {
-    public const int CurrentVersion = 50;
+    public const int CurrentVersion = 51;
 
     public static int GetVersion(SqliteConnection cn)
     {
@@ -338,6 +338,12 @@ public static class Migrations
         if (version < 50)
         {
             ApplyV50(cn, tx);
+        }
+
+        if (version < 51)
+        {
+            // Stryker disable once all : SchemaGuard.Reconcile adds this same column on every open (see V26).
+            ApplyV51(cn, tx);
         }
 
         // The version gate above is not proof that the steps it skipped ever ran: a build from a
@@ -1491,6 +1497,12 @@ public static class Migrations
                 rotation INTEGER NOT NULL DEFAULT 0
             );
             """);
+
+    // The figures of a Schlauchstrecke imported as GPX, as a JSON object, for the Bericht. Additive
+    // and nullable: an older file's Ebenen read back without any, which is what they are.
+    // Stryker disable once all : see the call.
+    private static void ApplyV51(SqliteConnection cn, SqliteTransaction tx) =>
+        SchemaHelpers.AddColumnIfMissing(cn, tx, "map_overlays", "hose_line", "TEXT");
 
     [SuppressMessage(
         "Security",

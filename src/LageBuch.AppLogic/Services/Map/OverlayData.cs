@@ -15,9 +15,15 @@ public sealed record OverlayData(IReadOnlyList<OverlayFrame> Frames, GeoBounds B
     /// <summary>What each colour of the Ebene stands for; empty when the file does not say.</summary>
     public IReadOnlyList<OverlayLegendEntry> Legend { get; init; } = [];
 
+    /// <summary>The figures of the Schlauchstrecke a GPX file records; null for every other file.</summary>
+    public HoseLine? HoseLine { get; init; }
+
+    /// <summary>What the file calls itself, when it says: a GPX track's name.</summary>
+    public string? Name { get; init; }
+
     /// <summary>What the Lagebuch records about this Ebene when it is imported under <paramref name="name"/>.</summary>
     public MapOverlaySummary Summary(string name) =>
-        new(name, Frames.Count, Frames[0].Time, Frames[^1].Time);
+        new(name, Frames.Count, Frames[0].Time, Frames[^1].Time, HoseLine: HoseLine);
 
     /// <summary>
     /// The frame to show at <paramref name="now"/>: the last one that has begun, or the first when
@@ -62,7 +68,17 @@ public sealed record OverlayShape(
     IReadOnlyList<IReadOnlyList<GeoPoint>> Parts,
     OverlayStyle Style,
     string? Label,
-    GeoBounds Bounds);
+    GeoBounds Bounds)
+{
+    /// <summary>The line is a Schlauchstrecke, drawn the way FwAssist draws one.</summary>
+    public bool IsHoseLine { get; init; }
+
+    /// <summary>What stands here on a Schlauchstrecke; null for every other shape.</summary>
+    public OverlayStation? Station { get; init; }
+}
+
+/// <summary>A station of a Schlauchstrecke on the map: its place in the line, counted from 1 at the Entnahme, and how far along it stands.</summary>
+public sealed record OverlayStation(HoseLineStationKind Kind, int Number, double DistanceMetres);
 
 /// <summary>
 /// How a shape is drawn, as ARGB colours so this layer stays free of Avalonia. Opacity is already

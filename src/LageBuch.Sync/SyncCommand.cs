@@ -213,7 +213,10 @@ public sealed record AddMapOverlayCommand(
     double? South = null,
     double? East = null,
     double? North = null,
-    string? Attribution = null) : SyncCommand;
+    string? Attribution = null,
+
+    // Protocol 51: the figures of a Schlauchstrecke, whose file is a GPX; the host checks them.
+    HoseLineDto? HoseLine = null) : SyncCommand;
 
 public sealed record RemoveMapOverlayCommand(OperatorDto Operator, Guid OverlayId) : SyncCommand;
 

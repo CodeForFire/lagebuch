@@ -87,7 +87,7 @@ public sealed class MapOverlaysViewModelTests : IDisposable
 
         await vm.ImportCommand.ExecuteAsync(null);
 
-        Assert.Equal("Nur GeoJSON-Dateien (.geojson, .json) oder ZIP-Archive davon.", vm.Error);
+        Assert.Equal("Nur GeoJSON- (.geojson, .json) und GPX-Dateien (.gpx) oder ZIP-Archive mit GeoJSON.", vm.Error);
         Assert.Empty(session.Incident.MapOverlays);
     }
 
@@ -357,6 +357,73 @@ public sealed class MapOverlaysViewModelTests : IDisposable
 
         Assert.Null(vm.Items[0].LoadError);
         Assert.Equal("spät", Assert.Single(vm.VisibleShapes).Label);
+    }
+
+    [Fact]
+    public async Task An_imported_Schlauchstrecke_is_named_by_its_track_and_lists_its_figures()
+    {
+        var (session, vm, dialogs, _) = Open();
+        dialogs.Next = Write("schlauchstrecke-aufgezeichnet (3).gpx", GpxFixtures.HoseLine("Strecke Nord"));
+
+        await vm.ImportCommand.ExecuteAsync(null);
+        await vm.SettledAsync();
+
+        Assert.Null(vm.Error);
+        var item = Assert.Single(vm.Items);
+        Assert.Equal("Strecke Nord", item.Name);
+        Assert.Equal("1.112 m · +12,5 m · 2 Verstärkerpumpen", item.HoseLineSummary);
+        Assert.Null(item.LoadError);
+        Assert.True(vm.VisibleShapes[0].IsHoseLine);
+        Assert.NotNull(Assert.Single(session.Incident.MapOverlays).HoseLine);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_GPX_Ebene_and_a_forecast_are_shown_together_whichever_came_first(bool gpxFirst)
+    {
+        var (session, vm, dialogs, _) = Open();
+        var gpx = Write("strecke.gpx", GpxFixtures.HoseLine());
+        var forecast = Write("prognose.geojson", Forecast);
+        foreach (var path in gpxFirst ? new[] { gpx, forecast } : [forecast, gpx])
+        {
+            dialogs.Next = path;
+            await vm.ImportCommand.ExecuteAsync(null);
+        }
+
+        await vm.SettledAsync();
+        Assert.All(vm.Items, i => Assert.True(i.IsVisible));
+
+        var reopened = new MapOverlaysViewModel(session, () => { }, dialogs, null, new FixedClock(T0), _ => { }, Berlin);
+        await reopened.SettledAsync();
+        Assert.All(reopened.Items, i => Assert.True(i.IsVisible));
+        Assert.All(reopened.Items, i => Assert.Null(i.LoadError));
+    }
+
+    [Fact]
+    public async Task A_GPX_Ebene_switched_off_stays_off_when_another_arrives()
+    {
+        var (_, vm, dialogs, _) = Open();
+        dialogs.Next = Write("a.gpx", GpxFixtures.HoseLine("a"));
+        await vm.ImportCommand.ExecuteAsync(null);
+        vm.Items[0].IsVisible = false;
+        dialogs.Next = Write("b.gpx", GpxFixtures.HoseLine("b"));
+        await vm.ImportCommand.ExecuteAsync(null);
+        await vm.SettledAsync();
+
+        Assert.Equal([false, true], vm.Items.Select(i => i.IsVisible));
+    }
+
+    [Fact]
+    public async Task A_broken_GPX_is_refused_before_anything_is_stored()
+    {
+        var (session, vm, dialogs, _) = Open();
+        dialogs.Next = Write("kaputt.gpx", "<gpx><wpt");
+
+        await vm.ImportCommand.ExecuteAsync(null);
+
+        Assert.Equal("Die Datei ist kein gültiges GPX.", vm.Error);
+        Assert.Empty(session.Incident.Files);
     }
 
     [Fact]

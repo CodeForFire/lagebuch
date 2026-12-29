@@ -2323,7 +2323,7 @@ public sealed class Incident
     }
 
     /// <summary>
-    /// Imports a Kartenebene: its file (the GeoJSON or zip, or a Luftbild's image, unchanged) joins the Einsatz's files,
+    /// Imports a Kartenebene: its file (the GeoJSON, GPX or zip, or a Luftbild's image, unchanged) joins the Einsatz's files,
     /// and the Ebene points at it. The ETB records the import as a system line (#972): it is
     /// bookkeeping, not a measured value, so "Messwerte ausblenden" must not take it and the
     /// Bericht keeps it in its ETB. The importing device generates both ids, the way
@@ -2362,7 +2362,7 @@ public sealed class Incident
         var overlay = MapOverlay.Create(overlayId, file.Id, summary, clock.Now, op.Display);
         _files.Add(file);
         _mapOverlays.Add(overlay);
-        AppendSystemEntry(clock, op, $"Kartenebene importiert: {overlay.Name}{TimeSpanText(overlay, clock)}");
+        AppendSystemEntry(clock, op, $"Kartenebene importiert: {overlay.Name}{TimeSpanText(overlay, clock)}{HoseLineText(overlay)}");
         return overlay;
     }
 
@@ -2413,6 +2413,9 @@ public sealed class Incident
             _files.RemoveAll(f => f.Id == overlay.FileId);
         }
     }
+
+    private static string HoseLineText(MapOverlay overlay) =>
+        overlay.HoseLine is { } line ? $" (Schlauchstrecke {Formatting.HoseLineFigures(line, ", ")})" : string.Empty;
 
     // The forecast times as the Lagebuchführer reads them: in the Einsatz's own time zone, which is
     // the clock's, not the UTC a DWD file carries.

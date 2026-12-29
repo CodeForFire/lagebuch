@@ -3,8 +3,8 @@ using LageBuch.Domain.ValueObjects;
 namespace LageBuch.Domain.Map;
 
 /// <summary>
-/// An Ebene on the Lagekarte: a GeoJSON file imported into the Einsatz, such as a DWD
-/// Ausbreitungsprognose or a Sperrgebiet drawn elsewhere, or an image laid on the map at its
+/// An Ebene on the Lagekarte: a GeoJSON or GPX file imported into the Einsatz, such as a DWD
+/// Ausbreitungsprognose, a Sperrgebiet drawn elsewhere or a recorded Schlauchstrecke, or an image laid on the map at its
 /// <see cref="Bounds"/>, such as a Luftbild (<see cref="MapOverlayKind.Raster"/>). The geometry
 /// or the picture stays in the file
 /// (<see cref="FileId"/>, one of the Einsatz's own <see cref="Files.IncidentFile"/>s); this record
@@ -33,7 +33,8 @@ public sealed record MapOverlay
         DateTimeOffset? lastTime,
         MapOverlayKind kind,
         GeoBox? bounds,
-        string? attribution)
+        string? attribution,
+        HoseLine? hoseLine)
     {
         Id = id;
         FileId = fileId;
@@ -46,6 +47,7 @@ public sealed record MapOverlay
         Kind = kind;
         Bounds = bounds;
         Attribution = attribution;
+        HoseLine = hoseLine;
     }
 
     public Guid Id { get; }
@@ -68,7 +70,7 @@ public sealed record MapOverlay
     /// <summary>The last forecast time, or null when the file carries none.</summary>
     public DateTimeOffset? LastTime { get; }
 
-    /// <summary>Whether the file holds GeoJSON shapes or one image.</summary>
+    /// <summary>Whether the file holds shapes or one image.</summary>
     public MapOverlayKind Kind { get; }
 
     /// <summary>
@@ -82,6 +84,12 @@ public sealed record MapOverlay
     /// download (see AGENTS.md, Stammdaten in an incident); null when the file needs none.
     /// </summary>
     public string? Attribution { get; }
+
+    /// <summary>
+    /// The figures of the Schlauchstrecke this Ebene shows, copied at the import so the Bericht can
+    /// print them; null for every other Ebene.
+    /// </summary>
+    public HoseLine? HoseLine { get; }
 
     /// <summary>True when the Ebene steps through several points in time.</summary>
     public bool IsTimeSeries => FrameCount > 1;
@@ -124,6 +132,11 @@ public sealed record MapOverlay
             throw new ArgumentException("Eine GeoJSON-Ebene trägt ihre Lage selbst.", nameof(summary));
         }
 
+        if (summary.Kind == MapOverlayKind.Raster && summary.HoseLine is not null)
+        {
+            throw new ArgumentException("Ein Luftbild ist keine Schlauchstrecke.", nameof(summary));
+        }
+
         return new MapOverlay(
             id,
             fileId,
@@ -135,7 +148,8 @@ public sealed record MapOverlay
             summary.LastTime,
             summary.Kind,
             summary.Bounds,
-            Capped(summary.Attribution, MaxAttributionLength));
+            Capped(summary.Attribution, MaxAttributionLength),
+            summary.HoseLine);
     }
 
     /// <summary>
@@ -156,7 +170,8 @@ public sealed record MapOverlay
         DateTimeOffset? lastTime,
         MapOverlayKind kind = MapOverlayKind.Vector,
         GeoBox? bounds = null,
-        string? attribution = null)
+        string? attribution = null,
+        HoseLine? hoseLine = null)
     {
         var timesValid = firstTime is { } first && lastTime is { } last && first <= last;
         var raster = kind == MapOverlayKind.Raster && bounds is not null;
@@ -171,7 +186,8 @@ public sealed record MapOverlay
             timesValid ? lastTime : null,
             raster ? MapOverlayKind.Raster : MapOverlayKind.Vector,
             raster ? bounds : null,
-            Capped(attribution, MaxAttributionLength));
+            Capped(attribution, MaxAttributionLength),
+            raster ? null : hoseLine);
     }
 
     private static string? Trimmed(string? value) => Capped(value, MaxNameLength);

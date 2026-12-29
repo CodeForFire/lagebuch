@@ -18,6 +18,9 @@ public sealed record IncidentFile
     /// type rather than Android's wildcard intent type — see <see cref="GetMimeType"/>.</summary>
     public const string DefaultMimeType = "application/octet-stream";
 
+    /// <summary>A GPX file: a recorded track, such as a Schlauchstrecke.</summary>
+    public const string GpxContentType = "application/gpx+xml";
+
     /// <summary>
     /// The one wording for a file over <see cref="MaxSizeBytes"/> — shared by the domain guard, the
     /// view model's pre-read size check and the joined client's upload guard, so the user reads the
@@ -56,6 +59,7 @@ public sealed record IncidentFile
             [".geojson"] = "application/geo+json",
             [".json"] = "application/geo+json",
             [".zip"] = "application/zip",
+            [".gpx"] = GpxContentType,
         };
 
     /// <summary>

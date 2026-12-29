@@ -1,0 +1,1 @@
+The Lagekarte imports GPX files as Ebenen, and a Schlauchstrecke recorded with FwAssist shows its line, its Verstärkerpumpen with their distances, and its length and height difference, on the map and in the Bericht.

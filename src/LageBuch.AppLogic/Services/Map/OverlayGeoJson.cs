@@ -60,11 +60,11 @@ public static class OverlayGeoJson
 
     // The colour an Ebene without a style of its own is drawn in. Magenta is the hue the base map
     // never uses, so an unstyled Sperrgebiet cannot be mistaken for a wood or a lake.
-    private const uint DefaultRgb = 0xE6007E;
+    internal const uint DefaultRgb = 0xE6007E;
     private const double DefaultFillOpacity = 0.35;
     private const double MinFillOpacity = 0.15;
     private const double MaxFillOpacity = 0.8;
-    private const double DefaultStrokeWidth = 2;
+    internal const double DefaultStrokeWidth = 2;
 
     private const uint EndOfCentralDirectorySignature = 0x06054B50;
     private const int EndOfCentralDirectoryLength = 22;
