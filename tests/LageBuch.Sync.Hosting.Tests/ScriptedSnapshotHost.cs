@@ -36,7 +36,8 @@ namespace LageBuch.Sync.Hosting.Tests;
 internal sealed class ScriptedSnapshotHost : IAsyncDisposable
 {
     private readonly WebApplication _app;
-    private readonly IHubContext<IncidentHub> _hub;
+    private readonly IHubContext<ScriptedHub> _hub;
+    private readonly ClientRegistration _registration;
     private readonly SemaphoreSlim _revisionRequests = new(0);
     private readonly SemaphoreSlim _commandRequests = new(0);
     private readonly System.Collections.Concurrent.ConcurrentQueue<SyncCommand> _received = new();
@@ -45,10 +46,11 @@ internal sealed class ScriptedSnapshotHost : IAsyncDisposable
     private TaskCompletionSource? _revisionGate;
     private TaskCompletionSource? _commandGate;
 
-    private ScriptedSnapshotHost(WebApplication app, IHubContext<IncidentHub> hub, IncidentSnapshot initial)
+    private ScriptedSnapshotHost(WebApplication app, IHubContext<ScriptedHub> hub, IncidentSnapshot initial)
     {
         _app = app;
         _hub = hub;
+        _registration = app.Services.GetRequiredService<ClientRegistration>();
         Current = initial;
     }
 
@@ -124,13 +126,14 @@ internal sealed class ScriptedSnapshotHost : IAsyncDisposable
         // Port 0: the OS picks a free port during the bind, read back once started (see
         // TestHost.StartOnFreePortAsync for why not to pick one first).
         builder.WebHost.UseKestrel(o => o.Listen(IPAddress.Loopback, 0, l => l.UseHttps(cert)));
+        builder.Services.AddSingleton(new ClientRegistration());
         builder.Services.AddSignalR().AddJsonProtocol(o =>
             o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         builder.Services.ConfigureHttpJsonOptions(o =>
             o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
         var app = builder.Build();
-        var host = new ScriptedSnapshotHost(app, app.Services.GetRequiredService<IHubContext<IncidentHub>>(), initial);
+        var host = new ScriptedSnapshotHost(app, app.Services.GetRequiredService<IHubContext<ScriptedHub>>(), initial);
 
         app.Use(async (context, next) =>
         {
@@ -152,7 +155,7 @@ internal sealed class ScriptedSnapshotHost : IAsyncDisposable
             await next();
         });
 
-        app.MapHub<IncidentHub>(SyncProtocol.HubPath);
+        app.MapHub<ScriptedHub>(SyncProtocol.HubPath);
         app.MapGet(
             SyncProtocol.VersionPath,
             () => Results.Json(
@@ -209,9 +212,14 @@ internal sealed class ScriptedSnapshotHost : IAsyncDisposable
     /// <summary>
     /// Pushes one snapshot down the hub, without changing <see cref="Current"/> — so a test can send
     /// a snapshot the host has already superseded, which is what a delayed broadcast looks like.
+    /// Waits for the first client to be registered: SignalR reports it as connected a moment earlier,
+    /// and a push in between would reach nobody.
     /// </summary>
-    public Task PushAsync(IncidentSnapshot snapshot) =>
-        _hub.Clients.All.SendAsync(SyncProtocol.SnapshotMethod, snapshot);
+    public async Task PushAsync(IncidentSnapshot snapshot)
+    {
+        await _registration.Registered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await _hub.Clients.All.SendAsync(SyncProtocol.SnapshotMethod, snapshot);
+    }
 
     /// <summary>
     /// From now on, every <c>GET /revision</c> is held open until <see cref="ReleaseRevisionRequests"/>
@@ -288,6 +296,26 @@ internal sealed class ScriptedSnapshotHost : IAsyncDisposable
         for (var remaining = SyncProtocol.MaxResponseBytes + 1; remaining > 0; remaining -= chunk.Length)
         {
             await body.WriteAsync(chunk.AsMemory(0, (int)Math.Min(chunk.Length, remaining)));
+        }
+    }
+
+    /// <summary>Completes once the server has added the first client to <c>Clients.All</c>.</summary>
+    internal sealed class ClientRegistration
+    {
+        public TaskCompletionSource Registered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
+    /// <summary>Unlike <see cref="IncidentHub"/> it sends nothing by itself: the test does all the pushing.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Performance",
+        "CA1812",
+        Justification = "SignalR creates it, through MapHub.")]
+    internal sealed class ScriptedHub(ClientRegistration registration) : Hub
+    {
+        public override Task OnConnectedAsync()
+        {
+            registration.Registered.TrySetResult();
+            return Task.CompletedTask;
         }
     }
 
