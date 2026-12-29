@@ -5,9 +5,6 @@ internal static class VegetationsbrandSigns
 {
     private static readonly SignShape Place = FuehrungSigns.Place with { Fill = SignInk.White };
 
-    // A measure of one's own is a blue triangle that stands on its tip.
-    private static readonly SignShape Measure = new("M18,44 H238 L128,228 Z", SignInk.Blue, SignInk.White);
-
     // Two flames, small in the upper left where something stands beside them.
     private static readonly SignShape SmallFlames = new("M91,132 L113,81 V132 L135,81 V132 Z", SignInk.Red, Thickness: 7);
 
@@ -105,7 +102,7 @@ internal static class VegetationsbrandSigns
             "Luftgestützte Brandbekämpfung",
             "Maßnahme, mit Hubschraubern",
             "M.12",
-            Measure,
+            SignCatalogue.Measure(),
             new SignShape("M62,82 H194 M185,58 L157,82 L185,106", SignInk.Blue, Thickness: 7),
             new SignShape("M90,116 L128,129 L90,142 Z M166,116 L128,129 L166,142 Z", Fill: SignInk.Blue)),
         Sign(
@@ -113,7 +110,7 @@ internal static class VegetationsbrandSigns
             "Löschwasserförderung",
             "Maßnahme",
             "M.13",
-            Measure,
+            SignCatalogue.Measure(),
             new SignShape("M62,90 C78,90 78,68 95,68 S111,90 128,90 S145,68 161,68 S178,90 194,90", SignInk.Blue, Thickness: 7),
             new SignShape("M83,126 a12,12 0 1 1 24,0 a12,12 0 1 1 -24,0 Z M107,126 H173 M158,111 L173,126 L158,141", SignInk.Blue, Thickness: 7)),
         Sign(
@@ -121,7 +118,7 @@ internal static class VegetationsbrandSigns
             "Löschwasserförderung mit Fahrzeugen",
             "Maßnahme",
             "M.14",
-            Measure,
+            SignCatalogue.Measure(),
             new SignShape("M62,76 C78,76 78,61 95,61 S111,76 128,76 S145,61 161,61 S178,76 194,76", SignInk.Blue, Thickness: 7),
             new SignShape("M77,102 a11,11 0 1 1 22,0 a11,11 0 1 1 -22,0 Z M99,102 H181 M167,88 L181,102 L167,116", SignInk.Blue, Thickness: 7),
             new SignShape("M100,125 V161 H156 V125 Q128,135 100,125 Z", SignInk.Blue, Thickness: 7)),

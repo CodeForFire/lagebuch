@@ -26,7 +26,9 @@ public static class SignCatalogue
     /// <summary>Every sign, in the order the picker lists them.</summary>
     public static IReadOnlyList<SignDefinition> All { get; } =
     [
-        new("gefahr", "Gefahr", null, SignCategory.Grundzeichen, "1.11", [Danger(SignInk.Red)]),
+        .. GrundzeichenSigns.All,
+
+        .. RichtungenSigns.All,
 
         .. GefahrenUndSchaedenSigns.All,
 
@@ -97,6 +99,7 @@ public static class SignCatalogue
     public static string Label(SignCategory category) => category switch
     {
         SignCategory.Grundzeichen => "Grundzeichen",
+        SignCategory.Richtungen => "Richtungen und Bewegungen",
         SignCategory.GefahrenUndSchaeden => "Gefahren und Schäden",
         SignCategory.Fuehrung => "Führung",
         SignCategory.SanitaetUndBetreuung => "Sanität und Betreuung",
@@ -113,6 +116,9 @@ public static class SignCatalogue
         new[] { sign.Name, sign.Meaning, Label(sign.Category), sign.Reference }
             .OfType<string>()
             .Any(text => German.IndexOf(text, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
+
+    /// <summary>A measure of one's own: a blue triangle that stands on its tip.</summary>
+    internal static SignShape Measure() => new("M18,44 H238 L128,228 Z", SignInk.Blue, SignInk.White);
 
     internal static SignShape Danger(SignInk ink) => new(Triangle, ink, SignInk.White);
 }

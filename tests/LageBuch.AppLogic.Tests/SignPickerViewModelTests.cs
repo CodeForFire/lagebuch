@@ -17,6 +17,7 @@ public class SignPickerViewModelTests
                 "Favoriten",
                 "Alle",
                 "Grundzeichen",
+                "Richtungen und Bewegungen",
                 "Gefahren und Schäden",
                 "Führung",
                 "Sanität und Betreuung",
@@ -59,7 +60,7 @@ public class SignPickerViewModelTests
 
         vm.SelectedCategory = vm.Categories.Single(c => c.Label == "Grundzeichen");
         Assert.Equal(string.Empty, vm.Query);
-        Assert.Equal("Gefahr", Assert.Single(vm.Signs).Name);
+        Assert.Equal(vm.SelectedCategory.Count, vm.Signs.Count);
     }
 
     [Fact]
@@ -83,7 +84,7 @@ public class SignPickerViewModelTests
 
         vm.Query = "brand";
         vm.Query = "brandx";
-        vm.ToggleFavouriteCommand.Execute(new SignTile(SignCatalogue.All[0], isFavourite: true));
+        vm.ToggleFavouriteCommand.Execute(new SignTile(SignCatalogue.All.Single(s => s.Key == "gefahr"), isFavourite: true));
         vm.Query = string.Empty;
 
         Assert.Same(vm.Categories[0], vm.SelectedCategory);
@@ -188,10 +189,11 @@ public class SignPickerViewModelTests
         var favourites = new SignFavourites(Path.Join(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "favourites.json"));
         var vm = new SignPickerViewModel(favourites, _ => { });
 
-        vm.ToggleFavouriteCommand.Execute(vm.Signs[0]);
+        var gefahr = vm.Signs.Single(s => s.Definition.Key == "gefahr");
+        vm.ToggleFavouriteCommand.Execute(gefahr);
 
         Assert.StartsWith("Favorit nicht gespeichert: ", vm.Error, StringComparison.Ordinal);
-        Assert.True(vm.Signs[0].IsFavourite);
+        Assert.True(gefahr.IsFavourite);
     }
 
     [Fact]

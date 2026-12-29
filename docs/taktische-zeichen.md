@@ -27,6 +27,22 @@ name. Adding signs therefore needs no migration and no new protocol version.
 For the same reason a key, once released, is never renamed or used for another
 sign.
 
+## What is left out
+
+The catalogue holds what marks the Lage: dangers, damage, places and measures.
+Left out on purpose:
+
+- **Units, vehicles and persons** (1.1 to 1.5 and the appendices' Einheiten and
+  Einsatzmittel). The Lagekarte draws them from the Kräfte; a sign placed by
+  hand could show the same vehicle twice.
+- **IuK** (appendix J): mostly connections between two points, which a sign at
+  one spot cannot show.
+- **Areas and signs that need a text**: Gebiet (1.9) and Ereignis (1.13), and
+  Raum / Behälter (1.8), which says nothing on its own.
+- **Examples of one organisation or district**, such as D.3.8 to D.4.5.
+- **Bereitstellungsraum mit Meldekopf** (D.2.2), a second kind of
+  Bereitstellungsraum beside the one from the Organisation.
+
 ## Adding a sign
 
 1. Add an entry to `SignCatalogue.All`
