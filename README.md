@@ -273,6 +273,9 @@ are in English, as are issues, pull requests and commit messages; the UI is
 German. Conventions, commit rules and the PII policy are in
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
+See the [architecture guide](docs/architecture.md) for the project dependencies,
+what desktop and Android share, and where to start a change.
+
 ### Build & Test
 
 The SDK version is pinned in `global.json`. Building the Android head
