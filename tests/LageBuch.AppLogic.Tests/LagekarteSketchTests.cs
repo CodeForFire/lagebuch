@@ -381,7 +381,7 @@ public sealed class LagekarteSketchTests : IDisposable
     public void A_drawing_that_came_back_is_not_lost_to_a_new_Bereitstellungsraum(bool isRefused)
     {
         var (local, _) = Open();
-        Action<string>? created = null;
+        Action<string?>? created = null;
         using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { }, createBereitstellung: done => created = done);
         Draw(vm, "riegelstellung", A, B);
         vm.FinishSketchCommand.Execute(null);
@@ -402,6 +402,21 @@ public sealed class LagekarteSketchTests : IDisposable
         }
 
         Assert.False(vm.IsPlacing);
+        Assert.Equal([A, B], vm.Draft?.Points);
+    }
+
+    [Fact]
+    public void A_drawing_that_came_back_can_be_finished_when_no_Bereitstellungsraum_can_be_set_up()
+    {
+        var (local, _) = Open();
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        vm.ChangeRefused();
+
+        vm.CreateBereitstellungCommand.Execute(null);
+
+        Assert.NotNull(vm.ActionError);
         Assert.Equal([A, B], vm.Draft?.Points);
     }
 

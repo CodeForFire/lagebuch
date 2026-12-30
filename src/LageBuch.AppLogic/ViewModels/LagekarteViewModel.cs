@@ -52,7 +52,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     private readonly Action<Guid>? _editCommandNode;
     private readonly SignFavourites _signFavourites;
     private readonly Action<SignPickerViewModel>? _openSignPicker;
-    private readonly Action<Action<string>>? _createBereitstellung;
+    private readonly Action<Action<string?>>? _createBereitstellung;
     private IReadOnlyList<InstalledRegionPack> _packs = [];
 
     // Screen coordinates stay independent of the view's UI toolkit.
@@ -86,7 +86,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         Action<Guid>? editCommandNode = null,
         SignFavourites? signFavourites = null,
         Action<SignPickerViewModel>? openSignPicker = null,
-        Action<Action<string>>? createBereitstellung = null)
+        Action<Action<string?>>? createBereitstellung = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(onChanged);
@@ -635,12 +635,20 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         if (_createBereitstellung is null)
         {
             ActionError = "Kein freier Bereitstellungsraum. Unter ORGANISATION einrichten.";
+            OfferRefusedSketch();
             return;
         }
 
         var known = Bereitstellungen.Select(b => b.NodeId).ToHashSet();
         _createBereitstellung(name =>
         {
+            // Closed without one: a drawing the dialog interrupted goes on.
+            if (name is null)
+            {
+                OfferRefusedSketch();
+                return;
+            }
+
             _awaitedBereitstellung = (name, known);
             PickAwaitedBereitstellung();
         });
