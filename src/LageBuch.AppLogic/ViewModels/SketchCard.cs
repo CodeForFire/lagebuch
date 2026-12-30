@@ -1,6 +1,8 @@
+using LageBuch.AppLogic.Services.Map;
 using LageBuch.AppLogic.Services.Map.Sketches;
 using LageBuch.Domain;
 using LageBuch.Domain.Map;
+using LageBuch.Domain.ValueObjects;
 
 namespace LageBuch.AppLogic.ViewModels;
 
@@ -28,6 +30,14 @@ public sealed class SketchCard
     public string? Label => _sketch.Label;
 
     public string Title => _sketch.Title;
+
+    public IReadOnlyList<GeoPoint> Points => _sketch.Points;
+
+    /// <summary>What the map draws for it.</summary>
+    internal OverlayShape Shape(IReadOnlyList<GeoPoint> points) => SketchLayer.Shape(_sketch.With(null, points, null, null, null));
+
+    /// <summary>The card as it reads once a change that was sent has arrived.</summary>
+    internal SketchCard Changed(IReadOnlyList<GeoPoint>? points = null) => new(_sketch.With(null, points, null, null, null));
 
     /// <summary>"Die Striche zeigen zur Gefahr · geplant · gezeichnet 30.12. 14:32".</summary>
     public string Detail => string.Join(

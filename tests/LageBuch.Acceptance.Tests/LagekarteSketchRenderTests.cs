@@ -140,6 +140,49 @@ public sealed class LagekarteSketchRenderTests : IDisposable
         }
     }
 
+    [AvaloniaFact]
+    public void A_point_is_moved_by_dragging_its_handle()
+    {
+        var (window, view, vm, session) = Show();
+        using var map = vm;
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [Marktplatz, new GeoPoint(48.1770, 11.2600)]);
+        session.AddMapSign("gesperrt", "Gesperrt", Marktplatz);
+        vm.MapTappedCommand.Execute(new GeoPoint(48.1770, 11.2600));
+        Dispatcher.UIThread.RunJobs();
+        Save(window, "karte-linien-punkte.png");
+
+        // The handle lies above the sign on the same spot.
+        var from = Middle(Handles(view)[0], window);
+        window.MouseDown(from, MouseButton.Left);
+        window.MouseMove(from + new Vector(30, 40));
+        window.MouseMove(from + new Vector(60, 80));
+        Dispatcher.UIThread.RunJobs();
+        window.MouseUp(from + new Vector(60, 80), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        var moved = session.Incident.MapSketches[0].Points[0];
+        Assert.NotEqual(Marktplatz, moved);
+        Assert.Equal(Marktplatz, session.Incident.MapSigns[0].Position);
+        var now = Middle(Handles(view)[0], window);
+        Assert.InRange(now.X - from.X, 58, 62);
+        Assert.InRange(now.Y - from.Y, 78, 82);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void A_handle_is_large_enough_for_a_finger()
+    {
+        var (window, view, vm, session) = Show(phone: true, "touch");
+        using var map = vm;
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [Marktplatz, new GeoPoint(48.1770, 11.2600)]);
+        vm.MapTappedCommand.Execute(Marktplatz);
+        Dispatcher.UIThread.RunJobs();
+        Save(window, "karte-linien-punkte-telefon.png");
+
+        Assert.All(Handles(view), h => Assert.True(h.Bounds.Width >= 48 && h.Bounds.Height >= 48, $"{h.Bounds.Size}"));
+        window.Close();
+    }
+
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
@@ -211,6 +254,9 @@ public sealed class LagekarteSketchRenderTests : IDisposable
         button.Command?.Execute(button.CommandParameter);
         Dispatcher.UIThread.RunJobs();
     }
+
+    private static List<Panel> Handles(LagekarteView view) =>
+        [.. Named<ItemsControl>(view, "SketchHandles").GetVisualDescendants().OfType<Panel>().Where(p => p.Classes.Contains("sketch-handle"))];
 
     private static Point OnMap(LagekarteView view, Window window, double x, double y)
     {

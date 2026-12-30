@@ -920,6 +920,10 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         if (screenToGeo(at.X - _markerGrabbedOffset.X, at.Y - _markerGrabbedOffset.Y) is { } position)
         {
             marker.Position = position;
+            if (marker.PointIndex is not null)
+            {
+                ShowSketches();
+            }
         }
 
         return true;
@@ -943,7 +947,14 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         var position = _markerMoved
             ? screenToGeo(at.X - _markerGrabbedOffset.X, at.Y - _markerGrabbedOffset.Y)
             : screenToGeo(at.X, at.Y);
-        if (position is not null)
+        if (marker.PointIndex is { } index)
+        {
+            if (_markerMoved)
+            {
+                MoveSketchPoint(index, position);
+            }
+        }
+        else if (position is not null)
         {
             if (_markerMoved)
             {
@@ -962,12 +973,16 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     /// <summary>Abandons a marker drag and restores its stored position.</summary>
     public void CancelMarkerDrag()
     {
-        if (_draggedMarker is not null && _markerMoved)
+        var marker = _draggedMarker;
+        _draggedMarker = null;
+        if (marker?.PointIndex is { } index)
+        {
+            MoveSketchPoint(index, null);
+        }
+        else if (marker is not null && _markerMoved)
         {
             RestoreMarkers();
         }
-
-        _draggedMarker = null;
     }
 
     /// <summary>Starts a sign drag from its stored or map-resolved offset.</summary>
@@ -1604,15 +1619,17 @@ public sealed class LagekarteUnitRow
 
 /// <summary>
 /// A mark on the map: a unit when <see cref="UnitId"/> is set, a Bereitstellungsraum when
-/// <see cref="NodeId"/> is, a taktisches Zeichen when <see cref="Sign"/> is, the Einsatzort otherwise.
+/// <see cref="NodeId"/> is, a taktisches Zeichen when <see cref="Sign"/> is, a point of a line or an
+/// area when <see cref="PointIndex"/> is, the Einsatzort otherwise.
 /// </summary>
 public sealed partial class LagekarteMarker : ObservableObject
 {
-    private LagekarteMarker(Guid? unitId, string title, GeoPoint position, string? vehicleType = null, LabelOffset? labelOffset = null, Guid? nodeId = null, SignCard? sign = null)
+    private LagekarteMarker(Guid? unitId, string title, GeoPoint position, string? vehicleType = null, LabelOffset? labelOffset = null, Guid? nodeId = null, SignCard? sign = null, int? pointIndex = null)
     {
         UnitId = unitId;
         NodeId = nodeId;
         Sign = sign;
+        PointIndex = pointIndex;
         Title = title;
         VehicleType = vehicleType;
         _position = position;
@@ -1627,7 +1644,10 @@ public sealed partial class LagekarteMarker : ObservableObject
     /// <summary>What is said about the taktisches Zeichen standing here; null for every other mark.</summary>
     public SignCard? Sign { get; }
 
-    public bool IsEinsatzort => UnitId is null && NodeId is null && Sign is null;
+    /// <summary>Which point of the open card's line or area this is the handle of; null for every other mark.</summary>
+    public int? PointIndex { get; }
+
+    public bool IsEinsatzort => UnitId is null && NodeId is null && Sign is null && PointIndex is null;
 
     /// <summary>Drawn with the Bereitstellungsraum's sign rather than a vehicle's.</summary>
     public bool IsBereitstellung => NodeId is not null;
@@ -1651,11 +1671,14 @@ public sealed partial class LagekarteMarker : ObservableObject
     [ObservableProperty]
     private LabelOffset? _labelOffset;
 
-    public string AutomationName => IsEinsatzort ? "Einsatzort" : IsBereitstellung ? $"Bereitstellungsraum {Title}: Standort" : $"{Title}: Standort";
+    public string AutomationName => PointIndex is not null ? Title : IsEinsatzort ? "Einsatzort" : IsBereitstellung ? $"Bereitstellungsraum {Title}: Standort" : $"{Title}: Standort";
 
     public string SignAutomationName => IsBereitstellung ? $"Bereitstellungsraum {Title}: taktisches Zeichen" : $"{Title}: taktisches Zeichen";
 
     public static LagekarteMarker Einsatzort(GeoPoint location) => new(null, "Einsatzort", location);
+
+    public static LagekarteMarker ForPoint(GeoPoint position, int index, int count) =>
+        new(null, $"Punkt {index + 1} von {count}", position, pointIndex: index);
 
     public static LagekarteMarker For(ForceUnit unit)
     {

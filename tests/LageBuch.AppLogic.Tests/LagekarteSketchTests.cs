@@ -19,6 +19,7 @@ public sealed class LagekarteSketchTests : IDisposable
     private static readonly GeoPoint A = new(48.1785, 11.2555);
     private static readonly GeoPoint B = new(48.17633, 11.25881);
     private static readonly GeoPoint C = new(48.1770, 11.2530);
+    private static readonly GeoPoint D = new(48.1792, 11.2571);
 
     private readonly List<LagekarteViewModel> _opened = new();
 
@@ -666,6 +667,191 @@ public sealed class LagekarteSketchTests : IDisposable
     }
 
     [Fact]
+    public void The_open_card_shows_a_handle_on_every_point()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("gefahrenbereich", "Gefahrenbereich", true, [A, B, C]);
+        Assert.Empty(vm.SketchHandles);
+
+        vm.MapTappedCommand.Execute(A);
+        Assert.Equal([A, B, C], vm.SketchHandles.Select(h => h.Position));
+        Assert.Equal("Punkt 1 von 3", vm.SketchHandles[0].AutomationName);
+        Assert.All(vm.SketchHandles, h => Assert.False(h.IsEinsatzort));
+
+        vm.CloseSketchCommand.Execute(null);
+        Assert.Empty(vm.SketchHandles);
+    }
+
+    [Fact]
+    public void Dragging_a_handle_moves_that_point_once()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("gefahrenbereich", "Gefahrenbereich", true, [A, B, C]);
+        vm.MapTappedCommand.Execute(A);
+        var entries = session.Incident.Journal.Count;
+        var changes = 0;
+        session.Changed += () => changes++;
+
+        vm.BeginMarkerDrag(vm.SketchHandles[1], (100, 100), (100, 100));
+        Assert.True(vm.ContinueMarkerDrag((150, 100), (_, _) => C));
+        Assert.Equal(0, changes);
+        Assert.True(vm.EndMarkerDrag((160, 100), (_, _) => D));
+
+        Assert.Equal(1, changes);
+        Assert.Equal([A, D, C], session.Incident.MapSketches[0].Points);
+        Assert.Equal([A, D, C], vm.SketchHandles.Select(h => h.Position));
+        Assert.Equal(entries, session.Incident.Journal.Count);
+        Assert.True(vm.HasSelectedSketch);
+    }
+
+    [Fact]
+    public void The_line_follows_while_dragging()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        var redraws = 0;
+        vm.PropertyChanged += (_, e) => redraws += e.PropertyName == nameof(vm.MapShapes) ? 1 : 0;
+
+        vm.BeginMarkerDrag(vm.SketchHandles[1], (100, 100), (100, 100));
+        vm.ContinueMarkerDrag((150, 100), (_, _) => D);
+
+        Assert.Equal([A, D], Assert.Single(vm.MapShapes).Parts[0]);
+        Assert.Equal(1, redraws);
+        Assert.Equal([A, B], session.Incident.MapSketches[0].Points);
+    }
+
+    [Fact]
+    public void A_moved_point_stays_where_it_was_put_until_the_host_answers()
+    {
+        var (local, _) = Open();
+        local.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        using var vm = OpenHeld(local);
+        vm.MapTappedCommand.Execute(A);
+
+        MoveHandle(vm, 1, D);
+        Assert.Equal([A, D], Assert.Single(vm.MapShapes).Parts[0]);
+
+        // The next point is moved from there, not from what the host still has.
+        MoveHandle(vm, 0, C);
+        Assert.Equal([C, D], vm.SketchHandles.Select(h => h.Position));
+
+        vm.ChangeRefused();
+        Assert.Equal([A, B], Assert.Single(vm.MapShapes).Parts[0]);
+        Assert.Equal([A, B], vm.SketchHandles.Select(h => h.Position));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Losing_the_pointer_or_leaving_the_map_puts_the_point_back(bool leavesMap)
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        vm.BeginMarkerDrag(vm.SketchHandles[1], (100, 100), (100, 100));
+        vm.ContinueMarkerDrag((150, 100), (_, _) => D);
+
+        if (leavesMap)
+        {
+            vm.EndMarkerDrag((900, 100), (_, _) => null);
+        }
+        else
+        {
+            vm.CancelMarkerDrag();
+        }
+
+        Assert.Equal([A, B], Assert.Single(vm.MapShapes).Parts[0]);
+        Assert.Equal([A, B], vm.SketchHandles.Select(h => h.Position));
+        Assert.Equal([A, B], session.Incident.MapSketches[0].Points);
+    }
+
+    [Fact]
+    public void A_sketch_removed_elsewhere_during_the_drag_ends_it_without_an_error()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        vm.BeginMarkerDrag(vm.SketchHandles[1], (100, 100), (100, 100));
+        vm.ContinueMarkerDrag((150, 100), (_, _) => D);
+
+        session.RemoveMapSketch(session.Incident.MapSketches[0].Id);
+
+        Assert.Empty(vm.SketchHandles);
+        Assert.False(vm.ContinueMarkerDrag((160, 100), (_, _) => D));
+        Assert.False(vm.EndMarkerDrag((160, 100), (_, _) => D));
+        Assert.Null(vm.ActionError);
+        Assert.Empty(vm.MapShapes);
+    }
+
+    [Fact]
+    public void A_change_from_another_device_does_not_end_the_drag()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        var handle = vm.SketchHandles[1];
+        vm.BeginMarkerDrag(handle, (100, 100), (100, 100));
+        vm.ContinueMarkerDrag((150, 100), (_, _) => D);
+
+        // Its other point, moved elsewhere at the same time, is kept as well.
+        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, points: [C, B]);
+        Assert.Same(handle, vm.SketchHandles[1]);
+        Assert.Equal([C, D], Assert.Single(vm.MapShapes).Parts[0]);
+        vm.EndMarkerDrag((160, 100), (_, _) => D);
+
+        Assert.Equal([C, D], session.Incident.MapSketches[0].Points);
+    }
+
+    [Fact]
+    public void A_tap_on_a_handle_changes_nothing()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.WaterPoints = [new WaterPoint(A, WaterPointKind.Hydrant, "UH 100")];
+        vm.SelectedSketch = new SketchCard(session.Incident.MapSketches[0]);
+
+        vm.BeginMarkerDrag(vm.SketchHandles[0], (100, 100), (100, 100));
+        Assert.True(vm.EndMarkerDrag((101, 100), (_, _) => A));
+
+        Assert.True(vm.HasSelectedSketch);
+        Assert.Null(vm.SelectedWaterPoint);
+        Assert.Equal([A, B], session.Incident.MapSketches[0].Points);
+    }
+
+    [Fact]
+    public void A_locked_einsatz_shows_no_handles()
+    {
+        var (session, _) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        session.Close();
+        using var closed = new LagekarteViewModel(session, () => { });
+
+        closed.MapTappedCommand.Execute(A);
+
+        Assert.True(closed.HasSelectedSketch);
+        Assert.Empty(closed.SketchHandles);
+    }
+
+    [Fact]
+    public void A_drawing_that_comes_back_hides_the_handles_until_it_is_done()
+    {
+        var (local, _) = Open();
+        local.AddMapSketch("gefahrenbereich", "Gefahrenbereich", true, [A, B, C]);
+        using var vm = OpenHeld(local);
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        vm.SelectedSketch = new SketchCard(local.Incident.MapSketches[0]);
+        Assert.Equal(3, vm.SketchHandles.Count);
+
+        vm.ChangeRefused();
+        Assert.Empty(vm.SketchHandles);
+
+        vm.CancelDrawingCommand.Execute(null);
+        Assert.Equal(3, vm.SketchHandles.Count);
+    }
+
+    [Fact]
     public void The_kinds_are_offered_folded_at_first()
     {
         var (_, vm) = Open();
@@ -696,6 +882,20 @@ public sealed class LagekarteSketchTests : IDisposable
         }
     }
 
+    private static LagekarteViewModel OpenHeld(LocalIncidentSession local)
+    {
+        var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        vm.Map.ChangeViewCommand.Execute(new MapViewChange(A, 17));
+        return vm;
+    }
+
+    private static void MoveHandle(LagekarteViewModel vm, int index, GeoPoint to)
+    {
+        vm.BeginMarkerDrag(vm.SketchHandles[index], (100, 100), (100, 100));
+        vm.ContinueMarkerDrag((150, 100), (_, _) => to);
+        vm.EndMarkerDrag((150, 100), (_, _) => to);
+    }
+
     private static void PlaceSignAndUnit(LocalIncidentSession session)
     {
         session.AddMapSign("gesperrt", "Gesperrt", A);
@@ -718,7 +918,7 @@ public sealed class LagekarteSketchTests : IDisposable
         return (session, vm);
     }
 
-    // A joined device whose host has not answered yet: a drawing is sent and nothing arrives.
+    // A joined device whose host has not answered yet: a drawing or a change is sent and nothing arrives.
     [SuppressMessage("Performance", "CA1812", Justification = "DispatchProxy creates it, through a class derived at run time.")]
     [SuppressMessage("Performance", "CA1852", Justification = "DispatchProxy creates it, through a class derived at run time.")]
     internal class HeldSession : DispatchProxy
@@ -735,7 +935,7 @@ public sealed class LagekarteSketchTests : IDisposable
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
             ArgumentNullException.ThrowIfNull(targetMethod);
-            return targetMethod.Name == nameof(IIncidentSession.AddMapSketch) ? null : targetMethod.Invoke(_inner, args);
+            return targetMethod.Name is nameof(IIncidentSession.AddMapSketch) or nameof(IIncidentSession.ChangeMapSketch) ? null : targetMethod.Invoke(_inner, args);
         }
     }
 }

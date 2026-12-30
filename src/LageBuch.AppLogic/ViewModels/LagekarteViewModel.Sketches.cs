@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services.Map;
@@ -46,6 +47,12 @@ public sealed partial class LagekarteViewModel
     [NotifyPropertyChangedFor(nameof(HasSelectedSketch))]
     private SketchCard? _selectedSketch;
 
+    /// <summary>
+    /// A handle on every point of the open card's line or area, to drag it by; none while something
+    /// is being drawn, or in a closed Einsatz.
+    /// </summary>
+    public ObservableCollection<LagekarteMarker> SketchHandles { get; } = [];
+
     /// <summary>The name on the open card as it is being typed.</summary>
     [ObservableProperty]
     private string _sketchLabel = string.Empty;
@@ -69,6 +76,70 @@ public sealed partial class LagekarteViewModel
         if (oldValue?.SketchId != newValue?.SketchId || oldValue?.Label != newValue?.Label)
         {
             SketchLabel = newValue?.Label ?? string.Empty;
+        }
+
+        ShowHandles(isSameSketch: oldValue?.SketchId == newValue?.SketchId);
+        ShowSketches();
+    }
+
+    partial void OnDraftChanged(SketchDraft? value) => ShowHandles(isSameSketch: true);
+
+    // A handle that stays is only moved, and the one under the finger not even that: a change from
+    // another device does not end a drag.
+    private void ShowHandles(bool isSameSketch)
+    {
+        var points = CanEdit && !IsDrawing && SelectedSketch is { } card ? card.Points : [];
+        if (isSameSketch && points.Count == SketchHandles.Count)
+        {
+            foreach (var (handle, point) in SketchHandles.Zip(points))
+            {
+                if (!ReferenceEquals(handle, _draggedMarker))
+                {
+                    handle.Position = point;
+                }
+            }
+
+            return;
+        }
+
+        // Before its control goes, which would lose the pointer and put back a mark that is no more.
+        if (_draggedMarker is { PointIndex: not null })
+        {
+            _draggedMarker = null;
+        }
+
+        SketchHandles.Clear();
+        for (var i = 0; i < points.Count; i++)
+        {
+            SketchHandles.Add(LagekarteMarker.ForPoint(points[i], i, points.Count));
+        }
+    }
+
+    // Stores the point where its handle was let go; null puts it back.
+    private void MoveSketchPoint(int index, GeoPoint? position)
+    {
+        if (SelectedSketch is not { } card)
+        {
+            return;
+        }
+
+        if (position is not null)
+        {
+            ChangeSelectedSketch(card, points: [.. card.Points.Select((p, i) => i == index ? position : p)]);
+        }
+
+        // Refused or abandoned: the handle goes back to where the card has the point.
+        ShowHandles(isSameSketch: true);
+        ShowSketches();
+    }
+
+    // A joined device gets the change only with the host's answer. The card, and with it the map,
+    // shows already what was asked for, so that the next change builds on it.
+    private void ChangeSelectedSketch(SketchCard card, IReadOnlyList<GeoPoint>? points = null)
+    {
+        if (Run(() => _session.ChangeMapSketch(card.SketchId, points: points)) && ReferenceEquals(SelectedSketch, card))
+        {
+            SelectedSketch = card.Changed(points);
         }
     }
 
@@ -249,19 +320,32 @@ public sealed partial class LagekarteViewModel
     {
         var sketches = _session.Incident.MapSketches;
         SettleSentSketches(sketches);
-        var shapes = sketches.Select(SketchLayer.Shape).ToList();
-        if (!shapes.SequenceEqual(_sketchShapes, SketchLayer.SameLook))
-        {
-            _sketchShapes = shapes;
-            OnPropertyChanged(nameof(MapShapes));
-        }
 
         // The open card follows its sketch, and closes when another device took it off.
         if (SelectedSketch is { } card)
         {
             SelectedSketch = sketches.FirstOrDefault(s => s.Id == card.SketchId) is { } sketch ? new SketchCard(sketch) : null;
         }
+
+        ShowSketches();
     }
+
+    // The open one as its card has it, with a point still under the finger where the finger is.
+    private void ShowSketches()
+    {
+        var card = SelectedSketch;
+        var shapes = _session.Incident.MapSketches
+            .Select(s => s.Id == card?.SketchId ? card.Shape(HandledPoints(card)) : SketchLayer.Shape(s))
+            .ToList();
+        if (!shapes.SequenceEqual(_sketchShapes, SketchLayer.SameLook))
+        {
+            _sketchShapes = shapes;
+            OnPropertyChanged(nameof(MapShapes));
+        }
+    }
+
+    private IReadOnlyList<GeoPoint> HandledPoints(SketchCard card) =>
+        SketchHandles.Count == card.Points.Count ? [.. SketchHandles.Select(h => h.Position)] : card.Points;
 
     /// <summary>A drawing on its way to the host, and the sketches there were before it: none of those is the answer.</summary>
     private sealed record SentSketch(SketchDraft Draft, IReadOnlySet<Guid> Known);
