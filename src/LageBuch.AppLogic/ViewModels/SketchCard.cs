@@ -1,0 +1,41 @@
+using LageBuch.AppLogic.Services.Map.Sketches;
+using LageBuch.Domain;
+using LageBuch.Domain.Map;
+
+namespace LageBuch.AppLogic.ViewModels;
+
+/// <summary>What the Lagekarte says about a drawn line or area after a tap on it.</summary>
+public sealed class SketchCard
+{
+    private readonly MapSketch _sketch;
+
+    public SketchCard(MapSketch sketch)
+    {
+        ArgumentNullException.ThrowIfNull(sketch);
+        _sketch = sketch;
+        Definition = SketchCatalogue.Find(sketch.Key);
+    }
+
+    public Guid SketchId => _sketch.Id;
+
+    /// <summary>How it is drawn; null when only another release knows it.</summary>
+    public SketchDefinition? Definition { get; }
+
+    /// <summary>The name it was drawn under, whatever this release calls it.</summary>
+    public string Name => _sketch.Name;
+
+    /// <summary>The Lagebuchführer's own name for it.</summary>
+    public string? Label => _sketch.Label;
+
+    public string Title => _sketch.Title;
+
+    /// <summary>"Die Striche zeigen zur Gefahr · geplant · gezeichnet 30.12. 14:32".</summary>
+    public string Detail => string.Join(
+        " · ",
+        new[]
+        {
+            Definition is null ? "In dieser Version nicht bekannt" : Definition.Meaning,
+            _sketch.IsPlanned ? "geplant" : null,
+            $"gezeichnet {Formatting.DayAndTime(_sketch.DrawnAt)}",
+        }.OfType<string>());
+}

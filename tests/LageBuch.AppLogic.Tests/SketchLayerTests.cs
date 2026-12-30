@@ -71,12 +71,24 @@ public class SketchLayerTests
     }
 
     [Fact]
-    public void A_tap_outside_finds_nothing()
+    public void A_tap_on_the_outline_of_an_area_finds_it_from_outside_too()
     {
         var area = Square("a", 0, 100);
 
-        Assert.Null(SketchLayer.At([area], At(101, 50), Zoom));
-        Assert.Null(SketchLayer.At([area], At(50, -1), Zoom));
+        foreach (var (x, y) in new (double, double)[] { (0, 0), (100, 100), (111.9, 50), (50, -11.9), (-11.9, 50) })
+        {
+            Assert.Same(area, SketchLayer.At([area], At(x, y), Zoom));
+        }
+    }
+
+    [Fact]
+    public void A_tap_beside_everything_finds_nothing()
+    {
+        var area = Square("a", 0, 100);
+
+        Assert.Null(SketchLayer.At([area], At(112.5, 50), Zoom));
+        Assert.Null(SketchLayer.At([area], At(50, -12.5), Zoom));
+        Assert.Null(SketchLayer.At([area], At(-12.5, 50), Zoom));
         Assert.Null(SketchLayer.At([], At(0, 0), Zoom));
     }
 

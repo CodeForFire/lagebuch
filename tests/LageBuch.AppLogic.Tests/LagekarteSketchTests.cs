@@ -1,0 +1,481 @@
+using LageBuch.AppLogic.Services.Map;
+using LageBuch.AppLogic.Services.Map.Sketches;
+using LageBuch.AppLogic.ViewModels;
+using LageBuch.Domain;
+using LageBuch.Domain.Map;
+using LageBuch.Domain.ValueObjects;
+
+namespace LageBuch.AppLogic.Tests;
+
+/// <summary>Drawing lines and areas on the Lagekarte (#1102).</summary>
+public sealed class LagekarteSketchTests : IDisposable
+{
+    private static readonly DateTimeOffset T0 = new(2026, 12, 30, 14, 32, 0, TimeSpan.FromHours(1));
+    private static readonly GeoPoint A = new(48.1785, 11.2555);
+    private static readonly GeoPoint B = new(48.17633, 11.25881);
+    private static readonly GeoPoint C = new(48.1770, 11.2530);
+
+    private readonly List<LagekarteViewModel> _opened = new();
+
+    public void Dispose()
+    {
+        foreach (var vm in _opened)
+        {
+            vm.Dispose();
+        }
+    }
+
+    [Fact]
+    public void Tapping_points_and_finishing_draws_the_area()
+    {
+        var (session, vm) = Open();
+
+        Draw(vm, "gefahrenbereich", A, B, C);
+        Assert.Empty(session.Incident.MapSketches);
+        vm.FinishSketchCommand.Execute(null);
+
+        var sketch = Assert.Single(session.Incident.MapSketches);
+        Assert.Equal(("gefahrenbereich", "Gefahrenbereich", true), (sketch.Key, sketch.Name, sketch.IsArea));
+        Assert.Equal([A, B, C], sketch.Points);
+        Assert.False(vm.IsDrawing);
+        Assert.Null(vm.DrawingHint);
+        Assert.Equal("Gefahrenbereich", vm.SelectedSketch?.Name);
+    }
+
+    [Fact]
+    public void The_hint_counts_the_points_and_says_what_the_kind_means()
+    {
+        var (_, vm) = Open();
+        Assert.False(vm.IsDrawing);
+
+        Draw(vm, "riegelstellung");
+        Assert.True(vm.IsDrawing);
+        Assert.Equal(("Riegelstellung: Punkte antippen", "Die Striche zeigen zur Gefahr"), (vm.DrawingHint, vm.DrawingDetail));
+        vm.MapTappedCommand.Execute(A);
+        Assert.Equal("Riegelstellung: Punkte antippen (1)", vm.DrawingHint);
+    }
+
+    [Theory]
+    [InlineData("riegelstellung", 2)]
+    [InlineData("gefahrenbereich", 3)]
+    public void Finish_waits_for_two_points_of_a_line_and_three_of_an_area(string key, int needed)
+    {
+        var (session, vm) = Open();
+        Assert.False(vm.FinishSketchCommand.CanExecute(null));
+        Draw(vm, key);
+        foreach (var point in new[] { A, B, C }.Take(needed))
+        {
+            Assert.False(vm.FinishSketchCommand.CanExecute(null));
+            vm.MapTappedCommand.Execute(point);
+        }
+
+        Assert.True(vm.FinishSketchCommand.CanExecute(null));
+        vm.FinishSketchCommand.Execute(null);
+        Assert.Equal(needed, Assert.Single(session.Incident.MapSketches).Points.Count);
+    }
+
+    [Fact]
+    public void Undo_takes_back_the_last_point_and_cancel_everything()
+    {
+        var (session, vm) = Open();
+        Draw(vm, "gefahrenbereich", A, B);
+
+        vm.UndoSketchPointCommand.Execute(null);
+        Assert.Equal([A], vm.Draft?.Points);
+        vm.UndoSketchPointCommand.Execute(null);
+        Assert.False(vm.UndoSketchPointCommand.CanExecute(null));
+        Assert.True(vm.IsDrawing);
+
+        vm.MapTappedCommand.Execute(A);
+        vm.CancelDrawingCommand.Execute(null);
+        Assert.False(vm.IsDrawing);
+        Assert.Empty(session.Incident.MapSketches);
+        Assert.Empty(vm.MapShapes);
+    }
+
+    [Fact]
+    public void The_201st_point_is_not_taken()
+    {
+        var (_, vm) = Open();
+        Draw(vm, "riegelstellung", [.. Enumerable.Range(0, 200).Select(i => new GeoPoint(48 + (i * 0.001), 11))]);
+        Assert.Equal("Riegelstellung: höchstens 200 Punkte", vm.DrawingHint);
+
+        vm.MapTappedCommand.Execute(new GeoPoint(49, 11));
+
+        Assert.Equal(200, vm.Draft?.Points.Count);
+    }
+
+    [Fact]
+    public void A_second_tap_on_the_same_spot_adds_nothing()
+    {
+        var (_, vm) = Open();
+
+        Draw(vm, "riegelstellung", A, A, B, A);
+
+        Assert.Equal([A, B, A], vm.Draft?.Points);
+    }
+
+    [Fact]
+    public void A_point_can_be_set_in_the_middle_of_the_map()
+    {
+        var (_, vm) = Open();
+        vm.AddSketchPointAtCenterCommand.Execute(null);
+        Assert.Null(vm.Draft);
+        Draw(vm, "riegelstellung");
+        vm.Map.ChangeViewCommand.Execute(new MapViewChange(B, 17));
+
+        vm.AddSketchPointAtCenterCommand.Execute(null);
+
+        Assert.Equal(vm.Map.Center, Assert.Single(vm.Draft!.Points));
+    }
+
+    [Fact]
+    public void A_tap_on_a_sign_or_a_unit_while_drawing_adds_a_point_there()
+    {
+        var (session, vm) = Open();
+        PlaceSignAndUnit(session);
+        Draw(vm, "riegelstellung");
+
+        vm.BeginMarkerDrag(vm.PlacedSigns[0], (100, 100), (100, 100));
+        vm.EndMarkerDrag((101, 100), (_, _) => B);
+        vm.BeginSignDrag(vm.Signs[0], (100, 100), new LabelOffset(10, 10));
+        vm.EndSignDrag((101, 100), (_, _) => C);
+
+        Assert.Equal([B, C], vm.Draft?.Points);
+        Assert.Null(vm.SelectedSign);
+    }
+
+    [Fact]
+    public void Dragging_a_sign_or_a_unit_while_drawing_moves_nothing_and_adds_no_point()
+    {
+        var (session, vm) = Open();
+        PlaceSignAndUnit(session);
+        Draw(vm, "riegelstellung");
+
+        vm.BeginMarkerDrag(vm.PlacedSigns[0], (100, 100), (100, 100));
+        Assert.False(vm.ContinueMarkerDrag((150, 100), (_, _) => B));
+        vm.EndMarkerDrag((150, 100), (_, _) => B);
+        vm.BeginSignDrag(vm.Signs[0], (100, 100), new LabelOffset(10, 10));
+        Assert.False(vm.UpdateSignDrag((150, 100)));
+        vm.EndSignDrag((150, 100), (_, _) => B);
+
+        Assert.Empty(vm.Draft!.Points);
+        Assert.Equal(A, session.Incident.MapSigns[0].Position);
+        Assert.Null(session.Incident.Forces[0].LabelOffset);
+    }
+
+    [Fact]
+    public void A_change_from_another_device_leaves_the_drawing_alone()
+    {
+        var (session, vm) = Open();
+        Draw(vm, "gefahrenbereich", A, B);
+
+        session.AddMapSign("gefahr", "Gefahr", C);
+        vm.ChangeRefused();
+
+        Assert.Equal([A, B], vm.Draft?.Points);
+    }
+
+    [Fact]
+    public void A_refused_drawing_can_be_finished_again()
+    {
+        var (session, vm) = Open();
+        for (var i = 0; i < Incident.MaxMapSketches; i++)
+        {
+            session.AddMapSketch("a", "A", false, [A, B]);
+        }
+
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        Assert.Equal("Nicht möglich: Ein Einsatz hat höchstens 200 Linien und Flächen auf der Lagekarte.", vm.ActionError);
+        Assert.Equal([A, B], vm.Draft?.Points);
+
+        session.RemoveMapSketch(session.Incident.MapSketches[0].Id);
+        vm.FinishSketchCommand.Execute(null);
+        Assert.Null(vm.ActionError);
+        Assert.False(vm.IsDrawing);
+        Assert.Equal("riegelstellung", session.Incident.MapSketches[^1].Key);
+    }
+
+    [Fact]
+    public void Picking_a_sign_cancels_the_drawing_and_drawing_cancels_the_pick()
+    {
+        var (_, vm) = Open();
+        Draw(vm, "riegelstellung", A);
+
+        vm.PlaceSignCommand.Execute(vm.Favourites.Single(f => f.Definition.Key == "gesperrt"));
+        Assert.True(vm.IsPlacing);
+        Assert.False(vm.IsDrawing);
+
+        Draw(vm, "riegelstellung");
+        Assert.False(vm.IsPlacing);
+        Assert.Empty(vm.Draft!.Points);
+    }
+
+    [Fact]
+    public void Escape_cancels_the_drawing()
+    {
+        var (_, vm) = Open();
+        Draw(vm, "riegelstellung", A);
+
+        // The view's Escape key runs this command.
+        vm.CancelPlacingCommand.Execute(null);
+
+        Assert.False(vm.IsDrawing);
+    }
+
+    [Fact]
+    public void Tapping_a_sketch_opens_its_card_and_a_tap_elsewhere_closes_it()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+
+        vm.MapTappedCommand.Execute(A);
+        Assert.Equal("Riegelstellung", vm.SelectedSketch?.Name);
+        Assert.True(vm.HasSelectedSketch);
+        Assert.Equal("Die Striche zeigen zur Gefahr · gezeichnet 30.12. 14:32", vm.SelectedSketch?.Detail);
+
+        vm.MapTappedCommand.Execute(new GeoPoint(48.2, 11.3));
+        Assert.False(vm.HasSelectedSketch);
+
+        vm.MapTappedCommand.Execute(A);
+        vm.CloseSketchCommand.Execute(null);
+        Assert.Null(vm.SelectedSketch);
+    }
+
+    [Fact]
+    public void A_water_point_on_a_sketch_wins_and_the_cards_exclude_each_other()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("gefahrenbereich", "Gefahrenbereich", true, [A, B, C]);
+        session.AddMapSign("gesperrt", "Gesperrt", A);
+        var hydrant = new WaterPoint(B, WaterPointKind.Hydrant, "UH 100");
+        vm.WaterPoints = [hydrant];
+        vm.Map.ChangeViewCommand.Execute(new MapViewChange(B, 17));
+
+        vm.MapTappedCommand.Execute(A);
+        Assert.NotNull(vm.SelectedSketch);
+        vm.MapTappedCommand.Execute(B);
+        Assert.Equal(hydrant, vm.SelectedWaterPoint);
+        Assert.Null(vm.SelectedSketch);
+
+        vm.MapTappedCommand.Execute(A);
+        Assert.Null(vm.SelectedWaterPoint);
+        vm.BeginMarkerDrag(vm.PlacedSigns[0], (100, 100), (100, 100));
+        vm.EndMarkerDrag((101, 100), (_, _) => A);
+        Assert.NotNull(vm.SelectedSign);
+        Assert.Null(vm.SelectedSketch);
+        vm.MapTappedCommand.Execute(A);
+        Assert.Null(vm.SelectedSign);
+        Assert.NotNull(vm.SelectedSketch);
+    }
+
+    [Fact]
+    public void Starting_to_draw_or_to_place_closes_the_card()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        session.AddMapSign("gesperrt", "Gesperrt", C);
+
+        vm.MapTappedCommand.Execute(A);
+        Draw(vm, "riegelstellung");
+        Assert.Null(vm.SelectedSketch);
+        vm.CancelDrawingCommand.Execute(null);
+
+        vm.MapTappedCommand.Execute(A);
+        vm.PlaceSignCommand.Execute(vm.Favourites.Single(f => f.Definition.Key == "gesperrt"));
+        Assert.Null(vm.SelectedSketch);
+    }
+
+    [Fact]
+    public void Another_device_removing_the_sketch_closes_its_card()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        vm.SketchLabel = "Nord";
+
+        session.RemoveMapSketch(session.Incident.MapSketches[0].Id);
+
+        Assert.Null(vm.SelectedSketch);
+        Assert.Null(vm.ActionError);
+        Assert.Equal(string.Empty, vm.SketchLabel);
+    }
+
+    [Fact]
+    public void Renaming_and_removing_go_through_the_session()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("grenze-einsatzabschnitt", "Grenze eines Einsatzabschnittes", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        Assert.Equal(string.Empty, vm.SketchLabel);
+
+        vm.SketchLabel = " Nord ";
+        vm.RenameSketchCommand.Execute(null);
+        Assert.Equal("Nord", session.Incident.MapSketches[0].Label);
+        Assert.Equal(("Nord", "Nord"), (vm.SelectedSketch?.Label, vm.SketchLabel));
+
+        vm.SketchLabel = string.Empty;
+        vm.RenameSketchCommand.Execute(null);
+        Assert.Null(session.Incident.MapSketches[0].Label);
+
+        vm.RemoveSketchCommand.Execute(null);
+        Assert.Empty(session.Incident.MapSketches);
+        Assert.Null(vm.SelectedSketch);
+    }
+
+    [Fact]
+    public void A_name_typed_but_not_confirmed_is_kept_when_the_card_is_left()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        vm.SketchLabel = "Nord";
+
+        vm.MapTappedCommand.Execute(new GeoPoint(48.2, 11.3));
+
+        Assert.Null(vm.SelectedSketch);
+        Assert.Equal("Nord", session.Incident.MapSketches[0].Label);
+    }
+
+    [Fact]
+    public void A_change_from_another_device_does_not_take_away_the_name_being_typed()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        vm.SketchLabel = "No";
+
+        session.AddMapSign("gefahr", "Gefahr", C);
+        Assert.Equal("No", vm.SketchLabel);
+
+        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, label: "Süd");
+        Assert.Equal("Süd", vm.SketchLabel);
+    }
+
+    [Fact]
+    public void Removing_asks_first()
+    {
+        var asked = new List<(string Title, string Text, Action Confirm)>();
+        var (session, vm) = Open((title, text, confirm) => asked.Add((title, text, confirm)));
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, label: "Nord");
+        vm.MapTappedCommand.Execute(A);
+
+        vm.RemoveSketchCommand.Execute(null);
+
+        var (title, text, confirm) = Assert.Single(asked);
+        Assert.Equal(("Von der Karte nehmen?", "„Riegelstellung (Nord)“ wird von der Lagekarte genommen. Fortfahren?"), (title, text));
+        Assert.Single(session.Incident.MapSketches);
+        confirm();
+        Assert.Empty(session.Incident.MapSketches);
+    }
+
+    [Fact]
+    public void The_map_shows_the_sketches_and_the_drawing_in_progress()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        var drawn = Assert.Single(vm.MapShapes);
+        Assert.Equal(SketchMark.Ticks, drawn.Sketch?.Mark);
+
+        Draw(vm, "gefahrenbereich", C);
+        Assert.Equal([OverlayShapeKind.Line, OverlayShapeKind.Point], vm.MapShapes.Select(s => s.Kind));
+        vm.MapTappedCommand.Execute(A);
+        Assert.Equal([OverlayShapeKind.Line, OverlayShapeKind.Line, OverlayShapeKind.Point], vm.MapShapes.Select(s => s.Kind));
+        vm.MapTappedCommand.Execute(B);
+        Assert.Equal([OverlayShapeKind.Line, OverlayShapeKind.Area, OverlayShapeKind.Point], vm.MapShapes.Select(s => s.Kind));
+        Assert.Same(drawn, vm.MapShapes[0]);
+        Assert.Equal(3, vm.MapShapes[2].Parts.Count);
+    }
+
+    [Fact]
+    public void An_unrelated_change_does_not_redraw_the_sketches()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        var redraws = 0;
+        vm.PropertyChanged += (_, e) => redraws += e.PropertyName == nameof(vm.MapShapes) ? 1 : 0;
+
+        session.AddMapSign("gefahr", "Gefahr", C);
+        Assert.Equal(0, redraws);
+
+        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, points: [A, C]);
+        Assert.Equal(1, redraws);
+        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, isPlanned: true);
+        Assert.Equal(2, redraws);
+    }
+
+    [Fact]
+    public void A_closed_Einsatz_shows_a_card_but_changes_nothing()
+    {
+        var (session, _) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        session.Close();
+        using var closed = new LagekarteViewModel(session, () => { });
+
+        closed.MapTappedCommand.Execute(A);
+        closed.SketchLabel = "Nord";
+        closed.RenameSketchCommand.Execute(null);
+        closed.RemoveSketchCommand.Execute(null);
+        Assert.True(closed.HasSelectedSketch);
+        Assert.Null(closed.ActionError);
+        Draw(closed, "riegelstellung");
+
+        Assert.False(closed.IsDrawing);
+        Assert.Null(Assert.Single(session.Incident.MapSketches).Label);
+    }
+
+    [Fact]
+    public void The_kinds_are_offered_folded_at_first()
+    {
+        var (_, vm) = Open();
+        Assert.Equal(SketchCatalogue.All, vm.SketchKinds);
+        Assert.False(vm.IsSketchesExpanded);
+
+        vm.ToggleSketchesCommand.Execute(null);
+
+        Assert.True(vm.IsSketchesExpanded);
+    }
+
+    [Fact]
+    public void An_unknown_kind_says_so_on_its_card()
+    {
+        var card = new SketchCard(MapSketch.Create("gibt-es-noch-nicht", "Neue Linie", false, [A, B], T0, "Muster").With("Nord", null, true, null, null));
+
+        Assert.Equal("In dieser Version nicht bekannt · geplant · gezeichnet 30.12. 14:32", card.Detail);
+        Assert.Equal(("Neue Linie", "Neue Linie (Nord)"), (card.Name, card.Title));
+        Assert.Null(card.Definition);
+    }
+
+    private static void Draw(LagekarteViewModel vm, string key, params GeoPoint[] points)
+    {
+        vm.DrawSketchCommand.Execute(SketchCatalogue.Find(key));
+        foreach (var point in points)
+        {
+            vm.MapTappedCommand.Execute(point);
+        }
+    }
+
+    private static void PlaceSignAndUnit(LocalIncidentSession session)
+    {
+        session.AddMapSign("gesperrt", "Gesperrt", A);
+        session.AddForceUnit("FF Musterstadt", 9, "Florian Musterstadt 40/1", "Im Einsatz");
+        session.PlaceForceUnit(session.Incident.Forces[0].Id, A);
+    }
+
+    private (LocalIncidentSession Session, LagekarteViewModel Vm) Open(Action<string, string, Action>? requestConfirm = null)
+    {
+        var session = TestSession.StartNew(
+            new FakeStore(),
+            new FixedClock(T0),
+            new SessionOperator("Müller", "FFB 12/1"),
+            "/x.lagebuch",
+            Array.Empty<(string, bool)>(),
+            Array.Empty<(string, bool)>());
+        var vm = new LagekarteViewModel(session, () => { }, requestConfirm: requestConfirm);
+        vm.Map.ChangeViewCommand.Execute(new MapViewChange(A, 17));
+        _opened.Add(vm);
+        return (session, vm);
+    }
+}

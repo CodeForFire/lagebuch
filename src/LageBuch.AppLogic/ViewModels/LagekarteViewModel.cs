@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.Services.Map;
 using LageBuch.AppLogic.Services.Map.Signs;
+using LageBuch.AppLogic.Services.Map.Sketches;
 using LageBuch.AppLogic.Services.Weather;
 using LageBuch.Domain;
 using LageBuch.Domain.Etb;
@@ -318,8 +319,20 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     /// <summary>The profile in words: length, how much higher the Einsatzort lies, the climb on the way, the highest point.</summary>
     public string? ProfileSummary => Profile is { } profile ? Describe(profile) : null;
 
-    /// <summary>What the map draws over its tiles: the Kartenebenen, and the open profile's line.</summary>
-    public IReadOnlyList<OverlayShape> MapShapes => Profile is { } profile ? [.. Overlays.VisibleShapes, .. ProfileShapes(profile)] : Overlays.VisibleShapes;
+    /// <summary>
+    /// What the map draws over its tiles: the Kartenebenen, the drawn lines and areas with the one
+    /// being drawn, and the open profile's line.
+    /// </summary>
+    public IReadOnlyList<OverlayShape> MapShapes =>
+        Profile is null && Draft is null && _sketchShapes.Count == 0
+            ? Overlays.VisibleShapes
+            :
+            [
+                .. Overlays.VisibleShapes,
+                .. _sketchShapes,
+                .. Draft is { } draft ? SketchLayer.Shapes(draft.Definition, draft.Points) : [],
+                .. Profile is { } profile ? ProfileShapes(profile) : [],
+            ];
 
     private bool CanShowProfile => SelectedWaterPoint is not null && _session.Incident.Location is not null && Terrain.Elevation is not null;
 
@@ -808,13 +821,15 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     private void CancelPlacing()
     {
         Placing = null;
+        Draft = null;
         _awaitedBereitstellung = null;
         ShowBereitstellungChoices([]);
     }
 
     /// <summary>
-    /// A tap on the map: places what was picked there. Without a pick it opens the card of the
-    /// water point under the finger, or closes the card when there is none.
+    /// A tap on the map: places what was picked there, or sets the next point of the line or area
+    /// being drawn. Without either it opens the card of the water point under the finger, or of the
+    /// line or area, or closes the card when there is none.
     /// </summary>
     [RelayCommand]
     private void MapTapped(GeoPoint? point)
@@ -824,10 +839,22 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
             return;
         }
 
+        if (Draft is { } draft)
+        {
+            AddSketchPoint(draft, point);
+            return;
+        }
+
         if (Placing is not { } target)
         {
+            LeaveSketch();
             SelectedSign = null;
             SelectedWaterPoint = VisibleWaterPoints is { } water ? WaterPointLayer.At(water, point, Map.Zoom, Map.Rotation, SelectedWaterPoint) : null;
+            if (SelectedWaterPoint is null)
+            {
+                SelectSketchAt(point);
+            }
+
             return;
         }
 
@@ -860,7 +887,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     public bool ContinueMarkerDrag((double X, double Y) at, Func<double, double, GeoPoint?> screenToGeo)
     {
         ArgumentNullException.ThrowIfNull(screenToGeo);
-        if (_draggedMarker is not { } marker || !CanEdit
+        if (_draggedMarker is not { } marker || !CanEdit || IsDrawing
             || (!_markerMoved && Math.Abs(at.X - _markerPressedAt.X) < MarkerTapSlop && Math.Abs(at.Y - _markerPressedAt.Y) < MarkerTapSlop))
         {
             return false;
@@ -885,6 +912,11 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         }
 
         _draggedMarker = null;
+        if (IsDrawing && IsPastSlop(at, _markerPressedAt))
+        {
+            return true;
+        }
+
         var position = _markerMoved
             ? screenToGeo(at.X - _markerGrabbedOffset.X, at.Y - _markerGrabbedOffset.Y)
             : screenToGeo(at.X, at.Y);
@@ -929,7 +961,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     /// <summary>Updates the sign's preview after the pointer has moved past tap slop.</summary>
     public bool UpdateSignDrag((double X, double Y) at)
     {
-        if (_draggedSign is not { } marker || !CanEdit || !HasMoved(at))
+        if (_draggedSign is not { } marker || !CanEdit || IsDrawing || !HasMoved(at))
         {
             return false;
         }
@@ -950,6 +982,11 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         }
 
         _draggedSign = null;
+        if (IsDrawing && IsPastSlop(at, _signPressedAt))
+        {
+            return true;
+        }
+
         if (_signMoved && marker.LabelOffset is { } offset)
         {
             MoveLabel(marker, offset);
@@ -972,6 +1009,10 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
 
         _draggedSign = null;
     }
+
+    // While a line or an area is drawn no mark can be dragged, and a drag that began on one is no tap.
+    private static bool IsPastSlop((double X, double Y) at, (double X, double Y) pressed) =>
+        Math.Abs(at.X - pressed.X) >= MarkerTapSlop || Math.Abs(at.Y - pressed.Y) >= MarkerTapSlop;
 
     private bool HasMoved((double X, double Y) at)
     {
@@ -1019,8 +1060,14 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     // details, from the Organisation, instead of tapping the map there. A Zeichen opens its card.
     private bool OpenDetails(LagekarteMarker marker)
     {
+        if (IsDrawing)
+        {
+            return false;
+        }
+
         if (Placing is null && marker.Sign is { } sign)
         {
+            LeaveSketch();
             SelectedWaterPoint = null;
             SelectedSign = sign;
             return true;
@@ -1193,6 +1240,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         if (CanEdit)
         {
             ActionError = null;
+            LeaveSketch();
             CancelPlacing();
             Placing = target;
         }
@@ -1301,6 +1349,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
             SelectedSign = PlacedSigns.Select(s => s.Sign).FirstOrDefault(s => s?.SignId == card.SignId);
         }
 
+        RefreshSketches();
         PinPositions = Markers.Concat(PlacedSigns).Select(m => m.Position).ToList();
         EinsatzortPosition = incident.Location;
         Terrain.Einsatzort = incident.Location;

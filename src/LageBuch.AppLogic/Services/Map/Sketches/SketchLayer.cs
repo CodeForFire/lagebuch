@@ -6,7 +6,7 @@ namespace LageBuch.AppLogic.Services.Map.Sketches;
 /// <summary>The drawn lines and areas as the map shows them, and which of them a tap is meant for.</summary>
 public static class SketchLayer
 {
-    /// <summary>How far beside a line, in pixels, a tap still means it.</summary>
+    /// <summary>How far beside a line or an outline, in pixels, a tap still means it.</summary>
     public const double HitRadiusPixels = 12;
 
     private const double StrokeWidth = 3;
@@ -36,8 +36,45 @@ public static class SketchLayer
     }
 
     /// <summary>
+    /// A line or area while it is drawn: what its points make so far, and every point as a dot, so
+    /// that the first tap shows already.
+    /// </summary>
+    public static IReadOnlyList<OverlayShape> Shapes(SketchDefinition kind, IReadOnlyList<GeoPoint> points)
+    {
+        ArgumentNullException.ThrowIfNull(kind);
+        ArgumentNullException.ThrowIfNull(points);
+        if (points.Count == 0)
+        {
+            return [];
+        }
+
+        var isArea = kind.IsArea && points.Count >= MapSketch.MinPoints(isArea: true);
+        var style = new OverlayStyle(isArea ? kind.FillArgb : 0, kind.StrokeArgb, StrokeWidth);
+        var bounds = GeoBounds.Of(points);
+        var dots = new OverlayShape(OverlayShapeKind.Point, [.. points.Select(p => new[] { p })], style, null, bounds);
+        if (points.Count < MapSketch.MinPoints(isArea: false))
+        {
+            return [dots];
+        }
+
+        var look = new SketchLook(kind.Mark, kind.LineText, null, IsPlanned: false, IsReversed: false, HasArrows: false);
+        return [new OverlayShape(isArea ? OverlayShapeKind.Area : OverlayShapeKind.Line, [points], style, null, bounds) { Sketch = look }, dots];
+    }
+
+    /// <summary>
+    /// Whether two sketches are drawn alike. A joined device reads every sketch anew with each change
+    /// of the Einsatz, so the same one comes as another instance.
+    /// </summary>
+    public static IEqualityComparer<OverlayShape> SameLook { get; } = EqualityComparer<OverlayShape>.Create(
+        (a, b) => a is not null && b is not null
+            && a.Kind == b.Kind && a.Style == b.Style && a.Sketch == b.Sketch
+            && a.Parts[0].SequenceEqual(b.Parts[0]),
+        s => s.Bounds.GetHashCode());
+
+    /// <summary>
     /// The sketch under a tap: the nearest line within <see cref="HitRadiusPixels"/>, or else the
-    /// smallest area around it, which is the one a larger area would hide.
+    /// smallest area around it, which is the one a larger area would hide. An area's outline is as
+    /// wide to the finger as a line.
     /// </summary>
     public static MapSketch? At(IReadOnlyList<MapSketch> sketches, GeoPoint tap, int zoom)
     {
@@ -53,13 +90,14 @@ public static class SketchLayer
             var points = sketch.Points.Select(p => WebMercator.ToWorldPixel(p, zoom)).ToList();
             if (!sketch.IsArea)
             {
-                var distance = points.Zip(points.Skip(1), (a, b) => Distance(at, a, b)).Min();
+                var distance = Distance(at, points);
                 if (distance <= nearest)
                 {
                     (line, nearest) = (sketch, distance);
                 }
             }
-            else if (Size(points) is var size && size < smallest && IsInside(points, at))
+            else if (Size(points) is var size && size < smallest
+                && (IsInside(points, at) || Distance(at, [.. points, points[0]]) <= HitRadiusPixels))
             {
                 (area, smallest) = (sketch, size);
             }
@@ -70,6 +108,9 @@ public static class SketchLayer
 
     private static double Size(List<(double X, double Y)> points) =>
         (points.Max(p => p.X) - points.Min(p => p.X)) * (points.Max(p => p.Y) - points.Min(p => p.Y));
+
+    private static double Distance((double X, double Y) at, List<(double X, double Y)> line) =>
+        line.Zip(line.Skip(1), (a, b) => Distance(at, a, b)).Min();
 
     private static double Distance((double X, double Y) at, (double X, double Y) a, (double X, double Y) b)
     {
