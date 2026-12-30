@@ -247,6 +247,27 @@ public class MasterDataEditorRenderTests
         frame.SavePng(Path.Join(dir, "master-data-editor-checkliste-aufbau.png"));
     }
 
+    // #714: the PFLICHT header sat off its checkbox column, because the header and each row
+    // sized their Auto columns on their own content, so the widths diverged.
+    [AvaloniaFact]
+    public void Checkliste_pflicht_header_lines_up_with_the_checkbox_column()
+    {
+        var vm = new MasterDataEditorViewModel(new SampleProvider(), new FakeDialogs(), new NoFiles());
+        vm.SelectedSection = vm.Checklists.Single(c => c.Title == "Aufbau");
+        var view = new MasterDataEditorView { DataContext = vm };
+        var window = new Window { Content = view, Width = 1080, Height = 680 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var header = view.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "PFLICHT");
+        var checkBox = view.GetVisualDescendants().OfType<CheckBox>().First(c => c.Content as string == "Pflicht");
+        var headerOrigin = header.TranslatePoint(new Point(0, 0), view);
+        Assert.NotNull(headerOrigin);
+        var checkBoxOrigin = checkBox.TranslatePoint(new Point(0, 0), view);
+        Assert.NotNull(checkBoxOrigin);
+        Assert.Equal(checkBoxOrigin.Value.X, headerOrigin.Value.X, precision: 0);
+    }
+
     // The Trupp-Typen editor gained a Staerke and an Einsatzzeit per row (#398), so it is no
     // longer the single-string-per-row EditableListSection the simple categories use.
     [AvaloniaFact]
