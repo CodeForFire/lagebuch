@@ -21,7 +21,7 @@ public sealed partial class LagekarteViewModel
     // unrelated change does not redraw the map.
     private List<OverlayShape> _sketchShapes = [];
 
-    // The one brought back for want of an answer. The answer may only have been late.
+    // The refused one that is open to be finished again. The answer may only have been late.
     private SentSketch? _returnedSketch;
 
     /// <summary>Every kind of line and area that can be drawn.</summary>
@@ -148,6 +148,7 @@ public sealed partial class LagekarteViewModel
                 _sentSketches.Add(new SentSketch(draft, known));
             }
 
+            _returnedSketch = null;
             Draft = null;
             OfferRefusedSketch();
         }
@@ -156,6 +157,7 @@ public sealed partial class LagekarteViewModel
     [RelayCommand]
     private void CancelDrawing()
     {
+        _returnedSketch = null;
         Draft = null;
         OfferRefusedSketch();
     }

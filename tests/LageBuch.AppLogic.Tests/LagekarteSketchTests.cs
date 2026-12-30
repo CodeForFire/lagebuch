@@ -4,6 +4,7 @@ using LageBuch.AppLogic.Services.Map;
 using LageBuch.AppLogic.Services.Map.Sketches;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
+using LageBuch.Domain.Leadership;
 using LageBuch.Domain.Map;
 using LageBuch.Domain.ValueObjects;
 using LageBuch.Persistence.Map;
@@ -323,6 +324,85 @@ public sealed class LagekarteSketchTests : IDisposable
 
         Assert.False(vm.IsDrawing);
         Assert.Single(vm.MapShapes);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_drawing_that_came_back_is_not_lost_to_a_picked_sign_or_another_drawing(bool drawsAnother)
+    {
+        var (local, _) = Open();
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        vm.ChangeRefused();
+        vm.MapTappedCommand.Execute(C);
+
+        if (drawsAnother)
+        {
+            Draw(vm, "gefahrenbereich", A);
+            Assert.Equal([A], vm.Draft?.Points);
+            vm.CancelDrawingCommand.Execute(null);
+        }
+        else
+        {
+            vm.PlaceSignCommand.Execute(vm.Favourites.Single(f => f.Definition.Key == "gesperrt"));
+            Assert.False(vm.IsDrawing);
+            vm.MapTappedCommand.Execute(C);
+        }
+
+        Assert.Equal(("riegelstellung", 3), (vm.Draft?.Definition.Key, vm.Draft?.Points.Count));
+
+        // Only the Lagebuchführer gives it up.
+        vm.CancelPlacingCommand.Execute(null);
+        Assert.False(vm.IsDrawing);
+        Assert.Empty(vm.MapShapes);
+    }
+
+    [Fact]
+    public void A_drawing_that_came_back_and_has_no_point_left_is_not_kept()
+    {
+        var (local, _) = Open();
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        vm.ChangeRefused();
+        vm.UndoSketchPointCommand.Execute(null);
+        vm.UndoSketchPointCommand.Execute(null);
+
+        Draw(vm, "gefahrenbereich");
+
+        Assert.Empty(vm.MapShapes);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_drawing_that_came_back_is_not_lost_to_a_new_Bereitstellungsraum(bool isRefused)
+    {
+        var (local, _) = Open();
+        Action<string>? created = null;
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { }, createBereitstellung: done => created = done);
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        vm.CreateBereitstellungCommand.Execute(null);
+
+        // Refused while the Organisation's dialog is open.
+        vm.ChangeRefused();
+        created?.Invoke("Nord");
+        if (isRefused)
+        {
+            vm.ChangeRefused();
+        }
+        else
+        {
+            local.AddCommandNode(CommandNodeKind.Bereitstellung, "Nord");
+            Assert.True(vm.IsPlacing);
+            vm.MapTappedCommand.Execute(C);
+        }
+
+        Assert.False(vm.IsPlacing);
+        Assert.Equal([A, B], vm.Draft?.Points);
     }
 
     [Fact]

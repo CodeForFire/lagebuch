@@ -822,12 +822,20 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     [RelayCommand]
     private void CancelPlacing()
     {
+        _returnedSketch = null;
         DropPick();
         OfferRefusedSketch();
     }
 
+    // Something else begins. A drawing the host refused is not given up for that: it waits again.
     private void DropPick()
     {
+        if (_returnedSketch is { } returned && Draft is { Points.Count: > 0 } draft)
+        {
+            _refusedSketches.Insert(0, returned with { Draft = draft });
+        }
+
+        _returnedSketch = null;
         Draft = null;
         StopPlacing();
     }
