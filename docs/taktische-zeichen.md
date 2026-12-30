@@ -77,3 +77,32 @@ Left out on purpose:
 
 The default favourites are `SignCatalogue.DefaultFavourites`. They apply only to
 a device that has not changed its own.
+
+## Lines and areas
+
+Beside the signs, the Lagekarte has lines and areas that are drawn by tapping
+their points: a Rettungsweg, a Riegelstellung, the Grenze of an
+Einsatzabschnitt, an überschwemmtes Gebiet. They follow the colours 2.9 to 2.13
+of the Empfehlungen and the examples beside them. The kinds are in
+`SketchCatalogue`
+(`src/LageBuch.AppLogic/Services/Map/Sketches/SketchCatalogue.cs`).
+
+An Einsatz stores the **key**, the **name**, whether it is an area, and the
+points. As with a sign, a key is never renamed once released, and a build that
+does not know one draws a grey line or area with the stored name. A new kind
+needs no migration and no new protocol version.
+
+To add one:
+
+1. Add a `Line` or an `Area` to `SketchCatalogue.All`, with a **meaning** where
+   the marks have to be read, such as the side a Riegelstellung's strokes point
+   to.
+2. Pick its mark in `SketchMark`: dots, strokes on one side, a text in the line,
+   or hatching. A new mark is drawn in `SketchMarks`
+   (`src/LageBuch.App.Shared/Controls/SketchMarks.cs`).
+3. Render the sheets, `linien-flaechen-blatt.png` and `-nacht`, hold them
+   beside the Empfehlungen and attach them to the pull request:
+
+   ```bash
+   make test PROJECT=tests/LageBuch.Acceptance.Tests FILTER=FullyQualifiedName~SketchRenderTests
+   ```

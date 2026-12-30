@@ -1,0 +1,1 @@
+Draw lines and areas on the Lagekarte by tapping their points, such as a Rettungsweg, a Riegelstellung, the Grenze of an Einsatzabschnitt or an überschwemmtes Gebiet, name them and share them with every joined device, which all need this version to sync (#1102).

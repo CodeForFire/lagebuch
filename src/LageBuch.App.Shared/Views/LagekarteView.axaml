@@ -3,6 +3,8 @@
              xmlns:vm="clr-namespace:LageBuch.AppLogic.ViewModels;assembly=LageBuch.AppLogic"
              xmlns:c="clr-namespace:LageBuch.App.Shared.Controls"
              xmlns:map="clr-namespace:LageBuch.AppLogic.Services.Map;assembly=LageBuch.AppLogic"
+             xmlns:sketches="clr-namespace:LageBuch.AppLogic.Services.Map.Sketches;assembly=LageBuch.AppLogic"
+             xmlns:domainMap="clr-namespace:LageBuch.Domain.Map;assembly=LageBuch.Domain"
              xmlns:conv="clr-namespace:LageBuch.App.Shared.Converters"
              x:Class="LageBuch.App.Shared.Views.LagekarteView"
              x:DataType="vm:LagekarteViewModel">
@@ -65,6 +67,13 @@
       <Setter Property="MaxHeight" Value="196" />
     </Style>
     <Style Selector="Panel#WorkspaceRoot.narrow ScrollViewer#SignScroll">
+      <Setter Property="MaxHeight" Value="100" />
+    </Style>
+    <!-- LINIEN UND FLÄCHEN: about five kinds in view on a desk, two on a phone. -->
+    <Style Selector="ScrollViewer#SketchScroll">
+      <Setter Property="MaxHeight" Value="196" />
+    </Style>
+    <Style Selector="Panel#WorkspaceRoot.narrow ScrollViewer#SketchScroll">
       <Setter Property="MaxHeight" Value="100" />
     </Style>
     <Style Selector="Button.sign-favourite">
@@ -427,6 +436,45 @@
           </ScrollViewer>
         </StackPanel>
 
+        <!-- #1102: lines and areas. One tap picks a kind, the next ones on the map set its points. -->
+        <StackPanel DockPanel.Dock="Bottom" x:Name="SketchPanel" Margin="0,10,0,0" Spacing="4" IsVisible="{Binding CanEdit}">
+          <Button x:Name="SketchToggle" Classes="ghost" HorizontalAlignment="Left" Padding="0,4"
+                  AutomationProperties.Name="Linien und Flächen auf- oder zuklappen"
+                  Command="{Binding ToggleSketchesCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <PathIcon Width="12" Height="12" IsVisible="{Binding !IsSketchesExpanded}"
+                        Data="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+              <PathIcon Width="12" Height="12" IsVisible="{Binding IsSketchesExpanded}"
+                        Data="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+              <TextBlock Text="LINIEN UND FLÄCHEN" Classes="overline" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <ScrollViewer x:Name="SketchScroll" IsVisible="{Binding IsSketchesExpanded}">
+            <ItemsControl x:Name="SketchKindList" ItemsSource="{Binding SketchKinds}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="sketches:SketchDefinition">
+                  <!-- ReflectionBinding: the command lives on the ItemsControl's DataContext,
+                       object-typed under compiled bindings. -->
+                  <!-- As tall as its name: three kinds differ only after the first line. -->
+                  <Button Classes="ghost" Height="NaN" MinHeight="{StaticResource ControlHeight}"
+                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="4,2"
+                          AutomationProperties.Name="{Binding Name, StringFormat='{}{0} zeichnen'}"
+                          ToolTip.Tip="{Binding Meaning}"
+                          Command="{ReflectionBinding $parent[ItemsControl].DataContext.DrawSketchCommand}"
+                          CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Classes="sign-plate" VerticalAlignment="Center">
+                        <c:SketchSwatch Width="60" Height="28" Definition="{Binding}" />
+                      </Border>
+                      <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </StackPanel>
+
         <!-- #966: the Bereitstellungsräume the Organisation has, placed like a unit. What they are
              called and where they are written down stays the Organisation's: the pencil opens the
              same dialog, and a rename there renames the sign. -->
@@ -741,6 +789,25 @@
               <Button Classes="ghost" Content="ABBRECHEN" Command="{Binding CancelPlacingCommand}" />
             </StackPanel>
           </Border>
+          <!-- The line or area being drawn: how many points it has, and the ways on and out. Its margin
+               keeps the buttons clear of the map's tools on a phone. -->
+          <Border Classes="map-banner" x:Name="DrawingBanner" MaxWidth="460" Margin="8,8,64,8" IsVisible="{Binding IsDrawing}"
+                  BorderBrush="{DynamicResource SignalBrush}">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding DrawingHint}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DrawingDetail}" TextWrapping="Wrap"
+                         FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource TextSecondaryBrush}"
+                         IsVisible="{Binding DrawingDetail, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <WrapPanel ItemSpacing="4" LineSpacing="4">
+                <Button x:Name="FinishSketchButton" Content="FERTIG" Command="{Binding FinishSketchCommand}" />
+                <Button Classes="ghost" Content="ZURÜCK" ToolTip.Tip="Letzten Punkt zurücknehmen"
+                        AutomationProperties.Name="Letzten Punkt zurücknehmen" Command="{Binding UndoSketchPointCommand}" />
+                <Button Classes="ghost" Content="IN KARTENMITTE" ToolTip.Tip="Punkt in der Kartenmitte setzen"
+                        AutomationProperties.Name="Punkt in der Kartenmitte setzen" Command="{Binding AddSketchPointAtCenterCommand}" />
+                <Button Classes="ghost" Content="ABBRECHEN" Command="{Binding CancelDrawingCommand}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
           <!-- The Bereitstellungsraum's sign, while more than one is not on the map yet. -->
           <Border Classes="map-banner" x:Name="BereitstellungChoice" Width="280" IsVisible="{Binding IsChoosingBereitstellung}"
                   BorderBrush="{DynamicResource SignalBrush}">
@@ -797,6 +864,30 @@
               </StackPanel>
               <Button x:Name="RemoveSignButton" Classes="ghost" HorizontalAlignment="Stretch" Content="VON DER KARTE NEHMEN"
                       IsVisible="{Binding CanEdit}" Command="{Binding RemoveSignCommand}" />
+            </StackPanel>
+          </Border>
+          <!-- A tapped line or area: what it is, its name, and the way off the map. -->
+          <Border Classes="map-banner" x:Name="SketchCard" MinWidth="280" MaxWidth="340" Margin="8,8,64,8" IsVisible="{Binding HasSelectedSketch}">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding SelectedSketch.Title}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="icon-btn" ToolTip.Tip="Schließen"
+                        AutomationProperties.Name="Linie oder Fläche schließen" Command="{Binding CloseSketchCommand}">
+                  <PathIcon Data="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                </Button>
+              </Grid>
+              <TextBlock Text="{Binding SelectedSketch.Detail}" TextWrapping="Wrap"
+                         FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBox x:Name="SketchNameBox" Text="{Binding SketchLabel}" IsVisible="{Binding CanEdit}"
+                       MaxLength="{x:Static domainMap:MapSketch.MaxLabelLength}"
+                       PlaceholderText="Bezeichnung, z. B. Nord" AutomationProperties.Name="Bezeichnung"
+                       LostFocus="OnSketchNameLeft">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding RenameSketchCommand}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+              <Button x:Name="RemoveSketchButton" Classes="ghost" HorizontalAlignment="Stretch" Content="VON DER KARTE NEHMEN"
+                      IsVisible="{Binding CanEdit}" Command="{Binding RemoveSketchCommand}" />
             </StackPanel>
           </Border>
           <Border Classes="map-banner" x:Name="NoMapBanner" IsVisible="{Binding HasNoMap}">
