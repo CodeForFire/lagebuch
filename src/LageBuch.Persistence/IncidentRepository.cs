@@ -66,7 +66,7 @@ public sealed class IncidentRepository
                     "scba_trupp_members", "scba_pressure_readings", "audit_events",
                     "incident_timers", "incident_files", "incident_tasks",
                     "co_buildings", "co_dwellings", "co_readings", "co_gases", "involved_parties", "situation_reports",
-                    "issued_items", "command_nodes", "map_overlays", "map_signs",
+                    "issued_items", "command_nodes", "map_overlays", "map_signs", "map_sketches",
                  })
         {
             Exec(cn, tx, $"DELETE FROM {table};");
@@ -128,6 +128,7 @@ public sealed class IncidentRepository
         WriteCommandNodes(inserts, incident);
         WriteMapOverlays(inserts, incident);
         WriteMapSigns(inserts, incident);
+        WriteMapSketches(inserts, incident);
 
         tx.Commit();
     }
@@ -395,6 +396,32 @@ public sealed class IncidentRepository
                     p("$north", (object?)o.Bounds?.North ?? DBNull.Value);
                     p("$attr", (object?)o.Attribution ?? DBNull.Value);
                     p("$hose", (object?)HoseLineJson.Write(o.HoseLine) ?? DBNull.Value);
+                });
+        }
+    }
+
+    private static void WriteMapSketches(InsertCommands inserts, Incident incident)
+    {
+        for (var i = 0; i < incident.MapSketches.Count; i++)
+        {
+            var s = incident.MapSketches[i];
+            Run(
+                inserts,
+                "INSERT INTO map_sketches (id, ordinal, sketch_key, name, label, is_area, points, drawn_at, drawn_by, is_planned, is_reversed, has_arrows) VALUES ($id,$o,$key,$name,$label,$area,$points,$at,$by,$planned,$reversed,$arrows);",
+                p =>
+                {
+                    p("$id", s.Id.ToString());
+                    p("$o", i);
+                    p("$key", s.Key);
+                    p("$name", s.Name);
+                    p("$label", (object?)s.Label ?? DBNull.Value);
+                    p("$area", s.IsArea ? 1 : 0);
+                    p("$points", SketchPointsJson.Write(s.Points));
+                    p("$at", s.DrawnAt.ToString(Iso));
+                    p("$by", s.DrawnBy);
+                    p("$planned", s.IsPlanned ? 1 : 0);
+                    p("$reversed", s.IsReversed ? 1 : 0);
+                    p("$arrows", s.HasArrows ? 1 : 0);
                 });
         }
     }
@@ -1140,6 +1167,27 @@ public sealed class IncidentRepository
             .OfType<Domain.Map.MapSign>()
             .ToList();
 
+        // Likewise: a line or area whose id does not read, or with too few points left, costs itself only.
+        var mapSketches = ReadAll(
+            cn,
+            "SELECT id, sketch_key, name, label, is_area, points, drawn_at, drawn_by, is_planned, is_reversed, has_arrows FROM map_sketches ORDER BY ordinal;",
+            r => Guid.TryParse(Str(r, 0), out var id)
+                ? Domain.Map.MapSketch.Rehydrate(
+                    id,
+                    Str(r, 1),
+                    Str(r, 2),
+                    Str(r, 3),
+                    (NullableInt(r, 4) ?? 0) != 0,
+                    SketchPointsJson.Read(Str(r, 5)),
+                    ParseDate(r.GetString(6)),
+                    Str(r, 7),
+                    (NullableInt(r, 8) ?? 0) != 0,
+                    (NullableInt(r, 9) ?? 0) != 0,
+                    (NullableInt(r, 10) ?? 0) != 0)
+                : null)
+            .OfType<Domain.Map.MapSketch>()
+            .ToList();
+
         // Legacy fallback: files written before the Einsatznummer unification carry the 4-digit
         // number in ils_number and nothing in incident_number. Load that old value as the
         // Einsatznummer so pre-existing incidents keep their number.
@@ -1185,7 +1233,8 @@ public sealed class IncidentRepository
             gases,
             meta[22] as string,
             meta[23] is string lead && Guid.TryParse(lead, out var leadId) ? leadId : null,
-            mapSigns);
+            mapSigns,
+            mapSketches);
     }
 
     private static DateTimeOffset ParseDate(string s) =>
