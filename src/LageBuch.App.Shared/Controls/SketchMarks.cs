@@ -17,6 +17,10 @@ public static class SketchMarks
     /// <summary>How far outside the screen a line is still laid out, so that no mark is cut at its edge.</summary>
     public const double Margin = 40;
 
+    // Beyond this much visible line, in pixels, only the line itself is drawn. No real one comes near
+    // it; one made to cross the screen hundreds of times would ask for millions of marks a frame.
+    private const double MaxMarkedLength = 10_000;
+
     private const double Rim = 2;
     private const double DotSpacing = 28;
     private const double DotRadius = 4;
@@ -49,6 +53,11 @@ public static class SketchMarks
         }
 
         var seen = path.Within(new Rect(size).Inflate(Margin));
+        if (seen.Sum(s => s.To - s.From) > MaxMarkedLength)
+        {
+            return new SketchDrawing(shape, outline, [.. seen.Select(s => path.Slice(s.From, s.To))], [], [], [], []);
+        }
+
         var (texts, gaps) = Texts(look, path, seen, isArea ? Centre(outline) : null);
         var strokes = Without(seen, gaps);
         if (look.IsPlanned)

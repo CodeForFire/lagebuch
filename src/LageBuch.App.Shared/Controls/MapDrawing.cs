@@ -361,10 +361,6 @@ public static class MapDrawing
 
     private static readonly IPen PointOutline = new ImmutablePen(Brushes.White, 1.5);
 
-    // Every shape whose bounds reach the screen, in the order the file gave them: areas filled
-    // even-odd so a hole stays open, lines stroked, points as dots with their name close up. The
-    // shapes keep the colours their file gave them by day and by night; a name sits in a box in
-    // the map style's colours, so it reads on the Nachtkarte too.
     // The box around everything the screen shows, with room for a mark that reaches in from outside.
     private static GeoBounds Shown(GeoPoint center, int zoom, Size size, double rotation)
     {
@@ -386,6 +382,10 @@ public static class MapDrawing
         return drawings;
     }
 
+    // Every shape whose bounds reach the screen, in the order the file gave them: areas filled
+    // even-odd so a hole stays open, lines stroked, points as dots with their name close up. The
+    // shapes keep the colours their file gave them by day and by night; a name sits in a box in
+    // the map style's colours, so it reads on the Nachtkarte too.
     private static void DrawOverlays(DrawingContext context, IReadOnlyList<OverlayShape> shapes, Dictionary<OverlayShape, SketchDrawing> sketches, GeoPoint center, int zoom, Size size, double rotation, MapStyle style)
     {
         // Close enough that a name beside each point still leaves room for the street.

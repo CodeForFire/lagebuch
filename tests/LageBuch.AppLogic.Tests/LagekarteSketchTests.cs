@@ -1,9 +1,13 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using LageBuch.AppLogic.Services.Map;
 using LageBuch.AppLogic.Services.Map.Sketches;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
 using LageBuch.Domain.Map;
 using LageBuch.Domain.ValueObjects;
+using LageBuch.Persistence.Map;
+using LageBuch.Sync;
 
 namespace LageBuch.AppLogic.Tests;
 
@@ -198,6 +202,79 @@ public sealed class LagekarteSketchTests : IDisposable
     }
 
     [Fact]
+    public void A_drawing_sent_to_the_host_stays_on_the_map_until_it_arrives()
+    {
+        var (local, _) = Open();
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        Draw(vm, "riegelstellung", A, B);
+
+        vm.FinishSketchCommand.Execute(null);
+        Assert.False(vm.IsDrawing);
+        Assert.Equal([A, B], Assert.Single(vm.MapShapes).Parts[0]);
+
+        local.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        Assert.Single(vm.MapShapes);
+
+        // It has arrived, so a refusal now means something else.
+        vm.ChangeRefused();
+        Assert.False(vm.IsDrawing);
+        local.RemoveMapSketch(local.Incident.MapSketches[0].Id);
+        Assert.Empty(vm.MapShapes);
+    }
+
+    [Fact]
+    public void A_drawing_the_host_never_got_comes_back_to_be_finished_again()
+    {
+        var (local, _) = Open();
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        Draw(vm, "gefahrenbereich", A, B, C);
+        vm.FinishSketchCommand.Execute(null);
+
+        vm.ChangeRefused();
+
+        Assert.Equal([A, B, C], vm.Draft?.Points);
+        Assert.True(vm.FinishSketchCommand.CanExecute(null));
+
+        // The answer was only late: nothing is left to finish.
+        local.AddMapSketch("gefahrenbereich", "Gefahrenbereich", true, [A, B, C]);
+        Assert.False(vm.IsDrawing);
+        Assert.Single(vm.MapShapes);
+    }
+
+    [Fact]
+    public void A_refused_drawing_does_not_replace_the_next_one_or_a_picked_sign()
+    {
+        var (local, _) = Open();
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        Draw(vm, "gefahrenbereich", C);
+        vm.ChangeRefused();
+        Assert.Equal([C], vm.Draft?.Points);
+        vm.CancelDrawingCommand.Execute(null);
+        Assert.Empty(vm.MapShapes);
+
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        vm.PlaceSignCommand.Execute(vm.Favourites.Single(f => f.Definition.Key == "gesperrt"));
+        vm.ChangeRefused();
+        Assert.True(vm.IsPlacing);
+        Assert.False(vm.IsDrawing);
+    }
+
+    [Fact]
+    public void Choosing_an_address_marks_the_Einsatzort_and_keeps_the_drawing()
+    {
+        var (session, vm) = Open();
+        Draw(vm, "rettungsweg", A, B);
+
+        vm.ChooseAddressCommand.Execute(new LagekarteAddressRow(new AddressHit("Hauptstraße", "12", "82256", "Musterstadt", string.Empty, C), null));
+
+        Assert.Equal(C, session.Incident.Location);
+        Assert.Equal([A, B], vm.Draft?.Points);
+    }
+
+    [Fact]
     public void Picking_a_sign_cancels_the_drawing_and_drawing_cancels_the_pick()
     {
         var (_, vm) = Open();
@@ -280,6 +357,11 @@ public sealed class LagekarteSketchTests : IDisposable
         vm.MapTappedCommand.Execute(A);
         Draw(vm, "riegelstellung");
         Assert.Null(vm.SelectedSketch);
+        vm.CancelDrawingCommand.Execute(null);
+
+        vm.SelectedWaterPoint = new WaterPoint(B, WaterPointKind.Hydrant, "UH 100");
+        Draw(vm, "riegelstellung");
+        Assert.Null(vm.SelectedWaterPoint);
         vm.CancelDrawingCommand.Execute(null);
 
         vm.MapTappedCommand.Execute(A);
@@ -477,5 +559,26 @@ public sealed class LagekarteSketchTests : IDisposable
         vm.Map.ChangeViewCommand.Execute(new MapViewChange(A, 17));
         _opened.Add(vm);
         return (session, vm);
+    }
+
+    // A joined device whose host has not answered yet: a drawing is sent and nothing arrives.
+    [SuppressMessage("Performance", "CA1812", Justification = "DispatchProxy creates it, through a class derived at run time.")]
+    [SuppressMessage("Performance", "CA1852", Justification = "DispatchProxy creates it, through a class derived at run time.")]
+    internal class HeldSession : DispatchProxy
+    {
+        private IIncidentSession? _inner;
+
+        public static IIncidentSession Over(IIncidentSession inner)
+        {
+            var session = Create<IIncidentSession, HeldSession>();
+            Assert.IsAssignableFrom<HeldSession>(session)._inner = inner;
+            return session;
+        }
+
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        {
+            ArgumentNullException.ThrowIfNull(targetMethod);
+            return targetMethod.Name == nameof(IIncidentSession.AddMapSketch) ? null : targetMethod.Invoke(_inner, args);
+        }
     }
 }

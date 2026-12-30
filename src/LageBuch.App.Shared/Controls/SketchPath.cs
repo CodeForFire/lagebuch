@@ -72,12 +72,10 @@ internal sealed class SketchPath
     public IReadOnlyList<Point> Slice(double from, double to)
     {
         var slice = new List<Point> { Place(from).At };
-        for (var i = 0; i < _points.Count; i++)
+        var next = _at.BinarySearch(from);
+        for (var i = next >= 0 ? next + 1 : ~next; i < _points.Count && _at[i] < to; i++)
         {
-            if (_at[i] > from && _at[i] < to)
-            {
-                slice.Add(_points[i]);
-            }
+            slice.Add(_points[i]);
         }
 
         slice.Add(Place(to).At);

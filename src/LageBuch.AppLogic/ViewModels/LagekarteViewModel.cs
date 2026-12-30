@@ -324,12 +324,13 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     /// being drawn, and the open profile's line.
     /// </summary>
     public IReadOnlyList<OverlayShape> MapShapes =>
-        Profile is null && Draft is null && _sketchShapes.Count == 0
+        Profile is null && Draft is null && _sketchShapes.Count == 0 && _sentSketches.Count == 0
             ? Overlays.VisibleShapes
             :
             [
                 .. Overlays.VisibleShapes,
                 .. _sketchShapes,
+                .. _sentSketches.Select(s => SketchLayer.Shapes(s.Definition, s.Points)[0]),
                 .. Draft is { } draft ? SketchLayer.Shapes(draft.Definition, draft.Points) : [],
                 .. Profile is { } profile ? ProfileShapes(profile) : [],
             ];
@@ -706,8 +707,8 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     }
 
     /// <summary>
-    /// The host refused a change of this joined device. The card goes back to what the Einsatz says,
-    /// and a Bereitstellungsraum that was not set up is no longer waited for: one of the same name
+    /// The host refused a change of this joined device, or never got it. The card goes back to what the
+    /// Einsatz says, a drawing that was sent comes back to be finished again, and a Bereitstellungsraum that was not set up is no longer waited for: one of the same name
     /// is another device's, and not to be moved by the next tap.
     /// </summary>
     public void ChangeRefused()
@@ -718,6 +719,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         }
 
         Refresh();
+        BringBackSentSketch();
     }
 
     /// <summary>Takes the open card's sign off the map, once confirmed as for a Fahrzeug (#965).</summary>
@@ -820,8 +822,13 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     [RelayCommand]
     private void CancelPlacing()
     {
-        Placing = null;
         Draft = null;
+        StopPlacing();
+    }
+
+    private void StopPlacing()
+    {
+        Placing = null;
         _awaitedBereitstellung = null;
         ShowBereitstellungChoices([]);
     }
@@ -1164,7 +1171,9 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         ClearAddressHits();
         if (CanEdit)
         {
-            CancelPlacing();
+            // A drawing goes on: it may be the way to this very address, or the address may have been
+            // corrected in the Einsatzdaten meanwhile.
+            StopPlacing();
             if (!Place(LagekarteTarget.Einsatzort, row.Position))
             {
                 return;

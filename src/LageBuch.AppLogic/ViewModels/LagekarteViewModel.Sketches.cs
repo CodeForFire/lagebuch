@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services.Map;
 using LageBuch.AppLogic.Services.Map.Sketches;
+using LageBuch.Domain.Map;
 using LageBuch.Domain.ValueObjects;
 
 namespace LageBuch.AppLogic.ViewModels;
@@ -9,9 +10,16 @@ namespace LageBuch.AppLogic.ViewModels;
 /// <content>LINIEN UND FLÄCHEN (#1102): drawn by tapping their points, and the card of a finished one.</content>
 public sealed partial class LagekarteViewModel
 {
+    // Finished on this joined device and not yet back from the host: still drawn, so that nothing
+    // vanishes meanwhile, and kept, so that no point has to be tapped again if it never arrives.
+    private readonly List<SketchDraft> _sentSketches = [];
+
     // What the map draws for the Einsatz's sketches. Kept while none of them changed, so that an
     // unrelated change does not redraw the map.
     private List<OverlayShape> _sketchShapes = [];
+
+    // The one brought back for want of an answer. The answer may only have been late.
+    private SketchDraft? _returnedSketch;
 
     /// <summary>Every kind of line and area that can be drawn.</summary>
     public IReadOnlyList<SketchDefinition> SketchKinds { get; } = SketchCatalogue.All;
@@ -75,6 +83,7 @@ public sealed partial class LagekarteViewModel
         ActionError = null;
         LeaveSketch();
         SelectedSign = null;
+        SelectedWaterPoint = null;
         CancelPlacing();
         Draft = new SketchDraft(kind, []);
     }
@@ -129,10 +138,14 @@ public sealed partial class LagekarteViewModel
         var known = _session.Incident.MapSketches.Select(s => s.Id).ToHashSet();
         if (Run(() => _session.AddMapSketch(draft.Definition.Key, draft.Definition.Name, draft.Definition.IsArea, draft.Points)))
         {
-            Draft = null;
-
             // A joined device has it only once the host answers, and then opens no card on its own.
             SelectedSketch = _session.Incident.MapSketches.Where(s => !known.Contains(s.Id)).Select(s => new SketchCard(s)).FirstOrDefault();
+            if (SelectedSketch is null)
+            {
+                _sentSketches.Add(draft);
+            }
+
+            Draft = null;
         }
     }
 
@@ -181,9 +194,48 @@ public sealed partial class LagekarteViewModel
         SelectedSketch = null;
     }
 
+    // The refusal does not say what was refused. A drawing or a pick begun since is not replaced.
+    private void BringBackSentSketch()
+    {
+        if (_sentSketches.Count == 0)
+        {
+            return;
+        }
+
+        if (Draft is null && !IsPlacing)
+        {
+            _returnedSketch = _sentSketches[^1];
+            Draft = _returnedSketch;
+        }
+
+        _sentSketches.Clear();
+        OnPropertyChanged(nameof(MapShapes));
+    }
+
+    private void SettleSentSketches(IReadOnlyList<MapSketch> sketches)
+    {
+        bool HasArrived(SketchDraft draft) =>
+            sketches.Any(s => s.Key == draft.Definition.Key && s.Points.SequenceEqual(draft.Points));
+
+        if (_sentSketches.RemoveAll(HasArrived) > 0)
+        {
+            OnPropertyChanged(nameof(MapShapes));
+        }
+
+        if (_returnedSketch is { } returned && HasArrived(returned))
+        {
+            _returnedSketch = null;
+            if (ReferenceEquals(Draft, returned))
+            {
+                Draft = null;
+            }
+        }
+    }
+
     private void RefreshSketches()
     {
         var sketches = _session.Incident.MapSketches;
+        SettleSentSketches(sketches);
         var shapes = sketches.Select(SketchLayer.Shape).ToList();
         if (!shapes.SequenceEqual(_sketchShapes, SketchLayer.SameLook))
         {

@@ -164,10 +164,32 @@ public class MapSketchTests
         Assert.Equal(("unbekannt", "Zeichnung", string.Empty), (sketch.Key, sketch.Name, sketch.DrawnBy));
         Assert.Equal((200, 40), (sketch.Points.Count, sketch.Label!.Length));
         Assert.Equal((true, false, true), (sketch.IsPlanned, sketch.IsReversed, sketch.HasArrows));
+        Assert.Equal(("riegelstellung", "Riegelstellung"), (Read(2, false, "riegelstellung", "Riegelstellung")!.Key, Read(2, false, name: "Riegelstellung")!.Name));
         Assert.Equal(120, Read(2, false, name: new string('n', 500))!.Name.Length);
         Assert.Null(Read(1, isArea: false));
         Assert.Null(Read(2, isArea: true));
         Assert.NotNull(Read(3, isArea: true));
+    }
+
+    [Fact]
+    public void A_stored_sketch_keeps_its_author()
+    {
+        var sketch = MapSketch.Rehydrate(Guid.NewGuid(), "a", "A", null, false, Line, T0, "Muster (FFB 12/1)", false, false, false);
+
+        Assert.Equal("Muster (FFB 12/1)", sketch?.DrawnBy);
+    }
+
+    [Fact]
+    public void A_refusal_says_what_is_wrong()
+    {
+        var (incident, clock, op) = NewIncident();
+        var sketch = incident.AddMapSketch(clock, op, "a", "A", false, Line);
+        string Refused(Action act) => Assert.Throws<ArgumentException>(act).Message;
+
+        Assert.StartsWith("Eine Linie braucht mindestens 2 Punkte.", Refused(() => incident.AddMapSketch(clock, op, "a", "A", false, Points(1))), StringComparison.Ordinal);
+        Assert.StartsWith("Eine Fläche braucht mindestens 3 Punkte.", Refused(() => incident.AddMapSketch(clock, op, "a", "A", true, Points(2))), StringComparison.Ordinal);
+        Assert.StartsWith("Die Bezeichnung hat höchstens 40 Zeichen.", Refused(() => incident.ChangeMapSketch(clock, op, sketch.Id, label: new string('l', 41))), StringComparison.Ordinal);
+        Assert.StartsWith("Bezeichnung der Linie oder Fläche ist zu lang.", Refused(() => incident.AddMapSketch(clock, op, "a", new string('n', 121), false, Line)), StringComparison.Ordinal);
     }
 
     [Fact]

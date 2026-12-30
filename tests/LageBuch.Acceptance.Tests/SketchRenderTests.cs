@@ -161,6 +161,24 @@ public sealed class SketchRenderTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData("rettungsweg")]
+    [InlineData("riegelstellung")]
+    [InlineData("grenze-einsatzabschnitt")]
+    public void A_line_that_crosses_the_view_again_and_again_is_drawn_without_marks(string key)
+    {
+        // Within every cap of a file or a sync peer, and thousands of marks if each were drawn.
+        var zigzag = Enumerable.Range(0, MapSketch.MaxPoints).Select(i => (i % 2 == 0 ? 0.0 : Width, 100.0 + i)).ToArray();
+
+        var drawing = LayOut(Sketch(key, false, zigzag).With("Nord", null, true, null, true));
+
+        Assert.Empty(drawing.Dots);
+        Assert.Empty(drawing.Ticks);
+        Assert.Empty(drawing.Arrows);
+        Assert.True(drawing.Texts.Count <= 1);
+        Assert.Single(drawing.Strokes);
+    }
+
     [AvaloniaFact]
     public void Marks_stay_on_their_spot_when_the_map_is_moved()
     {
