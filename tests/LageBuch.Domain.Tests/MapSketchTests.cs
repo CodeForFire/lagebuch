@@ -151,21 +151,22 @@ public class MapSketchTests
         var sketch = incident.AddMapSketch(clock, op, new string('k', 64), new string('n', 120), false, Line);
 
         Assert.Throws<ArgumentException>(() => incident.ChangeMapSketch(clock, op, sketch.Id, label: new string('l', 41)));
-        Assert.Equal(40, incident.ChangeMapSketch(clock, op, sketch.Id, label: new string('l', 40)).Label!.Length);
+        Assert.Equal(40, incident.ChangeMapSketch(clock, op, sketch.Id, label: new string('l', 40)).Label?.Length);
     }
 
     [Fact]
     public void A_damaged_sketch_reads_back_as_the_nearest_valid_one_or_not_at_all()
     {
+        static MapSketch Kept(MapSketch? read) => Assert.IsType<MapSketch>(read);
         static MapSketch? Read(int points, bool isArea, string? key = null, string? name = null, string? label = null) =>
             MapSketch.Rehydrate(Guid.NewGuid(), key, name, label, isArea, Points(points), T0, null, true, false, true);
 
-        var sketch = Read(201, isArea: false, label: new string('l', 50))!;
+        var sketch = Kept(Read(201, isArea: false, label: new string('l', 50)));
         Assert.Equal(("unbekannt", "Zeichnung", string.Empty), (sketch.Key, sketch.Name, sketch.DrawnBy));
-        Assert.Equal((200, 40), (sketch.Points.Count, sketch.Label!.Length));
+        Assert.Equal((200, 40), (sketch.Points.Count, sketch.Label?.Length));
         Assert.Equal((true, false, true), (sketch.IsPlanned, sketch.IsReversed, sketch.HasArrows));
-        Assert.Equal(("riegelstellung", "Riegelstellung"), (Read(2, false, "riegelstellung", "Riegelstellung")!.Key, Read(2, false, name: "Riegelstellung")!.Name));
-        Assert.Equal(120, Read(2, false, name: new string('n', 500))!.Name.Length);
+        Assert.Equal(("riegelstellung", "Riegelstellung"), (Kept(Read(2, false, "riegelstellung", "Riegelstellung")).Key, Kept(Read(2, false, name: "Riegelstellung")).Name));
+        Assert.Equal(120, Kept(Read(2, false, name: new string('n', 500))).Name.Length);
         Assert.Null(Read(1, isArea: false));
         Assert.Null(Read(2, isArea: true));
         Assert.NotNull(Read(3, isArea: true));

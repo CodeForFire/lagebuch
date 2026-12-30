@@ -415,7 +415,8 @@ public class LagekarteSyncTests
         GeoPointDto[] line = [new(48.1801, 11.2533), new(48.1785, 11.2555)];
         ApplyOverWire(new AddMapSketchCommand(Peer, "a", "A", false, line), incident, clock);
         var snapshot = SnapshotMapper.ToSnapshot(incident);
-        var good = snapshot.MapSketches![0];
+        Assert.NotNull(snapshot.MapSketches);
+        var good = snapshot.MapSketches[0];
 
         var copy = SnapshotMapper.FromSnapshot(snapshot with
         {

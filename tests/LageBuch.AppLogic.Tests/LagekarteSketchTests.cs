@@ -130,7 +130,7 @@ public sealed class LagekarteSketchTests : IDisposable
 
         vm.AddSketchPointAtCenterCommand.Execute(null);
 
-        Assert.Equal(vm.Map.Center, Assert.Single(vm.Draft!.Points));
+        Assert.Equal(vm.Map.Center, Assert.Single(Assert.IsType<SketchDraft>(vm.Draft).Points));
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public sealed class LagekarteSketchTests : IDisposable
         Assert.False(vm.UpdateSignDrag((150, 100)));
         vm.EndSignDrag((150, 100), (_, _) => B);
 
-        Assert.Empty(vm.Draft!.Points);
+        Assert.Empty(Assert.IsType<SketchDraft>(vm.Draft).Points);
         Assert.Equal(A, session.Incident.MapSigns[0].Position);
         Assert.Null(session.Incident.Forces[0].LabelOffset);
     }
@@ -242,7 +242,7 @@ public sealed class LagekarteSketchTests : IDisposable
     }
 
     [Fact]
-    public void A_refused_drawing_does_not_replace_the_next_one_or_a_picked_sign()
+    public void A_refused_drawing_waits_until_the_next_one_is_done()
     {
         var (local, _) = Open();
         using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
@@ -251,15 +251,92 @@ public sealed class LagekarteSketchTests : IDisposable
         Draw(vm, "gefahrenbereich", C);
         vm.ChangeRefused();
         Assert.Equal([C], vm.Draft?.Points);
-        vm.CancelDrawingCommand.Execute(null);
-        Assert.Empty(vm.MapShapes);
+        Assert.Equal([A, B], vm.MapShapes[0].Parts[0]);
 
+        vm.CancelDrawingCommand.Execute(null);
+        Assert.Equal([A, B], vm.Draft?.Points);
+
+        vm.CancelDrawingCommand.Execute(null);
+        Assert.False(vm.IsDrawing);
+        Assert.Empty(vm.MapShapes);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_refused_drawing_waits_until_a_picked_sign_is_placed_or_put_back(bool place)
+    {
+        var (local, _) = Open();
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
         Draw(vm, "riegelstellung", A, B);
         vm.FinishSketchCommand.Execute(null);
         vm.PlaceSignCommand.Execute(vm.Favourites.Single(f => f.Definition.Key == "gesperrt"));
         vm.ChangeRefused();
         Assert.True(vm.IsPlacing);
         Assert.False(vm.IsDrawing);
+
+        if (place)
+        {
+            vm.MapTappedCommand.Execute(C);
+        }
+        else
+        {
+            vm.CancelPlacingCommand.Execute(null);
+        }
+
+        Assert.False(vm.IsPlacing);
+        Assert.Equal([A, B], vm.Draft?.Points);
+    }
+
+    [Fact]
+    public void Two_refused_drawings_come_back_one_after_the_other()
+    {
+        var (local, _) = Open();
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        Draw(vm, "gefahrenbereich", A, B, C);
+        vm.FinishSketchCommand.Execute(null);
+
+        vm.ChangeRefused();
+        Assert.Equal([A, B], vm.Draft?.Points);
+        vm.FinishSketchCommand.Execute(null);
+        Assert.Equal([A, B, C], vm.Draft?.Points);
+
+        // The first arrives at the second try, and the one still waiting to be finished stays.
+        local.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        Assert.Equal([A, B, C], vm.Draft?.Points);
+    }
+
+    [Fact]
+    public void A_refused_drawing_that_arrives_late_is_not_offered_again()
+    {
+        var (local, _) = Open();
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        Draw(vm, "gefahrenbereich", C);
+        vm.ChangeRefused();
+
+        local.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.CancelDrawingCommand.Execute(null);
+
+        Assert.False(vm.IsDrawing);
+        Assert.Single(vm.MapShapes);
+    }
+
+    [Fact]
+    public void An_equal_sketch_drawn_before_is_not_the_answer_to_a_new_one()
+    {
+        var (local, _) = Open();
+        local.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        using var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+
+        vm.ChangeRefused();
+
+        Assert.Equal([A, B], vm.Draft?.Points);
     }
 
     [Fact]
@@ -286,7 +363,7 @@ public sealed class LagekarteSketchTests : IDisposable
 
         Draw(vm, "riegelstellung");
         Assert.False(vm.IsPlacing);
-        Assert.Empty(vm.Draft!.Points);
+        Assert.Empty(Assert.IsType<SketchDraft>(vm.Draft).Points);
     }
 
     [Fact]

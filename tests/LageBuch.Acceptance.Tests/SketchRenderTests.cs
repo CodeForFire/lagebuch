@@ -55,7 +55,7 @@ public sealed class SketchRenderTests
         var empty = Render([]);
         var frame = Render([Sketch(key, true, (100, 100), (500, 100), (500, 300), (100, 300))]);
 
-        var stroke = Color.FromUInt32(SketchCatalogue.Find(key)!.StrokeArgb);
+        var stroke = Color.FromUInt32(Assert.IsType<SketchDefinition>(SketchCatalogue.Find(key)).StrokeArgb);
         Assert.Equal(stroke, frame[250, 100]);
         var inside = Enumerable.Range(200, 40).Select(x => frame[x, 200]).ToList();
         Assert.All(inside, c => Assert.NotEqual(empty[200, 200], c));

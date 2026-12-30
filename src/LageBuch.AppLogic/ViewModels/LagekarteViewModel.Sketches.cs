@@ -12,14 +12,17 @@ public sealed partial class LagekarteViewModel
 {
     // Finished on this joined device and not yet back from the host: still drawn, so that nothing
     // vanishes meanwhile, and kept, so that no point has to be tapped again if it never arrives.
-    private readonly List<SketchDraft> _sentSketches = [];
+    private readonly List<SentSketch> _sentSketches = [];
+
+    // Refused, and waiting until nothing else is being drawn or placed. They stay on the map too.
+    private readonly List<SentSketch> _refusedSketches = [];
 
     // What the map draws for the Einsatz's sketches. Kept while none of them changed, so that an
     // unrelated change does not redraw the map.
     private List<OverlayShape> _sketchShapes = [];
 
     // The one brought back for want of an answer. The answer may only have been late.
-    private SketchDraft? _returnedSketch;
+    private SentSketch? _returnedSketch;
 
     /// <summary>Every kind of line and area that can be drawn.</summary>
     public IReadOnlyList<SketchDefinition> SketchKinds { get; } = SketchCatalogue.All;
@@ -84,7 +87,7 @@ public sealed partial class LagekarteViewModel
         LeaveSketch();
         SelectedSign = null;
         SelectedWaterPoint = null;
-        CancelPlacing();
+        DropPick();
         Draft = new SketchDraft(kind, []);
     }
 
@@ -142,15 +145,20 @@ public sealed partial class LagekarteViewModel
             SelectedSketch = _session.Incident.MapSketches.Where(s => !known.Contains(s.Id)).Select(s => new SketchCard(s)).FirstOrDefault();
             if (SelectedSketch is null)
             {
-                _sentSketches.Add(draft);
+                _sentSketches.Add(new SentSketch(draft, known));
             }
 
             Draft = null;
+            OfferRefusedSketch();
         }
     }
 
     [RelayCommand]
-    private void CancelDrawing() => Draft = null;
+    private void CancelDrawing()
+    {
+        Draft = null;
+        OfferRefusedSketch();
+    }
 
     private void SelectSketchAt(GeoPoint point) =>
         SelectedSketch = SketchLayer.At(_session.Incident.MapSketches, point, Map.Zoom) is { } sketch ? new SketchCard(sketch) : null;
@@ -194,30 +202,33 @@ public sealed partial class LagekarteViewModel
         SelectedSketch = null;
     }
 
-    // The refusal does not say what was refused. A drawing or a pick begun since is not replaced.
+    // The refusal does not say what was refused, so every drawing still on its way is offered again.
+    // One that arrives after all is withdrawn.
     private void BringBackSentSketch()
     {
-        if (_sentSketches.Count == 0)
+        _refusedSketches.AddRange(_sentSketches);
+        _sentSketches.Clear();
+        OfferRefusedSketch();
+    }
+
+    private void OfferRefusedSketch()
+    {
+        if (_refusedSketches.Count == 0 || IsDrawing || IsPlacing || IsChoosingBereitstellung || _awaitedBereitstellung is not null)
         {
             return;
         }
 
-        if (Draft is null && !IsPlacing)
-        {
-            _returnedSketch = _sentSketches[^1];
-            Draft = _returnedSketch;
-        }
-
-        _sentSketches.Clear();
-        OnPropertyChanged(nameof(MapShapes));
+        _returnedSketch = _refusedSketches[0];
+        _refusedSketches.RemoveAt(0);
+        Draft = _returnedSketch.Draft;
     }
 
     private void SettleSentSketches(IReadOnlyList<MapSketch> sketches)
     {
-        bool HasArrived(SketchDraft draft) =>
-            sketches.Any(s => s.Key == draft.Definition.Key && s.Points.SequenceEqual(draft.Points));
+        bool HasArrived(SentSketch sent) => sketches.Any(s =>
+            !sent.Known.Contains(s.Id) && s.Key == sent.Draft.Definition.Key && s.Points.SequenceEqual(sent.Draft.Points));
 
-        if (_sentSketches.RemoveAll(HasArrived) > 0)
+        if (_sentSketches.RemoveAll(HasArrived) + _refusedSketches.RemoveAll(HasArrived) > 0)
         {
             OnPropertyChanged(nameof(MapShapes));
         }
@@ -225,7 +236,7 @@ public sealed partial class LagekarteViewModel
         if (_returnedSketch is { } returned && HasArrived(returned))
         {
             _returnedSketch = null;
-            if (ReferenceEquals(Draft, returned))
+            if (ReferenceEquals(Draft, returned.Draft))
             {
                 Draft = null;
             }
@@ -249,4 +260,7 @@ public sealed partial class LagekarteViewModel
             SelectedSketch = sketches.FirstOrDefault(s => s.Id == card.SketchId) is { } sketch ? new SketchCard(sketch) : null;
         }
     }
+
+    /// <summary>A drawing on its way to the host, and the sketches there were before it: none of those is the answer.</summary>
+    private sealed record SentSketch(SketchDraft Draft, IReadOnlySet<Guid> Known);
 }

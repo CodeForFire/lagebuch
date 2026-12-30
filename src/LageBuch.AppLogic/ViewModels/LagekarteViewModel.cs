@@ -324,13 +324,13 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     /// being drawn, and the open profile's line.
     /// </summary>
     public IReadOnlyList<OverlayShape> MapShapes =>
-        Profile is null && Draft is null && _sketchShapes.Count == 0 && _sentSketches.Count == 0
+        Profile is null && Draft is null && _sketchShapes.Count == 0 && _sentSketches.Count == 0 && _refusedSketches.Count == 0
             ? Overlays.VisibleShapes
             :
             [
                 .. Overlays.VisibleShapes,
                 .. _sketchShapes,
-                .. _sentSketches.Select(s => SketchLayer.Shapes(s.Definition, s.Points)[0]),
+                .. _refusedSketches.Concat(_sentSketches).Select(s => SketchLayer.Shapes(s.Draft.Definition, s.Draft.Points)[0]),
                 .. Draft is { } draft ? SketchLayer.Shapes(draft.Definition, draft.Points) : [],
                 .. Profile is { } profile ? ProfileShapes(profile) : [],
             ];
@@ -606,7 +606,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     // on the map yet, the one chosen of several, or a new one set up in the Organisation's own dialog.
     private void PickBereitstellung()
     {
-        CancelPlacing();
+        DropPick();
         ActionError = null;
         var open = Bereitstellungen.Where(b => !b.IsPlaced).ToList();
         switch (open.Count)
@@ -626,7 +626,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     [RelayCommand]
     private void CreateBereitstellung()
     {
-        CancelPlacing();
+        DropPick();
         if (!CanEdit)
         {
             return;
@@ -715,7 +715,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     {
         if (_awaitedBereitstellung is not null)
         {
-            CancelPlacing();
+            DropPick();
         }
 
         Refresh();
@@ -822,6 +822,12 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     [RelayCommand]
     private void CancelPlacing()
     {
+        DropPick();
+        OfferRefusedSketch();
+    }
+
+    private void DropPick()
+    {
         Draft = null;
         StopPlacing();
     }
@@ -865,8 +871,9 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
             return;
         }
 
-        CancelPlacing();
+        DropPick();
         Place(target, point);
+        OfferRefusedSketch();
     }
 
     /// <summary>Places what was picked in the middle of the map, for a keyboard or a hand that cannot tap precisely.</summary>
@@ -875,8 +882,9 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     {
         if (Placing is { } target)
         {
-            CancelPlacing();
+            DropPick();
             Place(target, Map.Center);
+            OfferRefusedSketch();
         }
     }
 
@@ -1250,7 +1258,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         {
             ActionError = null;
             LeaveSketch();
-            CancelPlacing();
+            DropPick();
             Placing = target;
         }
     }
@@ -1374,7 +1382,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         // Nor a Bereitstellungsraum dissolved meanwhile.
         if (Placing is { NodeId: { } pickedNode } && bereitstellungen.All(n => n.Id != pickedNode))
         {
-            CancelPlacing();
+            DropPick();
         }
 
         // Nor may the list to choose from offer one that is dissolved or placed by now.
@@ -1384,6 +1392,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         }
 
         PickAwaitedBereitstellung();
+        OfferRefusedSketch();
 
         OnPropertyChanged(nameof(HasEinsatzort));
         OnPropertyChanged(nameof(EinsatzortLabel));

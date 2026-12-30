@@ -99,14 +99,14 @@ public sealed class LagekarteSketchRenderTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         Assert.NotEqual(before, vm.Map.Center);
-        Assert.Empty(vm.Draft!.Points);
+        Assert.Empty(Assert.IsType<SketchDraft>(vm.Draft).Points);
         window.Close();
     }
 
     [AvaloniaFact]
     public void The_banner_fits_a_phone_at_200_percent_text()
     {
-        TypeScale.Apply(Application.Current!, 2.0);
+        TypeScale.Apply(Assert.IsAssignableFrom<Application>(Application.Current), 2.0);
         try
         {
             var (window, view, vm, session) = Show(phone: true, "touch", "large-text");
@@ -115,7 +115,7 @@ public sealed class LagekarteSketchRenderTests : IDisposable
             Tap(window, OnMap(view, window, 0.5, 0.7));
             Save(window, "karte-linien-zeichnen-telefon-200.png");
             AssertInside(Named<Border>(view, "DrawingBanner"), Named<Grid>(view, "MapArea"));
-            Assert.Single(vm.Draft!.Points);
+            Assert.Single(Assert.IsType<SketchDraft>(vm.Draft).Points);
 
             // No button may end up beneath the map's tools at the right edge.
             var tools = Named<WrapPanel>(view, "MapButtons").TranslatePoint(default, window)?.X ?? 0;
@@ -136,7 +136,7 @@ public sealed class LagekarteSketchRenderTests : IDisposable
         }
         finally
         {
-            TypeScale.Apply(Application.Current!, 1.0);
+            TypeScale.Apply(Assert.IsAssignableFrom<Application>(Application.Current), 1.0);
         }
     }
 
@@ -155,7 +155,7 @@ public sealed class LagekarteSketchRenderTests : IDisposable
         Assert.Equal(SketchCatalogue.All, swatches.Select(s => s.Definition));
 
         // Three kinds begin with "Grenze": a name cut to its first line would not tell them apart.
-        Assert.All(swatches.Select(s => s.FindAncestorOfType<Button>()!), b =>
+        Assert.All(swatches.Select(s => Assert.IsAssignableFrom<Button>(s.FindAncestorOfType<Button>())), b =>
         {
             var name = b.GetVisualDescendants().OfType<TextBlock>().Single();
             var width = name.Bounds.Width;
@@ -193,7 +193,7 @@ public sealed class LagekarteSketchRenderTests : IDisposable
 
     private static void Draw(LocalIncidentSession session, string key, string? label, params (double Lat, double Lon)[] points)
     {
-        var kind = SketchCatalogue.Find(key)!;
+        var kind = Assert.IsType<SketchDefinition>(SketchCatalogue.Find(key));
         session.AddMapSketch(kind.Key, kind.Name, kind.IsArea, [.. points.Select(p => new GeoPoint(p.Lat, p.Lon))]);
         session.ChangeMapSketch(session.Incident.MapSketches[^1].Id, label: label);
     }
