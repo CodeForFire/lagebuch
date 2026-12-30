@@ -35,6 +35,10 @@ Left out on purpose:
 - **Units, vehicles and persons** (1.1 to 1.5 and the appendices' Einheiten and
   Einsatzmittel). The Lagekarte draws them from the Kräfte; a sign placed by
   hand could show the same vehicle twice.
+- **Additions to other signs**: marks for a special role or vehicle (chapter 3),
+  kinds of vehicles (5.1), strengths (5.3), sizes of units (5.4 and 5.5), times
+  (5.6), levels of administration (5.7) and texts beside a sign (chapter 6). None
+  of them says anything about the Lage on its own.
 - **IuK** (appendix J): mostly connections between two points, which a sign at
   one spot cannot show.
 - **Areas and signs that need a text**: Gebiet (1.9) and Ereignis (1.13), and
@@ -44,9 +48,12 @@ Left out on purpose:
   4.8.3, 4.8.9, 4.8.10, 4.8.15, 4.8.16). Those of the Versorgung (4.8.2, 4.8.5,
   4.8.6, 4.8.11 to 4.8.14) are for appendix G, and Wasserförderung (4.7.26) is
   drawn like M.13.
-- **Examples of one organisation or district**, such as D.3.8 to D.4.5.
+- **Examples of one organisation or district**, such as D.3.8 to D.4.5, and
+  the places run by the Polizei (G.3.2), the Bundeswehr (G.3.5) or Spontanhelfer
+  (N.2.3).
 - **Bereitstellungsraum mit Meldekopf** (D.2.2), a second kind of
-  Bereitstellungsraum beside the one from the Organisation.
+  Bereitstellungsraum beside the one from the Organisation. F.3.8 is that same
+  Bereitstellungsraum (D.2.1) printed again.
 
 ## Adding a sign
 
