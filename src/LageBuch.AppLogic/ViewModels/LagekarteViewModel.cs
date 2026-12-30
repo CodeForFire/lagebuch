@@ -57,6 +57,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
 
     // Screen coordinates stay independent of the view's UI toolkit.
     private LagekarteMarker? _draggedMarker;
+    private int _markerPointerId;
     private (double X, double Y) _markerPressedAt;
     private (double X, double Y) _markerGrabbedOffset;
     private bool _markerMoved;
@@ -715,9 +716,10 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     }
 
     /// <summary>
-    /// The host refused a change of this joined device, or never got it. The card goes back to what the
-    /// Einsatz says, a drawing that was sent comes back to be finished again, and a Bereitstellungsraum that was not set up is no longer waited for: one of the same name
-    /// is another device's, and not to be moved by the next tap.
+    /// The host refused a change of this joined device, or never got it. A drawing that was sent
+    /// comes back to be finished again, and a Bereitstellungsraum that was not set up is no longer
+    /// waited for: one of the same name is another device's, and not to be moved by the next tap.
+    /// A refused change of a line or an area goes back on its own, with the answer to it.
     /// </summary>
     public void ChangeRefused()
     {
@@ -726,8 +728,6 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
             DropPick();
         }
 
-        // The refusal does not say what was refused, so the card goes back all the way.
-        _unansweredChanges.Clear();
         Refresh();
         BringBackSentSketch();
     }
@@ -907,10 +907,10 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     }
 
     /// <summary>
-    /// Starts a marker drag; the spot can be away from the hand, as with the ESt pin. A second finger
-    /// on another mark does not take over: false while one is being dragged.
+    /// Starts a marker drag; the spot can be away from the hand, as with the ESt pin. Another pointer
+    /// does not take over: false while a mark is being dragged.
     /// </summary>
-    public bool BeginMarkerDrag(LagekarteMarker marker, (double X, double Y) at, (double X, double Y) spot)
+    public bool BeginMarkerDrag(LagekarteMarker marker, (double X, double Y) at, (double X, double Y) spot, int pointerId = 0)
     {
         ArgumentNullException.ThrowIfNull(marker);
         if (_draggedMarker is not null)
@@ -919,14 +919,15 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         }
 
         _draggedMarker = marker;
+        _markerPointerId = pointerId;
         _markerPressedAt = at;
         _markerGrabbedOffset = (at.X - spot.X, at.Y - spot.Y);
         _markerMoved = false;
         return true;
     }
 
-    /// <summary>Whether this mark is the one being dragged.</summary>
-    public bool IsDragged(LagekarteMarker marker) => ReferenceEquals(_draggedMarker, marker);
+    /// <summary>Whether this pointer began the drag under way. No other one may move or end it, not even on the same mark.</summary>
+    public bool IsDraggedBy(int pointerId) => _draggedMarker is not null && _markerPointerId == pointerId;
 
     /// <summary>Moves the marker's preview after the tap threshold; returns whether the event was handled.</summary>
     public bool ContinueMarkerDrag((double X, double Y) at, Func<double, double, GeoPoint?> screenToGeo)
@@ -1704,8 +1705,11 @@ public sealed partial class LagekarteMarker : ObservableObject
 
     public static LagekarteMarker Einsatzort(GeoPoint location) => new(null, "Einsatzort", location);
 
-    public static LagekarteMarker ForPoint(GeoPoint position, int index, int count) =>
-        new(null, $"Punkt {index + 1} von {count}", position, pointIndex: index);
+    public static LagekarteMarker ForPoint(GeoPoint position, int index, int count)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        return new(null, $"Punkt {Formatting.UngroupedNumber(index + 1)} von {Formatting.UngroupedNumber(count)}", position, pointIndex: index);
+    }
 
     public static LagekarteMarker For(ForceUnit unit)
     {

@@ -36,9 +36,6 @@ public sealed class SketchCard
     /// <summary>What the map draws for it.</summary>
     internal OverlayShape Shape(IReadOnlyList<GeoPoint> points) => SketchLayer.Shape(_sketch.With(null, points, null, null, null));
 
-    /// <summary>The card as it reads once a change that was sent has arrived.</summary>
-    internal SketchCard Changed(SketchChange change) => new(change.On(_sketch));
-
     /// <summary>Planned or expected, and so drawn dashed.</summary>
     public bool IsPlanned => _sketch.IsPlanned;
 

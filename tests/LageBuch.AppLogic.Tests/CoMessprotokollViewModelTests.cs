@@ -1340,9 +1340,9 @@ internal sealed class SnapshotRoundTrippingSession : IIncidentSession
 
     public void AddMapSketch(string key, string name, bool isArea, IReadOnlyList<GeoPoint> points) => _inner.AddMapSketch(key, name, isArea, points);
 
-    public void ChangeMapSketch(
+    public Task ChangeMapSketchAsync(
         Guid sketchId, string? label = null, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null) =>
-        _inner.ChangeMapSketch(sketchId, label, points, isPlanned, isReversed, hasArrows);
+        _inner.ChangeMapSketchAsync(sketchId, label, points, isPlanned, isReversed, hasArrows);
 
     public void RemoveMapSketch(Guid sketchId) => _inner.RemoveMapSketch(sketchId);
 

@@ -569,9 +569,9 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
         Send(new AddMapSketchCommand(Op(), key, name, isArea, ToDtos(points)));
     }
 
-    public void ChangeMapSketch(
+    public Task ChangeMapSketchAsync(
         Guid sketchId, string? label = null, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null) =>
-        Send(new ChangeMapSketchCommand(Op(), sketchId, label, points is null ? null : ToDtos(points), isPlanned, isReversed, hasArrows));
+        SendAndReportAsync(new ChangeMapSketchCommand(Op(), sketchId, label, points is null ? null : ToDtos(points), isPlanned, isReversed, hasArrows));
 
     public void RemoveMapSketch(Guid sketchId) => Send(new RemoveMapSketchCommand(Op(), sketchId));
 

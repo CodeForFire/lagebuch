@@ -170,6 +170,42 @@ public sealed class LagekarteSketchRenderTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_second_finger_on_the_same_handle_does_not_end_the_drag()
+    {
+        var (window, view, vm, session) = Show();
+        using var map = vm;
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [Marktplatz, new GeoPoint(48.1770, 11.2600)]);
+        vm.MapTappedCommand.Execute(Marktplatz);
+        Dispatcher.UIThread.RunJobs();
+        var handle = Handles(view)[0];
+        var from = Middle(handle, window);
+        window.MouseDown(from, MouseButton.Left);
+        window.MouseMove(from + new Vector(60, 0));
+
+        // The headless window has no touch input, so the second finger's events are raised by hand.
+        using var finger = new Pointer(Pointer.GetNextFreeId(), PointerType.Touch, isPrimary: false);
+        var at = from + new Vector(20, 0);
+        handle.RaiseEvent(new PointerPressedEventArgs(
+            handle, finger, window, at, 0, new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed), KeyModifiers.None));
+        finger.Capture(handle);
+        handle.RaiseEvent(new PointerReleasedEventArgs(
+            handle, finger, window, at, 0, new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased), KeyModifiers.None, MouseButton.Left));
+        finger.Capture(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(Marktplatz, session.Incident.MapSketches[0].Points[0]);
+
+        // The first one still has the point.
+        window.MouseMove(from + new Vector(60, 80));
+        window.MouseUp(from + new Vector(60, 80), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        var now = Middle(Handles(view)[0], window);
+        Assert.InRange(now.X - from.X, 58, 62);
+        Assert.InRange(now.Y - from.Y, 78, 82);
+        Assert.NotEqual(Marktplatz, session.Incident.MapSketches[0].Points[0]);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void A_point_let_go_beside_the_map_goes_back()
     {
         var (window, view, vm, session) = Show();
@@ -261,7 +297,7 @@ public sealed class LagekarteSketchRenderTests : IDisposable
         var (window, view, vm, session) = Show();
         using var map = vm;
         session.AddMapSketch(key, "Name", false, [Marktplatz, new GeoPoint(48.1770, 11.2600)]);
-        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, hasArrows: shown);
+        session.ChangeMapSketchAsync(session.Incident.MapSketches[0].Id, hasArrows: shown);
         vm.MapTappedCommand.Execute(Marktplatz);
         Dispatcher.UIThread.RunJobs();
 
@@ -303,7 +339,7 @@ public sealed class LagekarteSketchRenderTests : IDisposable
             var (window, view, vm, session) = Show(phone: true, "touch", "large-text");
             using var map = vm;
             session.AddMapSketch("rettungsweg", "Rettungsweg, Evakuierungsstrecke", false, [Marktplatz, new GeoPoint(48.1770, 11.2600)]);
-            session.ChangeMapSketch(session.Incident.MapSketches[0].Id, isPlanned: true, hasArrows: true);
+            session.ChangeMapSketchAsync(session.Incident.MapSketches[0].Id, isPlanned: true, hasArrows: true);
             vm.MapTappedCommand.Execute(Marktplatz);
             Dispatcher.UIThread.RunJobs();
             Save(window, "karte-linien-geplant-telefon-200.png");
@@ -372,7 +408,7 @@ public sealed class LagekarteSketchRenderTests : IDisposable
     {
         var kind = Assert.IsType<SketchDefinition>(SketchCatalogue.Find(key));
         session.AddMapSketch(kind.Key, kind.Name, kind.IsArea, [.. points.Select(p => new GeoPoint(p.Lat, p.Lon))]);
-        session.ChangeMapSketch(session.Incident.MapSketches[^1].Id, label: label);
+        session.ChangeMapSketchAsync(session.Incident.MapSketches[^1].Id, label: label);
     }
 
     private static void Unfold(LagekarteView view)

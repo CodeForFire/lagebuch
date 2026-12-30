@@ -230,9 +230,12 @@ public sealed class LocalIncidentSession : IIncidentSession
     public void AddMapSketch(string key, string name, bool isArea, IReadOnlyList<GeoPoint> points) =>
         Mutate(() => Incident.AddMapSketch(_clock, RequireOperator(), key, name, isArea, points));
 
-    public void ChangeMapSketch(
-        Guid sketchId, string? label = null, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null) =>
+    public Task ChangeMapSketchAsync(
+        Guid sketchId, string? label = null, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null)
+    {
         Mutate(() => Incident.ChangeMapSketch(_clock, RequireOperator(), sketchId, label, points, isPlanned, isReversed, hasArrows));
+        return Task.CompletedTask;
+    }
 
     public void RemoveMapSketch(Guid sketchId) =>
         Mutate(() => Incident.RemoveMapSketch(_clock, RequireOperator(), sketchId));

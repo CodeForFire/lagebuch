@@ -123,8 +123,8 @@
     <Style Selector="Panel.sketch-handle > Ellipse">
       <Setter Property="Width" Value="16" />
       <Setter Property="Height" Value="16" />
-      <Setter Property="Fill" Value="White" />
-      <Setter Property="Stroke" Value="Black" />
+      <Setter Property="Fill" Value="{DynamicResource MapHandleBrush}" />
+      <Setter Property="Stroke" Value="{DynamicResource MapHandleEdgeBrush}" />
       <Setter Property="StrokeThickness" Value="2.5" />
       <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Center" />

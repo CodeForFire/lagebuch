@@ -605,7 +605,7 @@ public sealed class LagekarteSketchTests : IDisposable
         session.AddMapSign("gefahr", "Gefahr", C);
         Assert.Equal("No", vm.SketchLabel);
 
-        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, label: "Süd");
+        session.ChangeMapSketchAsync(session.Incident.MapSketches[0].Id, label: "Süd");
         Assert.Equal("Süd", vm.SketchLabel);
     }
 
@@ -615,7 +615,7 @@ public sealed class LagekarteSketchTests : IDisposable
         var asked = new List<(string Title, string Text, Action Confirm)>();
         var (session, vm) = Open((title, text, confirm) => asked.Add((title, text, confirm)));
         session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
-        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, label: "Nord");
+        session.ChangeMapSketchAsync(session.Incident.MapSketches[0].Id, label: "Nord");
         vm.MapTappedCommand.Execute(A);
 
         vm.RemoveSketchCommand.Execute(null);
@@ -656,9 +656,9 @@ public sealed class LagekarteSketchTests : IDisposable
         session.AddMapSign("gefahr", "Gefahr", C);
         Assert.Equal(0, redraws);
 
-        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, points: [A, C]);
+        session.ChangeMapSketchAsync(session.Incident.MapSketches[0].Id, points: [A, C]);
         Assert.Equal(1, redraws);
-        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, isPlanned: true);
+        session.ChangeMapSketchAsync(session.Incident.MapSketches[0].Id, isPlanned: true);
         Assert.Equal(2, redraws);
     }
 
@@ -742,7 +742,8 @@ public sealed class LagekarteSketchTests : IDisposable
     {
         var (local, _) = Open();
         local.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
-        using var vm = OpenHeld(local);
+        var answers = new List<TaskCompletionSource>();
+        using var vm = OpenHeld(local, answers: answers);
         vm.MapTappedCommand.Execute(A);
 
         MoveHandle(vm, 1, D);
@@ -752,7 +753,10 @@ public sealed class LagekarteSketchTests : IDisposable
         MoveHandle(vm, 0, C);
         Assert.Equal([C, D], vm.SketchHandles.Select(h => h.Position));
 
+        // A refusal of something else takes nothing back; their own does.
         vm.ChangeRefused();
+        Assert.Equal([C, D], vm.SketchHandles.Select(h => h.Position));
+        answers.ForEach(a => a.SetResult());
         Assert.Equal([A, B], Assert.Single(vm.MapShapes).Parts[0]);
         Assert.Equal([A, B], vm.SketchHandles.Select(h => h.Position));
     }
@@ -811,7 +815,7 @@ public sealed class LagekarteSketchTests : IDisposable
         vm.ContinueMarkerDrag((150, 100), (_, _) => D);
 
         // Its other point, moved elsewhere at the same time, is kept as well.
-        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, points: [C, B]);
+        session.ChangeMapSketchAsync(session.Incident.MapSketches[0].Id, points: [C, B]);
         Assert.Same(handle, vm.SketchHandles[1]);
         Assert.Equal([C, D], Assert.Single(vm.MapShapes).Parts[0]);
         vm.EndMarkerDrag((160, 100), (_, _) => D);
@@ -963,7 +967,8 @@ public sealed class LagekarteSketchTests : IDisposable
     {
         var (local, _) = Open();
         local.AddMapSketch("rettungsweg", "Rettungsweg", false, [A, B]);
-        using var vm = OpenHeld(local);
+        var answers = new List<TaskCompletionSource>();
+        using var vm = OpenHeld(local, answers: answers);
         vm.MapTappedCommand.Execute(A);
         vm.TogglePlannedCommand.Execute(null);
         vm.ToggleArrowsCommand.Execute(null);
@@ -973,6 +978,7 @@ public sealed class LagekarteSketchTests : IDisposable
         Assert.Equal((true, true, true), (look?.IsPlanned, look?.HasArrows, look?.IsReversed));
 
         vm.ChangeRefused();
+        answers.ForEach(a => a.SetResult());
 
         var card = Assert.IsType<SketchCard>(vm.SelectedSketch);
         Assert.Equal((false, false, false), (card.IsPlanned, card.HasArrows, card.IsReversed));
@@ -985,24 +991,67 @@ public sealed class LagekarteSketchTests : IDisposable
         var (local, _) = Open();
         local.AddMapSketch("gefahrenbereich", "Gefahrenbereich", true, [A, B, C]);
         var id = local.Incident.MapSketches[0].Id;
-        using var vm = OpenHeld(local);
+        var answers = new List<TaskCompletionSource>();
+        using var vm = OpenHeld(local, answers: answers);
         vm.MapTappedCommand.Execute(A);
         MoveHandle(vm, 0, D);
         MoveHandle(vm, 1, E);
         vm.TogglePlannedCommand.Execute(null);
 
         // The host has the first one only.
-        local.ChangeMapSketch(id, points: [D, B, C]);
+        local.ChangeMapSketchAsync(id, points: [D, B, C]);
+        answers[0].SetResult();
         Assert.Equal([D, E, C], vm.SketchHandles.Select(h => h.Position));
         Assert.Equal([D, E, C], Assert.Single(vm.MapShapes).Parts[0]);
         Assert.True(vm.SelectedSketch?.IsPlanned);
 
         // With all of them answered, another device's change shows again.
-        local.ChangeMapSketch(id, points: [D, E, C]);
-        local.ChangeMapSketch(id, isPlanned: true);
-        local.ChangeMapSketch(id, points: [A, B, C], isPlanned: false);
+        local.ChangeMapSketchAsync(id, points: [D, E, C]);
+        local.ChangeMapSketchAsync(id, isPlanned: true);
+        answers[1].SetResult();
+        answers[2].SetResult();
+        local.ChangeMapSketchAsync(id, points: [A, B, C], isPlanned: false);
         Assert.Equal([A, B, C], vm.SketchHandles.Select(h => h.Position));
         Assert.False(vm.SelectedSketch?.IsPlanned);
+    }
+
+    [Fact]
+    public void A_card_closed_and_opened_again_builds_on_the_change_the_host_has_not_answered()
+    {
+        var (local, _) = Open();
+        local.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        using var vm = OpenHeld(local);
+        vm.MapTappedCommand.Execute(A);
+        MoveHandle(vm, 0, D);
+
+        vm.CloseSketchCommand.Execute(null);
+        Assert.Equal([D, B], Assert.Single(vm.MapShapes).Parts[0]);
+
+        // It is tapped where the map shows it.
+        vm.MapTappedCommand.Execute(D);
+        MoveHandle(vm, 1, E);
+        Assert.Equal([D, E], vm.SketchHandles.Select(h => h.Position));
+    }
+
+    [Fact]
+    public void A_change_another_device_overtook_does_not_stay_once_it_is_answered()
+    {
+        var (local, _) = Open();
+        local.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        var answers = new List<TaskCompletionSource>();
+        using var vm = OpenHeld(local, answers: answers);
+        vm.MapTappedCommand.Execute(A);
+        MoveHandle(vm, 0, D);
+
+        // This device never sees its own [D, B]: the next Stand it gets has the other's point already.
+        local.ChangeMapSketchAsync(local.Incident.MapSketches[0].Id, points: [C, B]);
+        Assert.Equal([D, B], vm.SketchHandles.Select(h => h.Position));
+        answers[0].SetResult();
+
+        Assert.Equal([C, B], vm.SketchHandles.Select(h => h.Position));
+        Assert.Equal([C, B], Assert.Single(vm.MapShapes).Parts[0]);
+        MoveHandle(vm, 1, E);
+        Assert.Equal([C, E], vm.SketchHandles.Select(h => h.Position));
     }
 
     [Fact]
@@ -1025,21 +1074,21 @@ public sealed class LagekarteSketchTests : IDisposable
     }
 
     [Fact]
-    public void A_second_finger_on_another_handle_does_not_take_over_the_drag()
+    public void A_second_finger_does_not_take_over_the_drag()
     {
         var (session, vm) = Open();
         session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
         vm.MapTappedCommand.Execute(A);
-        Assert.True(vm.BeginMarkerDrag(vm.SketchHandles[0], (100, 100), (100, 100)));
+        Assert.True(vm.BeginMarkerDrag(vm.SketchHandles[0], (100, 100), (100, 100), pointerId: 1));
 
-        Assert.False(vm.BeginMarkerDrag(vm.SketchHandles[1], (300, 300), (300, 300)));
-        Assert.True(vm.IsDragged(vm.SketchHandles[0]));
-        Assert.False(vm.IsDragged(vm.SketchHandles[1]));
+        Assert.False(vm.BeginMarkerDrag(vm.SketchHandles[1], (300, 300), (300, 300), pointerId: 2));
+        Assert.True(vm.IsDraggedBy(1));
+        Assert.False(vm.IsDraggedBy(2));
         vm.ContinueMarkerDrag((150, 100), (_, _) => D);
         vm.EndMarkerDrag((150, 100), (_, _) => D);
 
         Assert.Equal([D, B], session.Incident.MapSketches[0].Points);
-        Assert.False(vm.IsDragged(vm.SketchHandles[0]));
+        Assert.False(vm.IsDraggedBy(1));
     }
 
     [Fact]
@@ -1136,9 +1185,11 @@ public sealed class LagekarteSketchTests : IDisposable
         }
     }
 
-    private static LagekarteViewModel OpenHeld(LocalIncidentSession local, Action<bool?>? plannedSent = null)
+    private static LagekarteViewModel OpenHeld(LocalIncidentSession local, Action<bool?>? plannedSent = null, List<TaskCompletionSource>? answers = null)
     {
-        var vm = new LagekarteViewModel(HeldSession.Over(local, plannedSent), () => { });
+        // An answer set by a test is dealt with before the next line, not on a thread of xUnit's.
+        SynchronizationContext.SetSynchronizationContext(null);
+        var vm = new LagekarteViewModel(HeldSession.Over(local, plannedSent, answers), () => { });
         vm.Map.ChangeViewCommand.Execute(new MapViewChange(A, 17));
         return vm;
     }
@@ -1179,25 +1230,29 @@ public sealed class LagekarteSketchTests : IDisposable
     {
         private IIncidentSession? _inner;
         private Action<bool?>? _plannedSent;
+        private List<TaskCompletionSource> _answers = [];
 
-        public static IIncidentSession Over(IIncidentSession inner, Action<bool?>? plannedSent = null)
+        public static IIncidentSession Over(IIncidentSession inner, Action<bool?>? plannedSent = null, List<TaskCompletionSource>? answers = null)
         {
             var session = Create<IIncidentSession, HeldSession>();
             var held = Assert.IsAssignableFrom<HeldSession>(session);
-            (held._inner, held._plannedSent) = (inner, plannedSent);
+            (held._inner, held._plannedSent, held._answers) = (inner, plannedSent, answers ?? []);
             return session;
         }
 
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
             ArgumentNullException.ThrowIfNull(targetMethod);
-            if (targetMethod.Name == nameof(IIncidentSession.ChangeMapSketch))
+            if (targetMethod.Name == nameof(IIncidentSession.ChangeMapSketchAsync))
             {
                 // sketchId, label, points, isPlanned, …
                 _plannedSent?.Invoke((bool?)args?[3]);
+                var answer = new TaskCompletionSource();
+                _answers.Add(answer);
+                return answer.Task;
             }
 
-            return targetMethod.Name is nameof(IIncidentSession.AddMapSketch) or nameof(IIncidentSession.ChangeMapSketch) ? null : targetMethod.Invoke(_inner, args);
+            return targetMethod.Name is nameof(IIncidentSession.AddMapSketch) ? null : targetMethod.Invoke(_inner, args);
         }
     }
 }

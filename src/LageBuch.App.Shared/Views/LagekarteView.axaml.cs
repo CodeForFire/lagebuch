@@ -44,7 +44,7 @@ public partial class LagekarteView : UserControl
 
         // MapMarkerPanel centres a mark on its spot, so the mark's centre is where it stands.
         var spot = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), Map) ?? at;
-        if (vm.BeginMarkerDrag(marker, (at.X, at.Y), (spot.X, spot.Y)))
+        if (vm.BeginMarkerDrag(marker, (at.X, at.Y), (spot.X, spot.Y), e.Pointer.Id))
         {
             e.Pointer.Capture(control);
         }
@@ -55,7 +55,7 @@ public partial class LagekarteView : UserControl
     private void OnMarkerMoved(object? sender, PointerEventArgs e)
     {
         var at = e.GetPosition(Map);
-        if (IsDragged(sender) && ViewModel?.ContinueMarkerDrag((at.X, at.Y), ScreenToGeo) is true)
+        if (IsDraggedBy(e.Pointer) && ViewModel?.ContinueMarkerDrag((at.X, at.Y), ScreenToGeo) is true)
         {
             e.Handled = true;
         }
@@ -64,7 +64,7 @@ public partial class LagekarteView : UserControl
     private void OnMarkerReleased(object? sender, PointerReleasedEventArgs e)
     {
         var at = e.GetPosition(Map);
-        if (IsDragged(sender) && ViewModel?.EndMarkerDrag((at.X, at.Y), ScreenToGeo) is true)
+        if (IsDraggedBy(e.Pointer) && ViewModel?.EndMarkerDrag((at.X, at.Y), ScreenToGeo) is true)
         {
             e.Pointer.Capture(null);
             e.Handled = true;
@@ -75,13 +75,12 @@ public partial class LagekarteView : UserControl
     private GeoPoint? ScreenToGeo(double x, double y) =>
         new Rect(Map.Bounds.Size).Contains(new Point(x, y)) ? Map.ScreenToGeo(new Point(x, y)) : null;
 
-    private bool IsDragged(object? sender) =>
-        sender is Control { DataContext: LagekarteMarker marker } && ViewModel?.IsDragged(marker) is true;
+    private bool IsDraggedBy(IPointer pointer) => ViewModel?.IsDraggedBy(pointer.Id) is true;
 
-    // A mark taken off the map has lost its marker by now, and its drag ends as well.
+    // Also when the mark was taken off the map.
     private void OnMarkerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
-        if (IsDragged(sender) || sender is not Control { DataContext: LagekarteMarker })
+        if (IsDraggedBy(e.Pointer))
         {
             ViewModel?.CancelMarkerDrag();
         }

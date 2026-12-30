@@ -165,7 +165,12 @@ public interface IIncidentSession
     void AddMapSketch(string key, string name, bool isArea, IReadOnlyList<GeoPoint> points);
 
     /// <summary>Changes a line or an area; null leaves a value as it is, an empty label clears it. See <c>Incident.ChangeMapSketch</c>.</summary>
-    void ChangeMapSketch(
+    /// <returns>
+    /// Done once the change was made or, on a joined device, the host has answered it or the wait for
+    /// it is over. It never faults: a refusal is reported on <c>CommandRejected</c>. A domain guard on
+    /// a local session throws at once, as every other mutation does.
+    /// </returns>
+    Task ChangeMapSketchAsync(
         Guid sketchId, string? label = null, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null);
 
     void RemoveMapSketch(Guid sketchId);
