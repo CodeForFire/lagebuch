@@ -18,6 +18,9 @@ public sealed partial class LagekarteViewModel
     // Refused, and waiting until nothing else is being drawn or placed. They stay on the map too.
     private readonly List<SentSketch> _refusedSketches = [];
 
+    // What was changed on the open card and has not come back from the host yet, in the order sent.
+    private readonly List<SketchChange> _unansweredChanges = [];
+
     // What the map draws for the Einsatz's sketches. Kept while none of them changed, so that an
     // unrelated change does not redraw the map.
     private List<OverlayShape> _sketchShapes = [];
@@ -78,11 +81,21 @@ public sealed partial class LagekarteViewModel
             SketchLabel = newValue?.Label ?? string.Empty;
         }
 
-        ShowHandles(isSameSketch: oldValue?.SketchId == newValue?.SketchId);
+        var isSameSketch = oldValue?.SketchId == newValue?.SketchId;
+        if (!isSameSketch)
+        {
+            _unansweredChanges.Clear();
+        }
+
+        ShowHandles(isSameSketch);
         ShowSketches();
     }
 
-    partial void OnDraftChanged(SketchDraft? value) => ShowHandles(isSameSketch: true);
+    partial void OnDraftChanged(SketchDraft? value)
+    {
+        ShowHandles(isSameSketch: true);
+        ShowSketches();
+    }
 
     // A handle that stays is only moved, and the one under the finger not even that: a change from
     // another device does not end a drag.
@@ -125,7 +138,7 @@ public sealed partial class LagekarteViewModel
 
         if (position is not null)
         {
-            ChangeSelectedSketch(card, points: [.. card.Points.Select((p, i) => i == index ? position : p)]);
+            ChangeSelectedSketch(card, new SketchChange(Points: [.. card.Points.Select((p, i) => i == index ? position : p)]));
         }
 
         // Refused or abandoned: the handle goes back to where the card has the point.
@@ -135,14 +148,26 @@ public sealed partial class LagekarteViewModel
 
     // A joined device gets the change only with the host's answer. The card, and with it the map,
     // shows already what was asked for, so that the next change builds on it.
-    private void ChangeSelectedSketch(
-        SketchCard card, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null)
+    private void ChangeSelectedSketch(SketchCard card, SketchChange change)
     {
-        if (Run(() => _session.ChangeMapSketch(card.SketchId, points: points, isPlanned: isPlanned, isReversed: isReversed, hasArrows: hasArrows))
+        if (Run(() => _session.ChangeMapSketch(card.SketchId, null, change.Points, change.IsPlanned, change.IsReversed, change.HasArrows))
             && ReferenceEquals(SelectedSketch, card))
         {
-            SelectedSketch = card.Changed(points, isPlanned, isReversed, hasArrows);
+            _unansweredChanges.Add(change);
+            SelectedSketch = card.Changed(change);
         }
+    }
+
+    // The host answers in the order sent, and each answer has only the changes so far. The later
+    // ones stay on the card, or the next change would be built on what they replaced.
+    private SketchCard CardFor(MapSketch sketch)
+    {
+        while (_unansweredChanges.Count > 0 && _unansweredChanges[0].IsIn(sketch))
+        {
+            _unansweredChanges.RemoveAt(0);
+        }
+
+        return new SketchCard(_unansweredChanges.Aggregate(sketch, (s, change) => change.On(s)));
     }
 
     [RelayCommand]
@@ -150,7 +175,7 @@ public sealed partial class LagekarteViewModel
     {
         if (CanEdit && SelectedSketch is { } card)
         {
-            ChangeSelectedSketch(card, isPlanned: !card.IsPlanned);
+            ChangeSelectedSketch(card, new SketchChange(IsPlanned: !card.IsPlanned));
         }
     }
 
@@ -159,7 +184,7 @@ public sealed partial class LagekarteViewModel
     {
         if (CanEdit && SelectedSketch is { } card)
         {
-            ChangeSelectedSketch(card, hasArrows: !card.HasArrows);
+            ChangeSelectedSketch(card, new SketchChange(HasArrows: !card.HasArrows));
         }
     }
 
@@ -169,7 +194,7 @@ public sealed partial class LagekarteViewModel
     {
         if (CanEdit && SelectedSketch is { } card)
         {
-            ChangeSelectedSketch(card, isReversed: !card.IsReversed);
+            ChangeSelectedSketch(card, new SketchChange(IsReversed: !card.IsReversed));
         }
     }
 
@@ -354,7 +379,7 @@ public sealed partial class LagekarteViewModel
         // The open card follows its sketch, and closes when another device took it off.
         if (SelectedSketch is { } card)
         {
-            SelectedSketch = sketches.FirstOrDefault(s => s.Id == card.SketchId) is { } sketch ? new SketchCard(sketch) : null;
+            SelectedSketch = sketches.FirstOrDefault(s => s.Id == card.SketchId) is { } sketch ? CardFor(sketch) : null;
         }
 
         ShowSketches();

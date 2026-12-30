@@ -718,6 +718,8 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
             DropPick();
         }
 
+        // The refusal does not say what was refused, so the card goes back all the way.
+        _unansweredChanges.Clear();
         Refresh();
         BringBackSentSketch();
     }
@@ -896,15 +898,27 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         }
     }
 
-    /// <summary>Starts a marker drag; the spot can be away from the hand, as with the ESt pin.</summary>
-    public void BeginMarkerDrag(LagekarteMarker marker, (double X, double Y) at, (double X, double Y) spot)
+    /// <summary>
+    /// Starts a marker drag; the spot can be away from the hand, as with the ESt pin. A second finger
+    /// on another mark does not take over: false while one is being dragged.
+    /// </summary>
+    public bool BeginMarkerDrag(LagekarteMarker marker, (double X, double Y) at, (double X, double Y) spot)
     {
         ArgumentNullException.ThrowIfNull(marker);
+        if (_draggedMarker is not null)
+        {
+            return false;
+        }
+
         _draggedMarker = marker;
         _markerPressedAt = at;
         _markerGrabbedOffset = (at.X - spot.X, at.Y - spot.Y);
         _markerMoved = false;
+        return true;
     }
+
+    /// <summary>Whether this mark is the one being dragged.</summary>
+    public bool IsDragged(LagekarteMarker marker) => ReferenceEquals(_draggedMarker, marker);
 
     /// <summary>Moves the marker's preview after the tap threshold; returns whether the event was handled.</summary>
     public bool ContinueMarkerDrag((double X, double Y) at, Func<double, double, GeoPoint?> screenToGeo)
@@ -965,6 +979,11 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
                 // A tap on a Bereitstellungsraum or a Zeichen opened its details; any other mark taps the map.
                 MapTappedCommand.Execute(position);
             }
+        }
+        else if (_markerMoved)
+        {
+            // Let go outside the map.
+            RestoreMarkers();
         }
 
         return true;

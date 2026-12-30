@@ -20,6 +20,7 @@ public sealed class LagekarteSketchTests : IDisposable
     private static readonly GeoPoint B = new(48.17633, 11.25881);
     private static readonly GeoPoint C = new(48.1770, 11.2530);
     private static readonly GeoPoint D = new(48.1792, 11.2571);
+    private static readonly GeoPoint E = new(48.1760, 11.2549);
 
     private readonly List<LagekarteViewModel> _opened = new();
 
@@ -959,8 +960,102 @@ public sealed class LagekarteSketchTests : IDisposable
         vm.ChangeRefused();
 
         var card = Assert.IsType<SketchCard>(vm.SelectedSketch);
-        Assert.Equal((false, false, false), (card.IsPlanned, card.HasArrows, card.CanTurnArrows));
+        Assert.Equal((false, false, false), (card.IsPlanned, card.HasArrows, card.IsReversed));
         Assert.False(Assert.Single(vm.MapShapes).Sketch?.IsPlanned);
+    }
+
+    [Fact]
+    public void The_answer_to_one_change_does_not_take_back_the_next()
+    {
+        var (local, _) = Open();
+        local.AddMapSketch("gefahrenbereich", "Gefahrenbereich", true, [A, B, C]);
+        var id = local.Incident.MapSketches[0].Id;
+        using var vm = OpenHeld(local);
+        vm.MapTappedCommand.Execute(A);
+        MoveHandle(vm, 0, D);
+        MoveHandle(vm, 1, E);
+        vm.TogglePlannedCommand.Execute(null);
+
+        // The host has the first one only.
+        local.ChangeMapSketch(id, points: [D, B, C]);
+        Assert.Equal([D, E, C], vm.SketchHandles.Select(h => h.Position));
+        Assert.Equal([D, E, C], Assert.Single(vm.MapShapes).Parts[0]);
+        Assert.True(vm.SelectedSketch?.IsPlanned);
+
+        // With all of them answered, another device's change shows again.
+        local.ChangeMapSketch(id, points: [D, E, C]);
+        local.ChangeMapSketch(id, isPlanned: true);
+        local.ChangeMapSketch(id, points: [A, B, C], isPlanned: false);
+        Assert.Equal([A, B, C], vm.SketchHandles.Select(h => h.Position));
+        Assert.False(vm.SelectedSketch?.IsPlanned);
+    }
+
+    [Fact]
+    public void An_unrelated_change_does_not_take_back_a_switch_the_host_has_not_answered()
+    {
+        var (local, _) = Open();
+        local.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        local.AddMapSketch("gefahrenbereich", "Gefahrenbereich", true, [C, D, E]);
+        using var vm = OpenHeld(local);
+        vm.MapTappedCommand.Execute(A);
+        vm.TogglePlannedCommand.Execute(null);
+
+        local.AddMapSign("gefahr", "Gefahr", C);
+        Assert.True(vm.SelectedSketch?.IsPlanned);
+
+        // Nor does it reach the next one's card.
+        vm.SelectedSketch = new SketchCard(local.Incident.MapSketches[1]);
+        local.RemoveMapSign(local.Incident.MapSigns[0].Id);
+        Assert.False(vm.SelectedSketch?.IsPlanned);
+    }
+
+    [Fact]
+    public void A_second_finger_on_another_handle_does_not_take_over_the_drag()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        Assert.True(vm.BeginMarkerDrag(vm.SketchHandles[0], (100, 100), (100, 100)));
+
+        Assert.False(vm.BeginMarkerDrag(vm.SketchHandles[1], (300, 300), (300, 300)));
+        Assert.True(vm.IsDragged(vm.SketchHandles[0]));
+        Assert.False(vm.IsDragged(vm.SketchHandles[1]));
+        vm.ContinueMarkerDrag((150, 100), (_, _) => D);
+        vm.EndMarkerDrag((150, 100), (_, _) => D);
+
+        Assert.Equal([D, B], session.Incident.MapSketches[0].Points);
+        Assert.False(vm.IsDragged(vm.SketchHandles[0]));
+    }
+
+    [Fact]
+    public void A_pin_let_go_outside_the_map_goes_back()
+    {
+        var (session, vm) = Open();
+        PlaceSignAndUnit(session);
+        vm.BeginMarkerDrag(vm.PlacedSigns[0], (100, 100), (100, 100));
+        vm.ContinueMarkerDrag((150, 100), (_, _) => D);
+
+        vm.EndMarkerDrag((900, 100), (_, _) => null);
+
+        Assert.Equal(A, vm.PlacedSigns[0].Position);
+        Assert.Equal(A, session.Incident.MapSigns[0].Position);
+    }
+
+    [Fact]
+    public void A_drawing_that_comes_back_during_a_drag_puts_the_line_back()
+    {
+        var (local, _) = Open();
+        local.AddMapSketch("gefahrenbereich", "Gefahrenbereich", true, [A, B, C]);
+        using var vm = OpenHeld(local);
+        Draw(vm, "riegelstellung", A, B);
+        vm.FinishSketchCommand.Execute(null);
+        vm.SelectedSketch = new SketchCard(local.Incident.MapSketches[0]);
+        vm.BeginMarkerDrag(vm.SketchHandles[1], (100, 100), (100, 100));
+        vm.ContinueMarkerDrag((150, 100), (_, _) => D);
+
+        vm.ChangeRefused();
+
+        Assert.Equal([A, B, C], vm.MapShapes[0].Parts[0]);
     }
 
     [Fact]

@@ -170,6 +170,73 @@ public sealed class LagekarteSketchRenderTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_point_let_go_beside_the_map_goes_back()
+    {
+        var (window, view, vm, session) = Show();
+        using var map = vm;
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [Marktplatz, new GeoPoint(48.1770, 11.2600)]);
+        vm.MapTappedCommand.Execute(Marktplatz);
+        Dispatcher.UIThread.RunJobs();
+        var from = Middle(Handles(view)[0], window);
+        var panel = new Point(window.Width - 60, from.Y);
+
+        window.MouseDown(from, MouseButton.Left);
+        window.MouseMove(from + new Vector(60, 0));
+        window.MouseMove(panel);
+        window.MouseUp(panel, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(Marktplatz, session.Incident.MapSketches[0].Points[0]);
+        Assert.Equal(Marktplatz, vm.SketchHandles[0].Position);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void A_line_taken_off_elsewhere_ends_the_drag_of_its_point()
+    {
+        var (window, view, vm, session) = Show();
+        using var map = vm;
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [Marktplatz, new GeoPoint(48.1770, 11.2600)]);
+        vm.MapTappedCommand.Execute(Marktplatz);
+        Dispatcher.UIThread.RunJobs();
+        var from = Middle(Handles(view)[0], window);
+        window.MouseDown(from, MouseButton.Left);
+        window.MouseMove(from + new Vector(60, 0));
+
+        session.RemoveMapSketch(session.Incident.MapSketches[0].Id);
+        Dispatcher.UIThread.RunJobs();
+        window.MouseMove(from + new Vector(80, 0));
+        window.MouseUp(from + new Vector(80, 0), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(Handles(view));
+        Assert.Null(vm.ActionError);
+
+        // The next one can be dragged.
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [Marktplatz, new GeoPoint(48.1770, 11.2600)]);
+        vm.MapTappedCommand.Execute(Marktplatz);
+        Dispatcher.UIThread.RunJobs();
+        window.MouseDown(from, MouseButton.Left);
+        window.MouseMove(from + new Vector(60, 0));
+        window.MouseUp(from + new Vector(60, 0), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotEqual(Marktplatz, session.Incident.MapSketches[0].Points[0]);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_cards_lie_above_the_legend_and_below_the_maps_tools()
+    {
+        var (window, view, vm, _) = Show(phone: true);
+        using var map = vm;
+        var tools = Named<WrapPanel>(view, "MapButtons");
+        var layers = tools.GetVisualParent()?.GetVisualChildren().OfType<Control>().OrderBy(c => c.ZIndex).ToList() ?? [];
+
+        var cards = layers.FindIndex(c => c.IsVisualAncestorOf(Named<Border>(view, "SketchCard")));
+        Assert.InRange(cards, layers.IndexOf(Named<Border>(view, "WaterLegend")) + 1, layers.IndexOf(tools) - 1);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void A_handle_is_large_enough_for_a_finger()
     {
         var (window, view, vm, session) = Show(phone: true, "touch");
