@@ -1338,6 +1338,14 @@ internal sealed class SnapshotRoundTrippingSession : IIncidentSession
 
     public void RemoveMapSign(Guid signId) => _inner.RemoveMapSign(signId);
 
+    public void AddMapSketch(string key, string name, bool isArea, IReadOnlyList<GeoPoint> points) => _inner.AddMapSketch(key, name, isArea, points);
+
+    public void ChangeMapSketch(
+        Guid sketchId, string? label = null, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null) =>
+        _inner.ChangeMapSketch(sketchId, label, points, isPlanned, isReversed, hasArrows);
+
+    public void RemoveMapSketch(Guid sketchId) => _inner.RemoveMapSketch(sketchId);
+
     public void PlaceRoleAssignment(Guid assignmentId, Guid? nodeId, RoleSlot slot) => _inner.PlaceRoleAssignment(assignmentId, nodeId, slot);
 
     public void EndRoleAssignment(Guid assignmentId) => _inner.EndRoleAssignment(assignmentId);

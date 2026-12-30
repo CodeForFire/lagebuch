@@ -3,6 +3,7 @@ using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
 using LageBuch.Domain.Atemschutz;
+using LageBuch.Domain.ValueObjects;
 using LageBuch.Persistence.MasterData;
 
 namespace LageBuch.AppLogic.Tests;
@@ -1117,6 +1118,30 @@ public class IncidentWorkspaceViewModelTests
 
         Assert.Null(vm.PendingCommandNodeDialog);
         Assert.Equal(saved ? "Auf die Karte tippen: Bereitstellung platzieren" : null, vm.Lagekarte.PlacingHint);
+    }
+
+    // The host refused the drawing, so it is open again when the dialog takes its place.
+    [Fact]
+    public void Cancelling_a_new_Bereitstellungsraum_gives_a_returned_drawing_back()
+    {
+        var clock = new FixedClock(T0);
+        var local = TestSession.StartNew(new FakeStore(), clock, new SessionOperator("Müller"), "/x.lagebuch", Array.Empty<(string, bool)>(), Array.Empty<(string, bool)>());
+        using var vm = new IncidentWorkspaceViewModel(LagekarteSketchTests.HeldSession.Over(local), clock, new FakeTicker(), Md(), new FakeDialogs(), new FakeAlarmService(), new NoopIncidentHostController(), new TestPdfExporter());
+        var map = vm.Lagekarte;
+        map.DrawSketchCommand.Execute(map.SketchKinds.Single(k => k.Key == "riegelstellung"));
+        map.AddSketchPointAtCenterCommand.Execute(null);
+        map.MapTappedCommand.Execute(new GeoPoint(48.17633, 11.25881));
+        map.FinishSketchCommand.Execute(null);
+        map.ChangeRefused();
+        Assert.Equal(2, map.Draft?.Points.Count);
+
+        map.PlaceSignCommand.Execute(map.Favourites.Single(f => f.Name == "Bereitstellungsraum"));
+        Assert.NotNull(vm.PendingCommandNodeDialog);
+        Assert.False(map.IsDrawing);
+        vm.PendingCommandNodeDialog.CancelCommand.Execute(null);
+
+        Assert.Equal(2, map.Draft?.Points.Count);
+        Assert.True(map.FinishSketchCommand.CanExecute(null));
     }
 
     [Fact]

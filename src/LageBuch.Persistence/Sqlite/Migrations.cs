@@ -8,7 +8,7 @@ namespace LageBuch.Persistence.Sqlite;
 
 public static class Migrations
 {
-    public const int CurrentVersion = 51;
+    public const int CurrentVersion = 52;
 
     public static int GetVersion(SqliteConnection cn)
     {
@@ -344,6 +344,11 @@ public static class Migrations
         {
             // Stryker disable once all : SchemaGuard.Reconcile adds this same column on every open (see V26).
             ApplyV51(cn, tx);
+        }
+
+        if (version < 52)
+        {
+            ApplyV52(cn, tx);
         }
 
         // The version gate above is not proof that the steps it skipped ever ran: a build from a
@@ -1503,6 +1508,26 @@ public static class Migrations
     // Stryker disable once all : see the call.
     private static void ApplyV51(SqliteConnection cn, SqliteTransaction tx) =>
         SchemaHelpers.AddColumnIfMissing(cn, tx, "map_overlays", "hose_line", "TEXT");
+
+    // The lines and areas drawn on the Lagekarte (#1102), their points as JSON. An older file has
+    // none, which is what it had.
+    private static void ApplyV52(SqliteConnection cn, SqliteTransaction tx) =>
+        Exec(cn, tx, """
+            CREATE TABLE IF NOT EXISTS map_sketches (
+                id TEXT PRIMARY KEY,
+                ordinal INTEGER NOT NULL,
+                sketch_key TEXT NOT NULL,
+                name TEXT NOT NULL,
+                label TEXT,
+                is_area INTEGER NOT NULL DEFAULT 0,
+                points TEXT NOT NULL,
+                drawn_at TEXT NOT NULL,
+                drawn_by TEXT NOT NULL,
+                is_planned INTEGER NOT NULL DEFAULT 0,
+                is_reversed INTEGER NOT NULL DEFAULT 0,
+                has_arrows INTEGER NOT NULL DEFAULT 0
+            );
+            """);
 
     [SuppressMessage(
         "Security",

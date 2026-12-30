@@ -100,7 +100,26 @@ public sealed record IncidentSnapshot(
     Guid? LagefuehrungNodeId = null,
 
     // Protocol 50 (#1079): the taktische Zeichen on the Lagekarte. Absent reads as none.
-    IReadOnlyList<MapSignDto>? MapSigns = null);
+    IReadOnlyList<MapSignDto>? MapSigns = null,
+
+    // Protocol 52 (#1102): the lines and areas drawn on the Lagekarte. Absent reads as none.
+    IReadOnlyList<MapSketchDto>? MapSketches = null);
+
+/// <summary>One point of a drawn line or area, in WGS84 degrees.</summary>
+public sealed record GeoPointDto(double? Latitude, double? Longitude);
+
+public sealed record MapSketchDto(
+    Guid Id,
+    string? Key,
+    string? Name,
+    string? Label,
+    bool IsArea,
+    IReadOnlyList<GeoPointDto?>? Points,
+    DateTimeOffset DrawnAt,
+    string? DrawnBy,
+    bool IsPlanned = false,
+    bool IsReversed = false,
+    bool HasArrows = false);
 
 public sealed record MapSignDto(
     Guid Id,

@@ -49,6 +49,7 @@ public static class MapDrawing
         context.FillRectangle(style.Background, new Rect(size));
         var marks = waterPoints is null ? [] : WaterPointMarkers.LayOut(waterPoints, center, zoom, size, selected, rotation);
         IReadOnlyList<HoseLineMarker> stations = overlays is null ? [] : HoseLineMarkers.LayOut(overlays, center, zoom, size, rotation, [.. marks.Select(m => m.Bounds)]);
+        var sketches = overlays is null ? [] : LayOutSketches(overlays, center, zoom, size, rotation);
         var labels = new List<(MapLabel Label, Point At)>();
         var turn = Turn(size, rotation);
         IReadOnlyList<IMapTileSource> layers = tiles.Source switch
@@ -79,7 +80,7 @@ public static class MapDrawing
         // a plume never hides the street it reaches or the hydrant next to it.
         if (overlays is { Count: > 0 })
         {
-            DrawOverlays(context, overlays, center, zoom, size, rotation, style);
+            DrawOverlays(context, overlays, sketches, center, zoom, size, rotation, style);
         }
 
         // The Fließweg over a Kartenebene, so the route a spill takes stays visible inside a plume.
@@ -93,7 +94,7 @@ public static class MapDrawing
         {
             // The names of every vector tile, over all tiles and unclipped, so none is cut at a tile's
             // edge. Only a water point's flag keeps names away: a bare disc is drawn over the name.
-            var reserved = marks.Where(m => m.HasText).Select(m => m.Bounds).Concat(stations.Select(s => s.Bounds)).ToList();
+            var reserved = marks.Where(m => m.HasText).Select(m => m.Bounds).Concat(stations.Select(s => s.Bounds)).Concat(sketches.Values.SelectMany(s => s.Texts).Select(t => t.Bounds)).ToList();
             foreach (var (label, placement) in PlaceLabels(labels, size, rotation, reserved))
             {
                 using (context.PushTransform(placement))
@@ -106,6 +107,11 @@ public static class MapDrawing
                     context.DrawGeometry(label.Ink, null, label.Outline);
                 }
             }
+        }
+
+        foreach (var sketch in sketches.Values)
+        {
+            SketchMarks.DrawTexts(context, sketch, style);
         }
 
         foreach (var mark in marks)
@@ -355,17 +361,36 @@ public static class MapDrawing
 
     private static readonly IPen PointOutline = new ImmutablePen(Brushes.White, 1.5);
 
+    // The box around everything the screen shows, with room for a mark that reaches in from outside.
+    private static GeoBounds Shown(GeoPoint center, int zoom, Size size, double rotation)
+    {
+        const double margin = SketchMarks.Margin;
+        Point[] corners = [new(-margin, -margin), new(size.Width + margin, -margin), new(-margin, size.Height + margin), new(size.Width + margin, size.Height + margin)];
+        return GeoBounds.Of(corners.Select(c => ToGeo(center, zoom, size, c, rotation)));
+    }
+
+    // The drawn lines and areas in view, by their shape: drawn among the Ebenen, their texts later.
+    private static Dictionary<OverlayShape, SketchDrawing> LayOutSketches(IReadOnlyList<OverlayShape> shapes, GeoPoint center, int zoom, Size size, double rotation)
+    {
+        var drawings = new Dictionary<OverlayShape, SketchDrawing>(ReferenceEqualityComparer.Instance);
+        var view = Shown(center, zoom, size, rotation);
+        foreach (var shape in shapes.Where(s => s.Sketch is not null && s.Bounds.Intersects(view)))
+        {
+            drawings[shape] = SketchMarks.LayOut(shape, p => ToScreen(center, zoom, size, p, rotation), size);
+        }
+
+        return drawings;
+    }
+
     // Every shape whose bounds reach the screen, in the order the file gave them: areas filled
     // even-odd so a hole stays open, lines stroked, points as dots with their name close up. The
     // shapes keep the colours their file gave them by day and by night; a name sits in a box in
     // the map style's colours, so it reads on the Nachtkarte too.
-    private static void DrawOverlays(DrawingContext context, IReadOnlyList<OverlayShape> shapes, GeoPoint center, int zoom, Size size, double rotation, MapStyle style)
+    private static void DrawOverlays(DrawingContext context, IReadOnlyList<OverlayShape> shapes, Dictionary<OverlayShape, SketchDrawing> sketches, GeoPoint center, int zoom, Size size, double rotation, MapStyle style)
     {
         // Close enough that a name beside each point still leaves room for the street.
         const int labelsMinZoom = 17;
-        const double margin = 40;
-        Point[] corners = [new(-margin, -margin), new(size.Width + margin, -margin), new(-margin, size.Height + margin), new(size.Width + margin, size.Height + margin)];
-        var view = GeoBounds.Of(corners.Select(c => ToGeo(center, zoom, size, c, rotation)));
+        var view = Shown(center, zoom, size, rotation);
         var (centerX, centerY) = WebMercator.ToWorldPixel(center, zoom);
         var turn = Turn(size, rotation);
         Point Screen(GeoPoint p)
@@ -379,6 +404,12 @@ public static class MapDrawing
             // A station of a Schlauchstrecke is drawn over the names, by HoseLineMarkers.
             if (shape.Station is not null || !shape.Bounds.Intersects(view))
             {
+                continue;
+            }
+
+            if (shape.Sketch is not null)
+            {
+                SketchMarks.Draw(context, sketches[shape], size);
                 continue;
             }
 

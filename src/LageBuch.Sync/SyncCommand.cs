@@ -40,6 +40,9 @@ namespace LageBuch.Sync;
 [JsonDerivedType(typeof(MoveMapSignCommand), "moveMapSign")]
 [JsonDerivedType(typeof(ChangeMapSignCommand), "changeMapSign")]
 [JsonDerivedType(typeof(RemoveMapSignCommand), "removeMapSign")]
+[JsonDerivedType(typeof(AddMapSketchCommand), "addMapSketch")]
+[JsonDerivedType(typeof(ChangeMapSketchCommand), "changeMapSketch")]
+[JsonDerivedType(typeof(RemoveMapSketchCommand), "removeMapSketch")]
 [JsonDerivedType(typeof(PlaceRoleAssignmentCommand), "placeRoleAssignment")]
 [JsonDerivedType(typeof(EndRoleAssignmentCommand), "endRoleAssignment")]
 [JsonDerivedType(typeof(AdoptFreeTextSectionCommand), "adoptFreeTextSection")]
@@ -233,6 +236,23 @@ public sealed record ChangeMapSignCommand(
     OperatorDto Operator, Guid SignId, bool? IsSuspected = null, bool? IsAcute = null, int? TurnBy = null) : SyncCommand;
 
 public sealed record RemoveMapSignCommand(OperatorDto Operator, Guid SignId) : SyncCommand;
+
+// Protocol 52: lines and areas drawn on the Lagekarte (#1102). As with a sign, the host gives the
+// id and the time, and the key is the sender's.
+public sealed record AddMapSketchCommand(
+    OperatorDto Operator, string Key, string Name, bool IsArea, IReadOnlyList<GeoPointDto?>? Points) : SyncCommand;
+
+// Null leaves a value as it is; an empty label clears it.
+public sealed record ChangeMapSketchCommand(
+    OperatorDto Operator,
+    Guid SketchId,
+    string? Label = null,
+    IReadOnlyList<GeoPointDto?>? Points = null,
+    bool? IsPlanned = null,
+    bool? IsReversed = null,
+    bool? HasArrows = null) : SyncCommand;
+
+public sealed record RemoveMapSketchCommand(OperatorDto Operator, Guid SketchId) : SyncCommand;
 
 /// <summary>Places a running Funktion in a node and board slot; a null NodeId is the Einsatzleitung.</summary>
 public sealed record PlaceRoleAssignmentCommand(OperatorDto Operator, Guid AssignmentId, Guid? NodeId, RoleSlot Slot) : SyncCommand;

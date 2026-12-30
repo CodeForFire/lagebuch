@@ -1,3 +1,4 @@
+using LageBuch.AppLogic.Services.Map.Sketches;
 using LageBuch.Domain.Map;
 using LageBuch.Domain.ValueObjects;
 
@@ -75,6 +76,9 @@ public sealed record OverlayShape(
 
     /// <summary>What stands here on a Schlauchstrecke; null for every other shape.</summary>
     public OverlayStation? Station { get; init; }
+
+    /// <summary>How a line or an area drawn on the Lagekarte looks (#1102); null for every other shape.</summary>
+    public SketchLook? Sketch { get; init; }
 }
 
 /// <summary>A station of a Schlauchstrecke on the map: its place in the line, counted from 1 at the Entnahme, and how far along it stands.</summary>

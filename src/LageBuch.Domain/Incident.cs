@@ -37,6 +37,9 @@ public sealed class Incident
     /// with, and still small enough for the snapshot every sync pushes.</summary>
     public const int MaxMapSigns = 500;
 
+    /// <summary>The most lines and areas drawn on one Lagekarte (#1102), for the same reasons.</summary>
+    public const int MaxMapSketches = 200;
+
     /// <summary>
     /// How many more raster Ebenen this Einsatz takes: within <see cref="MaxRasterMapOverlays"/>
     /// and within <see cref="MaxMapOverlays"/> overall. LUFTBILD LADEN needs two, and checks for
@@ -82,6 +85,7 @@ public sealed class Incident
     private readonly List<CommandNode> _commandNodes = new();
     private readonly List<MapOverlay> _mapOverlays = new();
     private readonly List<MapSign> _mapSigns = new();
+    private readonly List<MapSketch> _mapSketches = new();
 
     private Incident()
     {
@@ -146,6 +150,9 @@ public sealed class Incident
 
     /// <summary>The taktische Zeichen on the Lagekarte (#1079), in the order they were placed.</summary>
     public IReadOnlyList<MapSign> MapSigns => _mapSigns;
+
+    /// <summary>The lines and areas drawn on the Lagekarte (#1102), in the order they were drawn.</summary>
+    public IReadOnlyList<MapSketch> MapSketches => _mapSketches;
 
     /// <summary>Operational to-dos (#88), in creation order. Sorting for display lives in the
     /// view layer — the aggregate keeps insertion order, like every other list here.</summary>
@@ -281,7 +288,8 @@ public sealed class Incident
         IEnumerable<IncidentGas>? gases = null,
         string? dispatchChannel = null,
         Guid? lagefuehrungNodeId = null,
-        IEnumerable<MapSign>? mapSigns = null)
+        IEnumerable<MapSign>? mapSigns = null,
+        IEnumerable<MapSketch>? mapSketches = null)
     {
         var incident = new Incident
         {
@@ -331,6 +339,7 @@ public sealed class Incident
         incident._commandNodes.AddRange(CommandNodeRepair.Resolve(commandNodes ?? Enumerable.Empty<CommandNode>()));
         incident._mapOverlays.AddRange((mapOverlays ?? []).DistinctBy(o => o.Id).Take(MaxMapOverlays));
         incident._mapSigns.AddRange((mapSigns ?? []).DistinctBy(s => s.Id).Take(MaxMapSigns));
+        incident._mapSketches.AddRange((mapSketches ?? []).DistinctBy(s => s.Id).Take(MaxMapSketches));
         return incident;
     }
 
@@ -2320,6 +2329,67 @@ public sealed class Incident
     {
         var index = _mapSigns.FindIndex(s => s.Id == signId);
         return index >= 0 ? index : throw new KeyNotFoundException($"Taktisches Zeichen {signId} nicht gefunden.");
+    }
+
+    /// <summary>
+    /// Draws a line or an area on the Lagekarte (#1102). The ETB records it, as it does a taktisches
+    /// Zeichen; changing it later does not write another entry.
+    /// </summary>
+    public MapSketch AddMapSketch(
+        IClock clock, SessionOperator op, string key, string name, bool isArea, IReadOnlyList<GeoPoint> points)
+    {
+        EnsureOpen();
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(op);
+        if (_mapSketches.Count >= MaxMapSketches)
+        {
+            throw new InvalidOperationException($"Ein Einsatz hat höchstens {MaxMapSketches} Linien und Flächen auf der Lagekarte.");
+        }
+
+        var sketch = MapSketch.Create(key, name, isArea, points, clock.Now, op.Display);
+        _mapSketches.Add(sketch);
+        AppendSystemEntry(clock, op, $"„{sketch.Title}“ auf der Lagekarte eingezeichnet");
+        return sketch;
+    }
+
+    /// <summary>
+    /// Changes a line or an area; it keeps the time it was drawn. Null leaves a value as it is, and
+    /// an empty <paramref name="label"/> clears it.
+    /// </summary>
+    public MapSketch ChangeMapSketch(
+        IClock clock,
+        SessionOperator op,
+        Guid sketchId,
+        string? label = null,
+        IReadOnlyList<GeoPoint>? points = null,
+        bool? isPlanned = null,
+        bool? isReversed = null,
+        bool? hasArrows = null)
+    {
+        EnsureOpen();
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(op);
+
+        var index = FindMapSketchIndex(sketchId);
+        return _mapSketches[index] = _mapSketches[index].With(label, points, isPlanned, isReversed, hasArrows);
+    }
+
+    public void RemoveMapSketch(IClock clock, SessionOperator op, Guid sketchId)
+    {
+        EnsureOpen();
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(op);
+
+        var index = FindMapSketchIndex(sketchId);
+        var sketch = _mapSketches[index];
+        _mapSketches.RemoveAt(index);
+        AppendSystemEntry(clock, op, $"„{sketch.Title}“ von der Lagekarte genommen");
+    }
+
+    private int FindMapSketchIndex(Guid sketchId)
+    {
+        var index = _mapSketches.FindIndex(s => s.Id == sketchId);
+        return index >= 0 ? index : throw new KeyNotFoundException($"Linie oder Fläche {sketchId} nicht gefunden.");
     }
 
     /// <summary>

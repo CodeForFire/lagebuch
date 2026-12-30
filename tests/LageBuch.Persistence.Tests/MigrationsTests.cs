@@ -686,6 +686,31 @@ public class MigrationsTests : IDisposable
     }
 
     [Fact]
+    public void V51_database_upgrades_to_v52_and_has_no_lines_or_areas_yet()
+    {
+        using (var cn = SqliteConnectionFactory.OpenReadWrite(_path))
+        {
+            Migrations.Migrate(cn);
+            using var cmd = cn.CreateCommand();
+            cmd.CommandText = """
+                DROP TABLE map_sketches;
+                DELETE FROM schema_version; INSERT INTO schema_version (version) VALUES (51);
+                """;
+            cmd.ExecuteNonQuery();
+        }
+
+        SqliteConnection.ClearAllPools();
+
+        using var cn2 = SqliteConnectionFactory.OpenReadWrite(_path);
+        Migrations.Migrate(cn2);
+        Assert.Equal(Migrations.CurrentVersion, Migrations.GetVersion(cn2));
+
+        using var check = cn2.CreateCommand();
+        check.CommandText = "SELECT count(*) FROM map_sketches;";
+        Assert.Equal(0L, check.ExecuteScalar());
+    }
+
+    [Fact]
     public void V49_database_upgrades_to_v50_and_has_no_taktische_Zeichen_yet()
     {
         using (var cn = SqliteConnectionFactory.OpenReadWrite(_path))

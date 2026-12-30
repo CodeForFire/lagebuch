@@ -192,7 +192,19 @@ public static class SnapshotMapper
                 s.PlacedBy,
                 s.IsSuspected,
                 s.IsAcute,
-                s.Rotation)).ToList());
+                s.Rotation)).ToList(),
+            MapSketches: incident.MapSketches.Select(s => new MapSketchDto(
+                s.Id,
+                s.Key,
+                s.Name,
+                s.Label,
+                s.IsArea,
+                s.Points.Select(p => new GeoPointDto(p.Latitude, p.Longitude)).ToList(),
+                s.DrawnAt,
+                s.DrawnBy,
+                s.IsPlanned,
+                s.IsReversed,
+                s.HasArrows)).ToList());
     }
 
     public static Incident FromSnapshot(IncidentSnapshot snapshot)
@@ -345,7 +357,8 @@ public static class SnapshotMapper
             snapshot.Gases?.Where(g => g?.Definition is not null).Select(g => new IncidentGas(g.Id, g.Definition.ToDefinition())),
             snapshot.DispatchChannel,
             snapshot.LagefuehrungNodeId,
-            (snapshot.MapSigns ?? []).Select(ToSign).OfType<MapSign>());
+            (snapshot.MapSigns ?? []).Select(ToSign).OfType<MapSign>(),
+            (snapshot.MapSketches ?? []).Select(ToSketch).OfType<MapSketch>());
     }
 
     // A sign without a place on the globe is dropped, as it is from a file.
@@ -353,6 +366,23 @@ public static class SnapshotMapper
         s is not null && GeoPoint.TryCreate(s.Latitude, s.Longitude) is { } position
             ? MapSign.Rehydrate(s.Id, s.Key, s.Name, position, s.PlacedAt, s.PlacedBy, s.IsSuspected, s.IsAcute, s.Rotation)
             : null;
+
+    // A point off the globe is left out, and a sketch with too few left is dropped, as from a file.
+    private static MapSketch? ToSketch(MapSketchDto? s) =>
+        s is null
+            ? null
+            : MapSketch.Rehydrate(
+                s.Id,
+                s.Key,
+                s.Name,
+                s.Label,
+                s.IsArea,
+                (s.Points ?? []).Select(p => GeoPoint.TryCreate(p?.Latitude, p?.Longitude)).OfType<GeoPoint>().ToList(),
+                s.DrawnAt,
+                s.DrawnBy,
+                s.IsPlanned,
+                s.IsReversed,
+                s.HasArrows);
 
     private static ScbaTruppDto ToDto(AtemschutzTrupp t) => new(
         t.Id,

@@ -296,15 +296,22 @@ public static class SyncProtocol
     /// Schlauchstrecke. A host at 50 refuses that file type, and a peer at 50 would try to read the
     /// file as GeoJSON, so the floor rises to 51.
     /// </para>
+    /// <para>
+    /// 52: lines and areas on the Lagekarte (#1102). A client may send <c>addMapSketch</c>,
+    /// <c>changeMapSketch</c> and <c>removeMapSketch</c>, which a host at 51 does not know, so the
+    /// floor rises to 52. The snapshot carries them as <c>mapSketches</c>, each with its key, its
+    /// name and whether it is an area. A later release that only adds kinds changes nothing on the
+    /// wire: a device draws a key it does not know plainly, under its name.
+    /// </para>
     /// </summary>
-    public const int ProtocolVersion = 51;
+    public const int ProtocolVersion = 52;
 
     /// <summary>
     /// The oldest contract this build still speaks. A peer below it is refused with a message naming
     /// which end to update; a peer at or above it is served. See <see cref="ProtocolVersion"/> for
     /// when to raise this.
     /// </summary>
-    public const int MinimumProtocolVersion = 51;
+    public const int MinimumProtocolVersion = 52;
 
     /// <summary>
     /// What an absent or zero protocol number on the wire means: the contract as it stood at v0.6.1,

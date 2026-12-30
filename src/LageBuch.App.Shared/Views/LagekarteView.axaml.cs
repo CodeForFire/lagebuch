@@ -29,6 +29,8 @@ public partial class LagekarteView : UserControl
         }
     }
 
+    private void OnSketchNameLeft(object? sender, RoutedEventArgs e) => ViewModel?.RenameSketchCommand.Execute(null);
+
     private void OnMarkerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Control { DataContext: LagekarteMarker marker } control

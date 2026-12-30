@@ -437,8 +437,8 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
     }
 
     // The Bereitstellungsraum's sign, with none left to place: the Organisation's own command sets
-    // one up, and the map learns its name once it is saved.
-    private void CreateBereitstellung(Action<string> created)
+    // one up, and the map learns its name once it is saved, or null when it is closed without one.
+    private void CreateBereitstellung(Action<string?> created)
     {
         Leadership.AddBereitstellungCommand.Execute(null);
         if (PendingCommandNodeDialog is not { } dialog)
@@ -446,13 +446,7 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
             return;
         }
 
-        dialog.Closed += (_, _) =>
-        {
-            if (dialog.CreatedName is { } name)
-            {
-                created(name);
-            }
-        };
+        dialog.Closed += (_, _) => created(dialog.CreatedName);
     }
 
     private void OpenDispatchChannelDialog(DispatchChannelDialogViewModel dialog)

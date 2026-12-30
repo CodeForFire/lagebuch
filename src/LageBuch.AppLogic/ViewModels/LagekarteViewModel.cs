@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.Services.Map;
 using LageBuch.AppLogic.Services.Map.Signs;
+using LageBuch.AppLogic.Services.Map.Sketches;
 using LageBuch.AppLogic.Services.Weather;
 using LageBuch.Domain;
 using LageBuch.Domain.Etb;
@@ -51,7 +52,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     private readonly Action<Guid>? _editCommandNode;
     private readonly SignFavourites _signFavourites;
     private readonly Action<SignPickerViewModel>? _openSignPicker;
-    private readonly Action<Action<string>>? _createBereitstellung;
+    private readonly Action<Action<string?>>? _createBereitstellung;
     private IReadOnlyList<InstalledRegionPack> _packs = [];
 
     // Screen coordinates stay independent of the view's UI toolkit.
@@ -85,7 +86,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         Action<Guid>? editCommandNode = null,
         SignFavourites? signFavourites = null,
         Action<SignPickerViewModel>? openSignPicker = null,
-        Action<Action<string>>? createBereitstellung = null)
+        Action<Action<string?>>? createBereitstellung = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(onChanged);
@@ -318,8 +319,21 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     /// <summary>The profile in words: length, how much higher the Einsatzort lies, the climb on the way, the highest point.</summary>
     public string? ProfileSummary => Profile is { } profile ? Describe(profile) : null;
 
-    /// <summary>What the map draws over its tiles: the Kartenebenen, and the open profile's line.</summary>
-    public IReadOnlyList<OverlayShape> MapShapes => Profile is { } profile ? [.. Overlays.VisibleShapes, .. ProfileShapes(profile)] : Overlays.VisibleShapes;
+    /// <summary>
+    /// What the map draws over its tiles: the Kartenebenen, the drawn lines and areas with the one
+    /// being drawn, and the open profile's line.
+    /// </summary>
+    public IReadOnlyList<OverlayShape> MapShapes =>
+        Profile is null && Draft is null && _sketchShapes.Count == 0 && _sentSketches.Count == 0 && _refusedSketches.Count == 0
+            ? Overlays.VisibleShapes
+            :
+            [
+                .. Overlays.VisibleShapes,
+                .. _sketchShapes,
+                .. _refusedSketches.Concat(_sentSketches).Select(s => SketchLayer.Shapes(s.Draft.Definition, s.Draft.Points)[0]),
+                .. Draft is { } draft ? SketchLayer.Shapes(draft.Definition, draft.Points) : [],
+                .. Profile is { } profile ? ProfileShapes(profile) : [],
+            ];
 
     private bool CanShowProfile => SelectedWaterPoint is not null && _session.Incident.Location is not null && Terrain.Elevation is not null;
 
@@ -592,7 +606,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     // on the map yet, the one chosen of several, or a new one set up in the Organisation's own dialog.
     private void PickBereitstellung()
     {
-        CancelPlacing();
+        DropPick();
         ActionError = null;
         var open = Bereitstellungen.Where(b => !b.IsPlaced).ToList();
         switch (open.Count)
@@ -612,7 +626,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     [RelayCommand]
     private void CreateBereitstellung()
     {
-        CancelPlacing();
+        DropPick();
         if (!CanEdit)
         {
             return;
@@ -621,12 +635,20 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         if (_createBereitstellung is null)
         {
             ActionError = "Kein freier Bereitstellungsraum. Unter ORGANISATION einrichten.";
+            OfferRefusedSketch();
             return;
         }
 
         var known = Bereitstellungen.Select(b => b.NodeId).ToHashSet();
         _createBereitstellung(name =>
         {
+            // Closed without one: a drawing the dialog interrupted goes on.
+            if (name is null)
+            {
+                OfferRefusedSketch();
+                return;
+            }
+
             _awaitedBereitstellung = (name, known);
             PickAwaitedBereitstellung();
         });
@@ -693,18 +715,19 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     }
 
     /// <summary>
-    /// The host refused a change of this joined device. The card goes back to what the Einsatz says,
-    /// and a Bereitstellungsraum that was not set up is no longer waited for: one of the same name
+    /// The host refused a change of this joined device, or never got it. The card goes back to what the
+    /// Einsatz says, a drawing that was sent comes back to be finished again, and a Bereitstellungsraum that was not set up is no longer waited for: one of the same name
     /// is another device's, and not to be moved by the next tap.
     /// </summary>
     public void ChangeRefused()
     {
         if (_awaitedBereitstellung is not null)
         {
-            CancelPlacing();
+            DropPick();
         }
 
         Refresh();
+        BringBackSentSketch();
     }
 
     /// <summary>Takes the open card's sign off the map, once confirmed as for a Fahrzeug (#965).</summary>
@@ -807,14 +830,35 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     [RelayCommand]
     private void CancelPlacing()
     {
+        _returnedSketch = null;
+        DropPick();
+        OfferRefusedSketch();
+    }
+
+    // Something else begins. A drawing the host refused is not given up for that: it waits again.
+    private void DropPick()
+    {
+        if (_returnedSketch is { } returned && Draft is { Points.Count: > 0 } draft)
+        {
+            _refusedSketches.Insert(0, returned with { Draft = draft });
+        }
+
+        _returnedSketch = null;
+        Draft = null;
+        StopPlacing();
+    }
+
+    private void StopPlacing()
+    {
         Placing = null;
         _awaitedBereitstellung = null;
         ShowBereitstellungChoices([]);
     }
 
     /// <summary>
-    /// A tap on the map: places what was picked there. Without a pick it opens the card of the
-    /// water point under the finger, or closes the card when there is none.
+    /// A tap on the map: places what was picked there, or sets the next point of the line or area
+    /// being drawn. Without either it opens the card of the water point under the finger, or of the
+    /// line or area, or closes the card when there is none.
     /// </summary>
     [RelayCommand]
     private void MapTapped(GeoPoint? point)
@@ -824,15 +868,28 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
             return;
         }
 
-        if (Placing is not { } target)
+        if (Draft is { } draft)
         {
-            SelectedSign = null;
-            SelectedWaterPoint = VisibleWaterPoints is { } water ? WaterPointLayer.At(water, point, Map.Zoom, Map.Rotation, SelectedWaterPoint) : null;
+            AddSketchPoint(draft, point);
             return;
         }
 
-        CancelPlacing();
+        if (Placing is not { } target)
+        {
+            LeaveSketch();
+            SelectedSign = null;
+            SelectedWaterPoint = VisibleWaterPoints is { } water ? WaterPointLayer.At(water, point, Map.Zoom, Map.Rotation, SelectedWaterPoint) : null;
+            if (SelectedWaterPoint is null)
+            {
+                SelectSketchAt(point);
+            }
+
+            return;
+        }
+
+        DropPick();
         Place(target, point);
+        OfferRefusedSketch();
     }
 
     /// <summary>Places what was picked in the middle of the map, for a keyboard or a hand that cannot tap precisely.</summary>
@@ -841,8 +898,9 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     {
         if (Placing is { } target)
         {
-            CancelPlacing();
+            DropPick();
             Place(target, Map.Center);
+            OfferRefusedSketch();
         }
     }
 
@@ -860,7 +918,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     public bool ContinueMarkerDrag((double X, double Y) at, Func<double, double, GeoPoint?> screenToGeo)
     {
         ArgumentNullException.ThrowIfNull(screenToGeo);
-        if (_draggedMarker is not { } marker || !CanEdit
+        if (_draggedMarker is not { } marker || !CanEdit || IsDrawing
             || (!_markerMoved && Math.Abs(at.X - _markerPressedAt.X) < MarkerTapSlop && Math.Abs(at.Y - _markerPressedAt.Y) < MarkerTapSlop))
         {
             return false;
@@ -885,6 +943,11 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         }
 
         _draggedMarker = null;
+        if (IsDrawing && IsPastSlop(at, _markerPressedAt))
+        {
+            return true;
+        }
+
         var position = _markerMoved
             ? screenToGeo(at.X - _markerGrabbedOffset.X, at.Y - _markerGrabbedOffset.Y)
             : screenToGeo(at.X, at.Y);
@@ -929,7 +992,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     /// <summary>Updates the sign's preview after the pointer has moved past tap slop.</summary>
     public bool UpdateSignDrag((double X, double Y) at)
     {
-        if (_draggedSign is not { } marker || !CanEdit || !HasMoved(at))
+        if (_draggedSign is not { } marker || !CanEdit || IsDrawing || !HasMoved(at))
         {
             return false;
         }
@@ -950,6 +1013,11 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         }
 
         _draggedSign = null;
+        if (IsDrawing && IsPastSlop(at, _signPressedAt))
+        {
+            return true;
+        }
+
         if (_signMoved && marker.LabelOffset is { } offset)
         {
             MoveLabel(marker, offset);
@@ -972,6 +1040,10 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
 
         _draggedSign = null;
     }
+
+    // While a line or an area is drawn no mark can be dragged, and a drag that began on one is no tap.
+    private static bool IsPastSlop((double X, double Y) at, (double X, double Y) pressed) =>
+        Math.Abs(at.X - pressed.X) >= MarkerTapSlop || Math.Abs(at.Y - pressed.Y) >= MarkerTapSlop;
 
     private bool HasMoved((double X, double Y) at)
     {
@@ -1019,8 +1091,14 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     // details, from the Organisation, instead of tapping the map there. A Zeichen opens its card.
     private bool OpenDetails(LagekarteMarker marker)
     {
+        if (IsDrawing)
+        {
+            return false;
+        }
+
         if (Placing is null && marker.Sign is { } sign)
         {
+            LeaveSketch();
             SelectedWaterPoint = null;
             SelectedSign = sign;
             return true;
@@ -1117,7 +1195,9 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         ClearAddressHits();
         if (CanEdit)
         {
-            CancelPlacing();
+            // A drawing goes on: it may be the way to this very address, or the address may have been
+            // corrected in the Einsatzdaten meanwhile.
+            StopPlacing();
             if (!Place(LagekarteTarget.Einsatzort, row.Position))
             {
                 return;
@@ -1193,7 +1273,8 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         if (CanEdit)
         {
             ActionError = null;
-            CancelPlacing();
+            LeaveSketch();
+            DropPick();
             Placing = target;
         }
     }
@@ -1301,6 +1382,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
             SelectedSign = PlacedSigns.Select(s => s.Sign).FirstOrDefault(s => s?.SignId == card.SignId);
         }
 
+        RefreshSketches();
         PinPositions = Markers.Concat(PlacedSigns).Select(m => m.Position).ToList();
         EinsatzortPosition = incident.Location;
         Terrain.Einsatzort = incident.Location;
@@ -1316,7 +1398,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         // Nor a Bereitstellungsraum dissolved meanwhile.
         if (Placing is { NodeId: { } pickedNode } && bereitstellungen.All(n => n.Id != pickedNode))
         {
-            CancelPlacing();
+            DropPick();
         }
 
         // Nor may the list to choose from offer one that is dissolved or placed by now.
@@ -1326,6 +1408,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         }
 
         PickAwaitedBereitstellung();
+        OfferRefusedSketch();
 
         OnPropertyChanged(nameof(HasEinsatzort));
         OnPropertyChanged(nameof(EinsatzortLabel));

@@ -19,7 +19,7 @@ public sealed class LagekarteSignTests : IDisposable
 
     private readonly List<LagekarteViewModel> _opened = new();
     private readonly List<string> _confirms = new();
-    private Action<string>? _created;
+    private Action<string?>? _created;
     private int _createRequests;
 
     public void Dispose()
