@@ -184,6 +184,73 @@ public sealed class LagekarteSketchRenderTests : IDisposable
     }
 
     [AvaloniaTheory]
+    [InlineData("riegelstellung", true, false, false)]
+    [InlineData("rettungsweg", false, true, false)]
+    [InlineData("rettungsweg", false, true, true)]
+    [InlineData("gefahrenbereich", false, false, false)]
+    [InlineData("gibt-es-noch-nicht", false, false, false)]
+    public void The_card_offers_what_fits_the_kind(string key, bool sides, bool arrows, bool shown)
+    {
+        var (window, view, vm, session) = Show();
+        using var map = vm;
+        session.AddMapSketch(key, "Name", false, [Marktplatz, new GeoPoint(48.1770, 11.2600)]);
+        session.ChangeMapSketch(session.Incident.MapSketches[0].Id, hasArrows: shown);
+        vm.MapTappedCommand.Execute(Marktplatz);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(Named<CheckBox>(view, "PlannedCheckBox").IsEffectivelyVisible);
+        Assert.Equal(sides, Named<Button>(view, "SwitchSideButton").IsEffectivelyVisible);
+        Assert.Equal(arrows, Named<CheckBox>(view, "ArrowsCheckBox").IsEffectivelyVisible);
+        Assert.Equal(shown, Named<Button>(view, "TurnArrowsButton").IsEffectivelyVisible);
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_rettungsweg_is_planned_and_gets_arrows_from_its_card(bool phone)
+    {
+        var (window, view, vm, session) = Show(phone, phone ? ["touch"] : []);
+        using var map = vm;
+        session.AddMapSketch("rettungsweg", "Rettungsweg", false, [new GeoPoint(48.1764, 11.2540), new GeoPoint(48.1770, 11.2600)]);
+        vm.MapTappedCommand.Execute(new GeoPoint(48.1770, 11.2600));
+        Dispatcher.UIThread.RunJobs();
+
+        Tap(window, Middle(Named<CheckBox>(view, "PlannedCheckBox"), window));
+        Tap(window, Middle(Named<CheckBox>(view, "ArrowsCheckBox"), window));
+        Tap(window, Middle(Named<Button>(view, "TurnArrowsButton"), window));
+        Save(window, phone ? "karte-linien-geplant-telefon.png" : "karte-linien-geplant.png");
+
+        var sketch = session.Incident.MapSketches[0];
+        Assert.Equal((true, true, true), (sketch.IsPlanned, sketch.HasArrows, sketch.IsReversed));
+        Assert.True(Named<CheckBox>(view, "PlannedCheckBox").IsChecked);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_card_with_the_most_switches_fits_a_phone_at_200_percent_text()
+    {
+        TypeScale.Apply(Assert.IsAssignableFrom<Application>(Application.Current), 2.0);
+        try
+        {
+            var (window, view, vm, session) = Show(phone: true, "touch", "large-text");
+            using var map = vm;
+            session.AddMapSketch("rettungsweg", "Rettungsweg, Evakuierungsstrecke", false, [Marktplatz, new GeoPoint(48.1770, 11.2600)]);
+            session.ChangeMapSketch(session.Incident.MapSketches[0].Id, isPlanned: true, hasArrows: true);
+            vm.MapTappedCommand.Execute(Marktplatz);
+            Dispatcher.UIThread.RunJobs();
+            Save(window, "karte-linien-geplant-telefon-200.png");
+
+            AssertInside(Named<Border>(view, "SketchCard"), Named<Grid>(view, "MapArea"));
+            window.Close();
+        }
+        finally
+        {
+            TypeScale.Apply(Assert.IsAssignableFrom<Application>(Application.Current), 1.0);
+        }
+    }
+
+    [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
     public void Every_kind_is_offered_with_a_sample_of_it(bool phone)

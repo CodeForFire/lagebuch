@@ -775,7 +775,8 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">
+        <!-- Above the legend: on a phone a long card reaches down to it, and its buttons must stay free. -->
+        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" ZIndex="1">
           <!-- Offline address search from the pack's address list; a hit marks the Einsatzort. -->
           <Border Classes="map-banner" x:Name="AddressSearch" IsVisible="{Binding CanSearchAddresses}">
             <StackPanel Spacing="6">
@@ -930,6 +931,16 @@
                   <KeyBinding Gesture="Enter" Command="{Binding RenameSketchCommand}" />
                 </TextBox.KeyBindings>
               </TextBox>
+              <StackPanel x:Name="SketchSwitches" Spacing="4" IsVisible="{Binding CanEdit}">
+                <CheckBox x:Name="PlannedCheckBox" Content="Geplant (gestrichelt)"
+                          IsChecked="{Binding SelectedSketch.IsPlanned, Mode=OneWay}" Command="{Binding TogglePlannedCommand}" />
+                <CheckBox x:Name="ArrowsCheckBox" Content="Pfeile zeigen" IsVisible="{Binding SelectedSketch.TakesArrows, FallbackValue=False}"
+                          IsChecked="{Binding SelectedSketch.HasArrows, Mode=OneWay}" Command="{Binding ToggleArrowsCommand}" />
+                <Button x:Name="SwitchSideButton" Classes="ghost" HorizontalAlignment="Stretch" Content="SEITE WECHSELN"
+                        IsVisible="{Binding SelectedSketch.HasSides, FallbackValue=False}" Command="{Binding ReverseSketchCommand}" />
+                <Button x:Name="TurnArrowsButton" Classes="ghost" HorizontalAlignment="Stretch" Content="RICHTUNG UMKEHREN"
+                        IsVisible="{Binding SelectedSketch.CanTurnArrows, FallbackValue=False}" Command="{Binding ReverseSketchCommand}" />
+              </StackPanel>
               <Button x:Name="RemoveSketchButton" Classes="ghost" HorizontalAlignment="Stretch" Content="VON DER KARTE NEHMEN"
                       IsVisible="{Binding CanEdit}" Command="{Binding RemoveSketchCommand}" />
             </StackPanel>

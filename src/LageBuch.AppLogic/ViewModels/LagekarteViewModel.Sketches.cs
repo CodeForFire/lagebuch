@@ -135,11 +135,41 @@ public sealed partial class LagekarteViewModel
 
     // A joined device gets the change only with the host's answer. The card, and with it the map,
     // shows already what was asked for, so that the next change builds on it.
-    private void ChangeSelectedSketch(SketchCard card, IReadOnlyList<GeoPoint>? points = null)
+    private void ChangeSelectedSketch(
+        SketchCard card, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null)
     {
-        if (Run(() => _session.ChangeMapSketch(card.SketchId, points: points)) && ReferenceEquals(SelectedSketch, card))
+        if (Run(() => _session.ChangeMapSketch(card.SketchId, points: points, isPlanned: isPlanned, isReversed: isReversed, hasArrows: hasArrows))
+            && ReferenceEquals(SelectedSketch, card))
         {
-            SelectedSketch = card.Changed(points);
+            SelectedSketch = card.Changed(points, isPlanned, isReversed, hasArrows);
+        }
+    }
+
+    [RelayCommand]
+    private void TogglePlanned()
+    {
+        if (CanEdit && SelectedSketch is { } card)
+        {
+            ChangeSelectedSketch(card, isPlanned: !card.IsPlanned);
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleArrows()
+    {
+        if (CanEdit && SelectedSketch is { } card)
+        {
+            ChangeSelectedSketch(card, hasArrows: !card.HasArrows);
+        }
+    }
+
+    /// <summary>Puts the strokes on the other side of the line, or lets the arrows point the other way.</summary>
+    [RelayCommand]
+    private void ReverseSketch()
+    {
+        if (CanEdit && SelectedSketch is { } card)
+        {
+            ChangeSelectedSketch(card, isReversed: !card.IsReversed);
         }
     }
 

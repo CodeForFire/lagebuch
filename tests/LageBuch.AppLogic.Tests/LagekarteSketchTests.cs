@@ -852,6 +852,150 @@ public sealed class LagekarteSketchTests : IDisposable
     }
 
     [Fact]
+    public void Geplant_is_offered_for_every_kind()
+    {
+        foreach (var kind in SketchCatalogue.All)
+        {
+            var (session, vm) = Open();
+            session.AddMapSketch(kind.Key, kind.Name, kind.IsArea, [A, B, C]);
+            vm.MapTappedCommand.Execute(A);
+
+            vm.TogglePlannedCommand.Execute(null);
+            Assert.True(session.Incident.MapSketches[0].IsPlanned);
+            Assert.True(vm.SelectedSketch?.IsPlanned);
+            Assert.True(Assert.Single(vm.MapShapes).Sketch?.IsPlanned);
+
+            vm.TogglePlannedCommand.Execute(null);
+            Assert.False(session.Incident.MapSketches[0].IsPlanned);
+        }
+    }
+
+    [Fact]
+    public void Only_ticks_can_change_sides_and_only_a_rettungsweg_has_arrows()
+    {
+        foreach (var kind in SketchCatalogue.All)
+        {
+            var card = new SketchCard(MapSketch.Create(kind.Key, kind.Name, kind.IsArea, [A, B, C], T0, "Muster"));
+
+            Assert.Equal(kind.Key is "riegelstellung" or "brandausbreitung", card.HasSides);
+            Assert.Equal(kind.Key == "rettungsweg", card.TakesArrows);
+            Assert.False(card.CanTurnArrows);
+        }
+    }
+
+    [Fact]
+    public void The_ticks_change_sides_and_back()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+
+        vm.ReverseSketchCommand.Execute(null);
+        Assert.True(session.Incident.MapSketches[0].IsReversed);
+        Assert.True(Assert.Single(vm.MapShapes).Sketch?.IsReversed);
+
+        vm.ReverseSketchCommand.Execute(null);
+        Assert.False(session.Incident.MapSketches[0].IsReversed);
+    }
+
+    [Fact]
+    public void Arrows_can_be_turned_once_they_are_shown()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("rettungsweg", "Rettungsweg", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        Assert.False(vm.SelectedSketch?.CanTurnArrows);
+
+        vm.ToggleArrowsCommand.Execute(null);
+        Assert.True(session.Incident.MapSketches[0].HasArrows);
+        Assert.True(vm.SelectedSketch?.CanTurnArrows);
+        vm.ReverseSketchCommand.Execute(null);
+        Assert.True(session.Incident.MapSketches[0].IsReversed);
+
+        vm.ToggleArrowsCommand.Execute(null);
+        Assert.False(session.Incident.MapSketches[0].HasArrows);
+        Assert.False(vm.SelectedSketch?.CanTurnArrows);
+    }
+
+    [Fact]
+    public void An_unknown_kind_offers_only_geplant_name_and_removal()
+    {
+        var card = new SketchCard(MapSketch.Create("gibt-es-noch-nicht", "Neue Linie", false, [A, B], T0, "Muster").With(null, null, null, null, true));
+
+        Assert.Equal((false, false, false), (card.HasSides, card.TakesArrows, card.CanTurnArrows));
+    }
+
+    [Fact]
+    public void Two_quick_taps_on_geplant_end_where_they_began_on_a_joined_device()
+    {
+        var sent = new List<bool?>();
+        var (local, _) = Open();
+        local.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        using var vm = OpenHeld(local, isPlanned => sent.Add(isPlanned));
+        vm.MapTappedCommand.Execute(A);
+
+        vm.TogglePlannedCommand.Execute(null);
+        Assert.True(vm.SelectedSketch?.IsPlanned);
+        vm.TogglePlannedCommand.Execute(null);
+
+        Assert.False(vm.SelectedSketch?.IsPlanned);
+        Assert.Equal([true, false], sent);
+    }
+
+    [Fact]
+    public void A_refused_change_puts_the_card_back()
+    {
+        var (local, _) = Open();
+        local.AddMapSketch("rettungsweg", "Rettungsweg", false, [A, B]);
+        using var vm = OpenHeld(local);
+        vm.MapTappedCommand.Execute(A);
+        vm.TogglePlannedCommand.Execute(null);
+        vm.ToggleArrowsCommand.Execute(null);
+        vm.ReverseSketchCommand.Execute(null);
+        MoveHandle(vm, 1, D);
+        var look = Assert.Single(vm.MapShapes).Sketch;
+        Assert.Equal((true, true, true), (look?.IsPlanned, look?.HasArrows, look?.IsReversed));
+
+        vm.ChangeRefused();
+
+        var card = Assert.IsType<SketchCard>(vm.SelectedSketch);
+        Assert.Equal((false, false, false), (card.IsPlanned, card.HasArrows, card.CanTurnArrows));
+        Assert.False(Assert.Single(vm.MapShapes).Sketch?.IsPlanned);
+    }
+
+    [Fact]
+    public void A_name_being_typed_survives_the_switches()
+    {
+        var (session, vm) = Open();
+        session.AddMapSketch("riegelstellung", "Riegelstellung", false, [A, B]);
+        vm.MapTappedCommand.Execute(A);
+        vm.SketchLabel = "No";
+
+        vm.TogglePlannedCommand.Execute(null);
+        MoveHandle(vm, 1, D);
+
+        Assert.Equal("No", vm.SketchLabel);
+    }
+
+    [Fact]
+    public void A_locked_einsatz_changes_no_sketch()
+    {
+        var (session, _) = Open();
+        session.AddMapSketch("rettungsweg", "Rettungsweg", false, [A, B]);
+        session.Close();
+        using var closed = new LagekarteViewModel(session, () => { });
+        closed.TogglePlannedCommand.Execute(null);
+        closed.MapTappedCommand.Execute(A);
+
+        closed.TogglePlannedCommand.Execute(null);
+        closed.ToggleArrowsCommand.Execute(null);
+        closed.ReverseSketchCommand.Execute(null);
+
+        Assert.Null(closed.ActionError);
+        Assert.False(closed.SelectedSketch?.IsPlanned);
+    }
+
+    [Fact]
     public void The_kinds_are_offered_folded_at_first()
     {
         var (_, vm) = Open();
@@ -882,9 +1026,9 @@ public sealed class LagekarteSketchTests : IDisposable
         }
     }
 
-    private static LagekarteViewModel OpenHeld(LocalIncidentSession local)
+    private static LagekarteViewModel OpenHeld(LocalIncidentSession local, Action<bool?>? plannedSent = null)
     {
-        var vm = new LagekarteViewModel(HeldSession.Over(local), () => { });
+        var vm = new LagekarteViewModel(HeldSession.Over(local, plannedSent), () => { });
         vm.Map.ChangeViewCommand.Execute(new MapViewChange(A, 17));
         return vm;
     }
@@ -924,17 +1068,25 @@ public sealed class LagekarteSketchTests : IDisposable
     internal class HeldSession : DispatchProxy
     {
         private IIncidentSession? _inner;
+        private Action<bool?>? _plannedSent;
 
-        public static IIncidentSession Over(IIncidentSession inner)
+        public static IIncidentSession Over(IIncidentSession inner, Action<bool?>? plannedSent = null)
         {
             var session = Create<IIncidentSession, HeldSession>();
-            Assert.IsAssignableFrom<HeldSession>(session)._inner = inner;
+            var held = Assert.IsAssignableFrom<HeldSession>(session);
+            (held._inner, held._plannedSent) = (inner, plannedSent);
             return session;
         }
 
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
             ArgumentNullException.ThrowIfNull(targetMethod);
+            if (targetMethod.Name == nameof(IIncidentSession.ChangeMapSketch))
+            {
+                // sketchId, label, points, isPlanned, …
+                _plannedSent?.Invoke((bool?)args?[3]);
+            }
+
             return targetMethod.Name is nameof(IIncidentSession.AddMapSketch) or nameof(IIncidentSession.ChangeMapSketch) ? null : targetMethod.Invoke(_inner, args);
         }
     }

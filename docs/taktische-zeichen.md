@@ -92,6 +92,10 @@ points. As with a sign, a key is never renamed once released, and a build that
 does not know one draws a grey line or area with the stored name. A new kind
 needs no migration and no new protocol version.
 
+What the card of a finished one offers follows from its mark: strokes can change
+sides, and dots can have arrows. *Geplant*, a name and moving its points are
+offered for every kind.
+
 To add one:
 
 1. Add a `Line` or an `Area` to `SketchCatalogue.All`, with a **meaning** where
