@@ -96,7 +96,7 @@ public class SketchLayerTests
     public void The_middle_of_a_self_crossing_area_belongs_to_it()
     {
         // A pentagram: drawn through once, its middle is wound around twice.
-        var star = Sketch("a", true, [.. Enumerable.Range(0, 5).Select(i => (Math.Sin(i * 4 * Math.PI / 5) * 100, -Math.Cos(i * 4 * Math.PI / 5) * 100))]);
+        var star = Sketch("a", true, [.. Enumerable.Range(0, 5).Select(i => (Math.Sin(i * (4 * Math.PI / 5)) * 100, -Math.Cos(i * (4 * Math.PI / 5)) * 100))]);
 
         Assert.Same(star, SketchLayer.At([star], At(0, 0), Zoom));
     }

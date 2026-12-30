@@ -81,7 +81,7 @@ public sealed class SketchRenderTests
     public void A_self_crossing_area_has_no_hole()
     {
         var star = Enumerable.Range(0, 5)
-            .Select(i => (300 + (Math.Sin(i * 4 * Math.PI / 5) * 150), 200 - (Math.Cos(i * 4 * Math.PI / 5) * 150)))
+            .Select(i => (300 + (Math.Sin(i * (4 * Math.PI / 5)) * 150), 200 - (Math.Cos(i * (4 * Math.PI / 5)) * 150)))
             .ToArray();
 
         var frame = Render([Sketch("gefahrenbereich", true, star)]);
