@@ -7,6 +7,7 @@ namespace LageBuch.AppLogic.Services.Map.Signs;
 public enum SignCategory
 {
     Grundzeichen,
+    Massnahmen,
     Richtungen,
     GefahrenUndSchaeden,
     Fuehrung,

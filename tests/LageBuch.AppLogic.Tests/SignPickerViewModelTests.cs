@@ -17,6 +17,7 @@ public class SignPickerViewModelTests
                 "Favoriten",
                 "Alle",
                 "Grundzeichen",
+                "Maßnahmen",
                 "Richtungen und Bewegungen",
                 "Gefahren und Schäden",
                 "Führung",

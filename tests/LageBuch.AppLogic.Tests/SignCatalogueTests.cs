@@ -60,6 +60,9 @@ public class SignCatalogueTests
     [InlineData("ungebundene", new[] { "spontanhelfer", "sammelraum-spontanhelfer", "kontaktstelle-spontanhelfer" })]
     [InlineData("messpunkt", new[] { "markanter-punkt" })]
     [InlineData("5.2 bewegung", new[] { "richtung-massnahme", "bewegung-beginn", "richtung", "bewegung-zwei-richtungen", "bewegung-ende", "sammeln" })]
+    [InlineData("PSNV", new[] { "psychosoziale-notfallversorgung" })]
+    [InlineData("sandsack", new[] { "sandsackverbau", "sandsackbefuellung" })]
+    [InlineData("warnen", new[] { "warnen-optisch", "warnen-lautsprecher", "warnen-sirene" })]
     [InlineData("Geschosse", new[] { "obere-geschosse", "mittlere-geschosse", "untere-geschosse" })]
     [InlineData("Boote", new[] { "slip-stelle", "anlegestelle" })]
     [InlineData("Spontanhelfer", new[] { "spontanhelfer", "sammelraum-spontanhelfer", "kontaktstelle-spontanhelfer" })]
@@ -109,6 +112,24 @@ public class SignCatalogueTests
         Assert.Equal(
             ["1.6", "1.7", "1.10", "1.11", "1.12", "1.14"],
             SignCatalogue.All.Where(s => s.Category == SignCategory.Grundzeichen).Select(s => s.Reference));
+    }
+
+    [Fact]
+    public void Massnahmen_has_what_one_does_in_the_order_of_the_Empfehlungen()
+    {
+        // Left out: substances, objects, facilities and animals, what the appendix Versorgung has, and
+        // 4.7.26, which is drawn like the Löschwasserförderung of appendix M.
+        int[] signsPerSection = [8, 5, 6, 3, 8, 6, 28, 16, 1, 7];
+        string[] leftOut =
+        [
+            "4.1.6", "4.1.7", "4.1.8", "4.3.2", "4.6.6", "4.7.26",
+            "4.8.1", "4.8.2", "4.8.3", "4.8.5", "4.8.6", "4.8.9", "4.8.10",
+            "4.8.11", "4.8.12", "4.8.13", "4.8.14", "4.8.15", "4.8.16",
+            "4.10.3", "4.10.4", "4.10.5", "4.10.6", "4.10.7",
+        ];
+        var expected = signsPerSection.SelectMany((count, i) => Enumerable.Range(1, count).Select(n => $"4.{i + 1}.{n}")).Except(leftOut);
+
+        Assert.Equal(expected, SignCatalogue.All.Where(s => s.Category == SignCategory.Massnahmen).Select(s => s.Reference));
     }
 
     [Fact]

@@ -28,6 +28,8 @@ public static class SignCatalogue
     [
         .. GrundzeichenSigns.All,
 
+        .. MassnahmenSigns.All,
+
         .. RichtungenSigns.All,
 
         .. GefahrenUndSchaedenSigns.All,
@@ -99,6 +101,7 @@ public static class SignCatalogue
     public static string Label(SignCategory category) => category switch
     {
         SignCategory.Grundzeichen => "Grundzeichen",
+        SignCategory.Massnahmen => "Maßnahmen",
         SignCategory.Richtungen => "Richtungen und Bewegungen",
         SignCategory.GefahrenUndSchaeden => "Gefahren und Schäden",
         SignCategory.Fuehrung => "Führung",
