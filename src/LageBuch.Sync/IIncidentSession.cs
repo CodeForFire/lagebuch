@@ -161,6 +161,15 @@ public interface IIncidentSession
 
     void RemoveMapSign(Guid signId);
 
+    /// <summary>Draws a line or an area on the Lagekarte. See <c>Incident.AddMapSketch</c>.</summary>
+    void AddMapSketch(string key, string name, bool isArea, IReadOnlyList<GeoPoint> points);
+
+    /// <summary>Changes a line or an area; null leaves a value as it is, an empty label clears it. See <c>Incident.ChangeMapSketch</c>.</summary>
+    void ChangeMapSketch(
+        Guid sketchId, string? label = null, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null);
+
+    void RemoveMapSketch(Guid sketchId);
+
     /// <summary>Places a running Funktion in a node and board slot; a null <paramref name="nodeId"/> is the Einsatzleitung.</summary>
     void PlaceRoleAssignment(Guid assignmentId, Guid? nodeId, RoleSlot slot);
 

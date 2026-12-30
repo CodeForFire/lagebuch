@@ -342,6 +342,96 @@ public class LagekarteSyncTests
         Assert.Equal(incident.MapSigns, SnapshotMapper.FromSnapshot(snapshot).MapSigns);
     }
 
+    [Fact]
+    public void A_joined_device_draws_changes_and_removes_a_sketch()
+    {
+        var (incident, clock) = NewIncident();
+        GeoPointDto[] line = [new(48.1801, 11.2533), new(48.1785, 11.2555)];
+        GeoPointDto[] longer = [.. line, new(48.1770, 11.2530)];
+
+        ApplyOverWire(new AddMapSketchCommand(Peer, "rettungsweg", "Rettungsweg", false, line), incident, clock);
+        var drawn = Assert.Single(incident.MapSketches);
+        Assert.Equal(("rettungsweg", "Rettungsweg", false, "Bauer (FFB 3)"), (drawn.Key, drawn.Name, drawn.IsArea, drawn.DrawnBy));
+        Assert.Equal([new GeoPoint(48.1801, 11.2533), new GeoPoint(48.1785, 11.2555)], drawn.Points);
+
+        ApplyOverWire(new ChangeMapSketchCommand(Peer, drawn.Id, "Nord", longer, IsPlanned: true, IsReversed: true, HasArrows: true), incident, clock);
+        ApplyOverWire(new AddMapSketchCommand(Peer, "gefahrenbereich", "Gefahrenbereich", true, longer), incident, clock);
+        var copy = SnapshotMapper.FromSnapshot(SyncJson.Deserialize<IncidentSnapshot>(SyncJson.Serialize(SnapshotMapper.ToSnapshot(incident))));
+
+        Assert.Equal(["rettungsweg", "gefahrenbereich"], copy.MapSketches.Select(s => s.Key));
+        var seen = copy.MapSketches[0];
+        Assert.Equal((drawn.Id, "Rettungsweg", "Nord", false), (seen.Id, seen.Name, seen.Label, seen.IsArea));
+        Assert.Equal((drawn.DrawnAt, drawn.DrawnBy), (seen.DrawnAt, seen.DrawnBy));
+        Assert.Equal((true, true, true), (seen.IsPlanned, seen.IsReversed, seen.HasArrows));
+        Assert.Equal(3, seen.Points.Count);
+        Assert.Equal(new GeoPoint(48.1770, 11.2530), seen.Points[2]);
+        Assert.True(copy.MapSketches[1].IsArea);
+        Assert.False(copy.MapSketches[1].IsPlanned);
+
+        ApplyOverWire(new ChangeMapSketchCommand(Peer, drawn.Id, IsReversed: false), incident, clock);
+        var changed = incident.MapSketches[0];
+        Assert.Equal(("Nord", 3, true, false, true), (changed.Label, changed.Points.Count, changed.IsPlanned, changed.IsReversed, changed.HasArrows));
+
+        ApplyOverWire(new RemoveMapSketchCommand(Peer, drawn.Id), incident, clock);
+        Assert.Equal("gefahrenbereich", Assert.Single(incident.MapSketches).Key);
+    }
+
+    [Theory]
+    [InlineData(null, 11.2)]
+    [InlineData(48.1, null)]
+    [InlineData(999.0, 11.2)]
+    [InlineData(48.1, double.NaN)]
+    public void The_host_refuses_a_sketch_with_a_bad_point(double? lat, double? lon)
+    {
+        var (incident, clock) = NewIncident();
+        GeoPointDto[] good = [new(48.1801, 11.2533), new(48.1785, 11.2555)];
+        ApplyOverWire(new AddMapSketchCommand(Peer, "a", "A", false, good), incident, clock);
+        var id = incident.MapSketches[0].Id;
+        GeoPointDto[] bad = [.. good, new(lat, lon)];
+
+        Assert.Throws<ArgumentException>(() => CommandApplier.Apply(new AddMapSketchCommand(Peer, "a", "A", false, bad), incident, clock));
+        Assert.Throws<ArgumentException>(() => CommandApplier.Apply(new ChangeMapSketchCommand(Peer, id, Points: bad), incident, clock));
+
+        Assert.Equal(2, Assert.Single(incident.MapSketches).Points.Count);
+    }
+
+    [Fact]
+    public void The_host_refuses_a_sketch_with_too_many_missing_or_null_points()
+    {
+        var (incident, clock) = NewIncident();
+        var tooMany = Enumerable.Repeat(new GeoPointDto(48.1, 11.2), 201).ToList();
+
+        Assert.Throws<ArgumentException>(() => CommandApplier.Apply(new AddMapSketchCommand(Peer, "a", "A", false, tooMany), incident, clock));
+        Assert.Throws<ArgumentException>(() => CommandApplier.Apply(new AddMapSketchCommand(Peer, "a", "A", false, null), incident, clock));
+        Assert.Throws<ArgumentException>(() => CommandApplier.Apply(new AddMapSketchCommand(Peer, "a", "A", false, [null, null]), incident, clock));
+
+        Assert.Empty(incident.MapSketches);
+    }
+
+    [Fact]
+    public void A_snapshot_with_a_damaged_sketch_keeps_the_others()
+    {
+        var (incident, clock) = NewIncident();
+        GeoPointDto[] line = [new(48.1801, 11.2533), new(48.1785, 11.2555)];
+        ApplyOverWire(new AddMapSketchCommand(Peer, "a", "A", false, line), incident, clock);
+        var snapshot = SnapshotMapper.ToSnapshot(incident);
+        var good = snapshot.MapSketches![0];
+
+        var copy = SnapshotMapper.FromSnapshot(snapshot with
+        {
+            MapSketches =
+            [
+                null!,
+                good with { Id = Guid.NewGuid(), Points = null },
+                good with { Id = Guid.NewGuid(), Points = [new(400, 11), null, new(48, 11)] },
+                good,
+            ],
+        });
+
+        Assert.Equal(good.Id, Assert.Single(copy.MapSketches).Id);
+        Assert.Empty(SnapshotMapper.FromSnapshot(snapshot with { MapSketches = null }).MapSketches);
+    }
+
     private static (Incident Incident, FixedClock Clock) NewIncident()
     {
         var clock = new FixedClock();

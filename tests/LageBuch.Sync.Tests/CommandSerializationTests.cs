@@ -9,6 +9,7 @@ namespace LageBuch.Sync.Tests;
 public class CommandSerializationTests
 {
     private static readonly OperatorDto Op = new("Müller", "FFB 12/1");
+    private static readonly GeoPointDto[] SketchPoints = [new(48.1801, 11.2533), new(48.1785, 11.2555), new(48.177, 11.253)];
 
     public static IEnumerable<object[]> AllCommands() => new SyncCommand[]
     {
@@ -45,6 +46,10 @@ public class CommandSerializationTests
         new ChangeMapSignCommand(Op, Guid.NewGuid(), IsSuspected: true),
         new ChangeMapSignCommand(Op, Guid.NewGuid(), IsAcute: false, TurnBy: -15),
         new RemoveMapSignCommand(Op, Guid.NewGuid()),
+        new AddMapSketchCommand(Op, "gefahrenbereich", "Gefahrenbereich", true, SketchPoints),
+        new ChangeMapSketchCommand(Op, Guid.NewGuid(), Label: "Nord", IsPlanned: true),
+        new ChangeMapSketchCommand(Op, Guid.NewGuid(), Points: SketchPoints, IsReversed: true, HasArrows: false),
+        new RemoveMapSketchCommand(Op, Guid.NewGuid()),
         new PlaceRoleAssignmentCommand(Op, Guid.NewGuid(), Guid.NewGuid(), RoleSlot.Leiter),
         new PlaceRoleAssignmentCommand(Op, Guid.NewGuid(), null, RoleSlot.None),
         new SetNavVisibilityCommand(Op, "lagekarte", false),

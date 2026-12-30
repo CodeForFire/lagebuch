@@ -227,6 +227,16 @@ public sealed class LocalIncidentSession : IIncidentSession
     public void RemoveMapSign(Guid signId) =>
         Mutate(() => Incident.RemoveMapSign(_clock, RequireOperator(), signId));
 
+    public void AddMapSketch(string key, string name, bool isArea, IReadOnlyList<GeoPoint> points) =>
+        Mutate(() => Incident.AddMapSketch(_clock, RequireOperator(), key, name, isArea, points));
+
+    public void ChangeMapSketch(
+        Guid sketchId, string? label = null, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null) =>
+        Mutate(() => Incident.ChangeMapSketch(_clock, RequireOperator(), sketchId, label, points, isPlanned, isReversed, hasArrows));
+
+    public void RemoveMapSketch(Guid sketchId) =>
+        Mutate(() => Incident.RemoveMapSketch(_clock, RequireOperator(), sketchId));
+
     public void PlaceRoleAssignment(Guid assignmentId, Guid? nodeId, RoleSlot slot) =>
         Mutate(() => Incident.PlaceRoleAssignment(_clock, RequireOperator(), assignmentId, nodeId, slot));
 

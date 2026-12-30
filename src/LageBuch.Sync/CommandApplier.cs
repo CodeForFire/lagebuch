@@ -145,6 +145,16 @@ public static class CommandApplier
             case RemoveMapSignCommand c:
                 incident.RemoveMapSign(clock, Operator(c.Operator), c.SignId);
                 break;
+            case AddMapSketchCommand c:
+                incident.AddMapSketch(clock, Operator(c.Operator), c.Key, c.Name, c.IsArea, Positions(c.Points ?? []));
+                break;
+            case ChangeMapSketchCommand c:
+                incident.ChangeMapSketch(
+                    clock, Operator(c.Operator), c.SketchId, c.Label, c.Points is null ? null : Positions(c.Points), c.IsPlanned, c.IsReversed, c.HasArrows);
+                break;
+            case RemoveMapSketchCommand c:
+                incident.RemoveMapSketch(clock, Operator(c.Operator), c.SketchId);
+                break;
             case SetNavVisibilityCommand c:
                 incident.SetNavVisibility(c.Key, c.Visible);
                 break;
@@ -398,6 +408,10 @@ public static class CommandApplier
     // A sign always stands somewhere: missing coordinates are no removal but a bad command.
     private static GeoPoint RequiredPosition(double? latitude, double? longitude) =>
         GeoPoint.TryCreate(latitude, longitude) ?? throw new ArgumentException("Ungültige Koordinaten.", nameof(latitude));
+
+    // One bad point refuses the whole line: a corner left out would draw a different Lage.
+    private static List<GeoPoint> Positions(IReadOnlyList<GeoPointDto?> points) =>
+        points.Select(p => RequiredPosition(p?.Latitude, p?.Longitude)).ToList();
 
     private static GeoPoint? Position(double? latitude, double? longitude) =>
         latitude is null && longitude is null

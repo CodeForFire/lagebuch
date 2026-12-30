@@ -559,6 +559,23 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
 
     public void RemoveMapSign(Guid signId) => Send(new RemoveMapSignCommand(Op(), signId));
 
+    public void AddMapSketch(string key, string name, bool isArea, IReadOnlyList<GeoPoint> points)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(points);
+        Send(new AddMapSketchCommand(Op(), key, name, isArea, ToDtos(points)));
+    }
+
+    public void ChangeMapSketch(
+        Guid sketchId, string? label = null, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null) =>
+        Send(new ChangeMapSketchCommand(Op(), sketchId, label, points is null ? null : ToDtos(points), isPlanned, isReversed, hasArrows));
+
+    public void RemoveMapSketch(Guid sketchId) => Send(new RemoveMapSketchCommand(Op(), sketchId));
+
+    private static List<GeoPointDto> ToDtos(IReadOnlyList<GeoPoint> points) =>
+        points.Select(p => new GeoPointDto(p.Latitude, p.Longitude)).ToList();
+
     public void PlaceRoleAssignment(Guid assignmentId, Guid? nodeId, RoleSlot slot) =>
         Send(new PlaceRoleAssignmentCommand(Op(), assignmentId, nodeId, slot));
 
