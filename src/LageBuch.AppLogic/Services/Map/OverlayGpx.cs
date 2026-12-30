@@ -14,14 +14,20 @@ namespace LageBuch.AppLogic.Services.Map;
 /// Wasserentnahme and a Wasserabgabe on it, and gets its figures and its stations.
 /// <para>
 /// Hostile input, as <see cref="OverlayGeoJson"/>'s is, and under the same caps: read forward only,
-/// without DTD or external entities, no deeper than <see cref="MaxDepth"/>, every coordinate on
-/// the globe.
+/// without DTD or external entities, no deeper than <see cref="MaxDepth"/>, no element name longer
+/// than <see cref="MaxElementNameLength"/>, every coordinate on the globe.
 /// </para>
 /// </summary>
 public static class OverlayGpx
 {
     /// <summary>The deepest nesting read. GPX needs five levels, and an extension a few more.</summary>
     public const int MaxDepth = 32;
+
+    /// <summary>
+    /// The longest element name read. The names of all open elements are joined for every element
+    /// inside them, so a name megabytes long would be copied again for each.
+    /// </summary>
+    public const int MaxElementNameLength = 64;
 
     /// <summary>A station farther from the line than this, in metres, does not belong to it.</summary>
     public const double MaxStationOffset = 50;
@@ -192,6 +198,11 @@ public static class OverlayGpx
 
                 if (reader.NodeType == XmlNodeType.Element)
                 {
+                    if (reader.LocalName.Length > MaxElementNameLength)
+                    {
+                        return InvalidMessage;
+                    }
+
                     text.Clear();
                     path[reader.Depth] = reader.LocalName;
                     if (Open(reader, string.Join('/', path, 0, reader.Depth + 1)) is { } error)

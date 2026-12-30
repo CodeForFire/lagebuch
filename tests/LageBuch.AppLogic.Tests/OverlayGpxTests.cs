@@ -250,6 +250,21 @@ public class OverlayGpxTests
     public void Endless_nesting_is_refused() =>
         Assert.Equal(OverlayGpx.InvalidMessage, Refused("<gpx>" + string.Concat(Enumerable.Repeat("<a>", 100_000))));
 
+    // The names of all open elements are joined for every element inside them: one long name around
+    // many small elements would be copied again for each.
+    [Fact]
+    public void A_long_element_name_around_many_elements_is_refused()
+    {
+        var name = new string('a', 100_000);
+
+        Assert.Equal(OverlayGpx.InvalidMessage, Refused(
+            $"<gpx><wpt lat=\"48\" lon=\"11\"/><{name}>" + string.Concat(Enumerable.Repeat("<b/>", 1_000)) + $"</{name}></gpx>"));
+    }
+
+    [Fact]
+    public void An_element_name_of_the_longest_length_read_is_no_reason_to_refuse() =>
+        Assert.Single(Parse(Gpx($"<wpt lat=\"48\" lon=\"11\"/><{new string('a', OverlayGpx.MaxElementNameLength)}/>")).Frames[0].Shapes);
+
     [Fact]
     public void Too_many_points_are_refused() =>
         Assert.Equal(OverlayGeoJson.TooManyPointsMessage, Refused(
