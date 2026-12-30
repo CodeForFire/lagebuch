@@ -23,7 +23,7 @@ internal static class SanitaetSigns
     private static readonly SignShape Patient = new("M128,37 L187,96 L128,155 L69,96 Z", SignInk.Black);
     private static readonly SignShape Departure = new("M65,182 H201 M65,164 V200 M183,164 L201,182 L183,200", SignInk.Black);
 
-    private static readonly SignShape House = new("M10,86 H246 V220 H10 Z M10,86 L128,36 L246,86", SignInk.Black, SignInk.White);
+    internal static readonly SignShape House = new("M10,86 H246 V220 H10 Z M10,86 L128,36 L246,86", SignInk.Black, SignInk.White);
 
     // Below the shapes above: static members are set in the order they are written.
     public static IReadOnlyList<SignDefinition> All { get; } =

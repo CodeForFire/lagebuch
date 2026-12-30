@@ -57,9 +57,12 @@ public class SignCatalogueTests
     [InlineData("Spotfeuer", new[] { "spotfeuer", "gefahr-spotfeuer" })]
     [InlineData("Löschwasser", new[] { "loeschwasserfoerderung", "loeschwasserfoerderung-fahrzeuge" })]
     [InlineData("unterspulung", new[] { "punktuelle-unterspuelung", "unterspuelung" })]
+    [InlineData("ungebundene", new[] { "spontanhelfer", "sammelraum-spontanhelfer", "kontaktstelle-spontanhelfer" })]
+    [InlineData("messpunkt", new[] { "markanter-punkt" })]
+    [InlineData("5.2 bewegung", new[] { "richtung-massnahme", "bewegung-beginn", "richtung", "bewegung-zwei-richtungen", "bewegung-ende", "sammeln" })]
     [InlineData("Geschosse", new[] { "obere-geschosse", "mittlere-geschosse", "untere-geschosse" })]
     [InlineData("Boote", new[] { "slip-stelle", "anlegestelle" })]
-    [InlineData("Spontanhelfer", new[] { "sammelraum-spontanhelfer", "kontaktstelle-spontanhelfer" })]
+    [InlineData("Spontanhelfer", new[] { "spontanhelfer", "sammelraum-spontanhelfer", "kontaktstelle-spontanhelfer" })]
     [InlineData("gibtesnicht", new string[0])]
     public void The_search_reads_name_meaning_and_number_whatever_case_or_umlaut(string query, string[] keys)
     {
@@ -79,6 +82,12 @@ public class SignCatalogueTests
     {
         Assert.Equal(
             [
+                "richtung-massnahme",
+                "bewegung-beginn",
+                "richtung",
+                "bewegung-zwei-richtungen",
+                "bewegung-ende",
+                "sammeln",
                 "einsatztaktik-retten",
                 "einsatztaktik-angreifen",
                 "einsatztaktik-verteidigen",
@@ -90,6 +99,24 @@ public class SignCatalogueTests
                 "nicht-befahrbar",
             ],
             SignCatalogue.All.Where(s => s.IsRotatable).Select(s => s.Key));
+    }
+
+    [Fact]
+    public void Grundzeichen_has_those_that_say_something_on_their_own()
+    {
+        // Left out: units, vehicles and persons (1.1 to 1.5), a room or container (1.8), an area (1.9)
+        // and the Ereignis (1.13), which has to carry a text.
+        Assert.Equal(
+            ["1.6", "1.7", "1.10", "1.11", "1.12", "1.14"],
+            SignCatalogue.All.Where(s => s.Category == SignCategory.Grundzeichen).Select(s => s.Reference));
+    }
+
+    [Fact]
+    public void Richtungen_is_complete_and_in_the_order_of_the_Empfehlungen()
+    {
+        Assert.Equal(
+            Enumerable.Range(1, 6).Select(n => $"5.2.{n}"),
+            SignCatalogue.All.Where(s => s.Category == SignCategory.Richtungen).Select(s => s.Reference));
     }
 
     [Fact]
