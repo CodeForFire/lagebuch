@@ -105,6 +105,27 @@
       <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <!-- A point of the open line or area (#1102): white where a unit's pin is black, on a field a
+         finger can take hold of. -->
+    <Style Selector="Panel.sketch-handle">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="SizeAll" />
+    </Style>
+    <Style Selector=":is(Control).touch Panel.sketch-handle">
+      <Setter Property="Width" Value="{StaticResource ControlHeightTouch}" />
+      <Setter Property="Height" Value="{StaticResource ControlHeightTouch}" />
+    </Style>
+    <Style Selector="Panel.sketch-handle > Ellipse">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Fill" Value="{DynamicResource MapHandleBrush}" />
+      <Setter Property="Stroke" Value="{DynamicResource MapHandleEdgeBrush}" />
+      <Setter Property="StrokeThickness" Value="2.5" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
     <Style Selector="c|TacticalSignControl">
       <Setter Property="Cursor" Value="SizeAll" />
     </Style>
@@ -728,6 +749,171 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
+        <!-- The points of the open line or area, above everything else on the map, to drag them by. -->
+        <ItemsControl x:Name="SketchHandles" ItemsSource="{Binding SketchHandles}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate x:DataType="vm:LagekarteViewModel">
+              <c:MapMarkerPanel Center="{Binding Map.Center}" Zoom="{Binding Map.Zoom}" Rotation="{Binding Map.Rotation}" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.Styles>
+            <Style Selector="ItemsControl#SketchHandles > ContentPresenter" x:DataType="vm:LagekarteMarker">
+              <Setter Property="c:MapMarkerPanel.Position" Value="{Binding Position}" />
+            </Style>
+          </ItemsControl.Styles>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:LagekarteMarker">
+              <Panel Classes="sketch-handle" AutomationProperties.Name="{Binding AutomationName}"
+                     PointerPressed="OnMarkerPressed" PointerMoved="OnMarkerMoved"
+                     PointerReleased="OnMarkerReleased" PointerCaptureLost="OnMarkerCaptureLost">
+                <Ellipse />
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- What the water symbols and the POI dots mean, whenever they are on the map. Drawn like
+             MapDrawing and VectorTileRenderer draw them. Beneath the cards: on a phone a long one
+             reaches down to it, and its buttons must stay free. -->
+        <Border x:Name="WaterLegend" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8"
+                CornerRadius="{StaticResource RadiusSm}" Padding="8,4"
+                IsVisible="{Binding ShowsLegend}">
+          <StackPanel Spacing="2">
+            <StackPanel.Styles>
+              <Style Selector="TextBlock">
+                <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
+                <Setter Property="Foreground" Value="#FF212121" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="4,0,10,0" />
+              </Style>
+              <Style Selector="Grid#MapArea.night TextBlock">
+                <Setter Property="Foreground" Value="#FFE4E4E4" />
+              </Style>
+              <Style Selector="Ellipse.poi">
+                <Setter Property="Width" Value="8" />
+                <Setter Property="Height" Value="8" />
+                <Setter Property="Stroke" Value="White" />
+                <Setter Property="StrokeThickness" Value="1" />
+              </Style>
+              <!-- MapStyle's POI inks, day and night. -->
+              <Style Selector="Ellipse.fire">
+                <Setter Property="Fill" Value="#FFE65100" />
+              </Style>
+              <Style Selector="Ellipse.help">
+                <Setter Property="Fill" Value="#FF6A1B9A" />
+              </Style>
+              <Style Selector="Ellipse.people">
+                <Setter Property="Fill" Value="#FFAD1457" />
+              </Style>
+              <Style Selector="Ellipse.office">
+                <Setter Property="Fill" Value="#FF455A64" />
+              </Style>
+              <Style Selector="Ellipse.fuel">
+                <Setter Property="Fill" Value="#FF795548" />
+              </Style>
+              <Style Selector="Grid#MapArea.night Ellipse.fire">
+                <Setter Property="Fill" Value="#FFFF8A3D" />
+              </Style>
+              <Style Selector="Grid#MapArea.night Ellipse.help">
+                <Setter Property="Fill" Value="#FFB585DD" />
+              </Style>
+              <Style Selector="Grid#MapArea.night Ellipse.people">
+                <Setter Property="Fill" Value="#FFE8709F" />
+              </Style>
+              <Style Selector="Grid#MapArea.night Ellipse.office">
+                <Setter Property="Fill" Value="#FF9AAEB8" />
+              </Style>
+              <Style Selector="Grid#MapArea.night Ellipse.fuel">
+                <Setter Property="Fill" Value="#FFB8968A" />
+              </Style>
+              <!-- A marker's coloured field, with the glyph WaterPointMarkers draws into it: the
+                   same on a day and a night map, as the markers are. -->
+              <Style Selector="Border.water-field">
+                <Setter Property="Width" Value="16" />
+                <Setter Property="Height" Value="16" />
+                <Setter Property="CornerRadius" Value="2" />
+                <Setter Property="Padding" Value="2" />
+                <Setter Property="Background" Value="{x:Static c:WaterPointMarkers.MainsBrush}" />
+              </Style>
+              <Style Selector="Border.water-field > Path">
+                <Setter Property="Stroke" Value="White" />
+                <Setter Property="StrokeThickness" Value="1.4" />
+                <Setter Property="StrokeLineCap" Value="Round" />
+                <Setter Property="StrokeJoin" Value="Round" />
+              </Style>
+            </StackPanel.Styles>
+            <!-- What the colour says: whether the source hangs on the Trinkwassernetz. -->
+            <WrapPanel x:Name="WaterSourceKey" IsVisible="{Binding ShowsWaterLegend}">
+              <Border Classes="water-field" />
+              <TextBlock Text="Hydrant (Trinkwassernetz)" />
+              <Border Classes="water-field" Background="{x:Static c:WaterPointMarkers.IndependentBrush}" />
+              <TextBlock Text="unabhängig vom Netz" />
+            </WrapPanel>
+            <!-- What the glyph says: the kind of Entnahmestelle. -->
+            <WrapPanel x:Name="WaterPointKey" IsVisible="{Binding ShowsWaterLegend}">
+              <Border Classes="water-field"><Path Data="{x:Static c:WaterPointMarkers.UnterflurhydrantGlyph}" /></Border>
+              <TextBlock Text="Unterflurhydrant" />
+              <Border Classes="water-field"><Path Data="{x:Static c:WaterPointMarkers.UeberflurhydrantGlyph}" /></Border>
+              <TextBlock Text="Überflurhydrant" />
+              <Border Classes="water-field"><Path Data="{x:Static c:WaterPointMarkers.WandhydrantGlyph}" /></Border>
+              <TextBlock Text="Wandhydrant" />
+              <Border Classes="water-field" Background="{x:Static c:WaterPointMarkers.IndependentBrush}"><Path Data="{x:Static c:WaterPointMarkers.SaugstelleGlyph}" /></Border>
+              <TextBlock Text="Saugstelle" />
+              <Border Classes="water-field" Background="{x:Static c:WaterPointMarkers.IndependentBrush}"><Path Data="{x:Static c:WaterPointMarkers.LoeschwasserbrunnenGlyph}" /></Border>
+              <TextBlock Text="Brunnen" />
+              <Border Classes="water-field" Background="{x:Static c:WaterPointMarkers.IndependentBrush}"><Path Data="{x:Static c:WaterPointMarkers.ZisterneGlyph}" /></Border>
+              <TextBlock Text="Zisterne" />
+              <Border Classes="water-field" Background="{x:Static c:WaterPointMarkers.IndependentBrush}"><Path Data="{x:Static c:WaterPointMarkers.OffenesGewaesserGlyph}" /></Border>
+              <TextBlock Text="Löschteich" />
+            </WrapPanel>
+            <!-- The terrain layer's key, coloured as TerrainShading paints it. -->
+            <WrapPanel x:Name="TerrainKey" IsVisible="{Binding Terrain.ShowsLegend}">
+              <StackPanel Orientation="Horizontal" IsVisible="{Binding Terrain.ShowsSlopeKey}">
+                <Rectangle Width="14" Height="10" Fill="#8CFFD900" />
+                <TextBlock Text="ab 10 %" />
+                <Rectangle Width="14" Height="10" Fill="#8CFF8000" />
+                <TextBlock Text="ab 20 %" />
+                <Rectangle Width="14" Height="10" Fill="#8CD90000" />
+                <TextBlock Text="ab 35 %" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" IsVisible="{Binding Terrain.ShowsRelativeKey}">
+                <Rectangle Width="14" Height="10" Fill="#A62166AC" />
+                <TextBlock Text="tiefer" />
+                <Rectangle Width="14" Height="10" Fill="#A6B2182B" />
+                <TextBlock Text="höher" />
+              </StackPanel>
+              <Border Width="22" Height="7" Margin="0,0,4,0" VerticalAlignment="Center" CornerRadius="3"
+                      Background="#FF0D47A1" BorderBrush="White" BorderThickness="1.5"
+                      IsVisible="{Binding Terrain.ShowsFlowKey}" />
+              <Rectangle Width="60" Height="10" Margin="0,0,4,0" VerticalAlignment="Center"
+                         IsVisible="{Binding Terrain.ShowsRampKey}">
+                <Rectangle.Fill>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                    <GradientStop Offset="0" Color="#FF2E7D32" />
+                    <GradientStop Offset="0.25" Color="#FF9CCC65" />
+                    <GradientStop Offset="0.5" Color="#FFFFF176" />
+                    <GradientStop Offset="0.75" Color="#FFFFB74D" />
+                    <GradientStop Offset="1" Color="#FF8D6E63" />
+                  </LinearGradientBrush>
+                </Rectangle.Fill>
+              </Rectangle>
+              <TextBlock x:Name="TerrainLegendText" Text="{Binding Terrain.LegendText}" />
+            </WrapPanel>
+            <WrapPanel x:Name="PoiKey" IsVisible="{Binding ShowsPoiLegend}">
+              <Ellipse Classes="poi fire" />
+              <TextBlock Text="Feuerwehr" />
+              <Ellipse Classes="poi help" />
+              <TextBlock Text="Krankenhaus · Polizei" />
+              <Ellipse Classes="poi people" />
+              <TextBlock Text="Schule · Kita · Pflegeheim" />
+              <Ellipse Classes="poi office" />
+              <TextBlock Text="Rathaus · Apotheke" />
+              <Ellipse Classes="poi fuel" />
+              <TextBlock Text="Tankstelle" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
         <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">
           <!-- Offline address search from the pack's address list; a hit marks the Einsatzort. -->
           <Border Classes="map-banner" x:Name="AddressSearch" IsVisible="{Binding CanSearchAddresses}">
@@ -883,6 +1069,16 @@
                   <KeyBinding Gesture="Enter" Command="{Binding RenameSketchCommand}" />
                 </TextBox.KeyBindings>
               </TextBox>
+              <StackPanel x:Name="SketchSwitches" Spacing="4" IsVisible="{Binding CanEdit}">
+                <CheckBox x:Name="PlannedCheckBox" Content="Geplant (gestrichelt)"
+                          IsChecked="{Binding SelectedSketch.IsPlanned, Mode=OneWay}" Command="{Binding TogglePlannedCommand}" />
+                <CheckBox x:Name="ArrowsCheckBox" Content="Pfeile zeigen" IsVisible="{Binding SelectedSketch.TakesArrows, FallbackValue=False}"
+                          IsChecked="{Binding SelectedSketch.HasArrows, Mode=OneWay}" Command="{Binding ToggleArrowsCommand}" />
+                <Button x:Name="SwitchSideButton" Classes="ghost" HorizontalAlignment="Stretch" Content="SEITE WECHSELN"
+                        IsVisible="{Binding SelectedSketch.HasSides, FallbackValue=False}" Command="{Binding ReverseSketchCommand}" />
+                <Button x:Name="TurnArrowsButton" Classes="ghost" HorizontalAlignment="Stretch" Content="RICHTUNG UMKEHREN"
+                        IsVisible="{Binding SelectedSketch.CanTurnArrows, FallbackValue=False}" Command="{Binding ReverseSketchCommand}" />
+              </StackPanel>
               <Button x:Name="RemoveSketchButton" Classes="ghost" HorizontalAlignment="Stretch" Content="VON DER KARTE NEHMEN"
                       IsVisible="{Binding CanEdit}" Command="{Binding RemoveSketchCommand}" />
             </StackPanel>
@@ -1036,147 +1232,6 @@
             <PathIcon Data="M4,10A1,1 0 0,1 3,9A1,1 0 0,1 4,8H12A2,2 0 0,0 14,6A2,2 0 0,0 12,4C11.45,4 10.95,4.22 10.59,4.59C10.2,5 9.56,5 9.17,4.59C8.78,4.2 8.78,3.56 9.17,3.17C9.9,2.45 10.9,2 12,2A4,4 0 0,1 16,6A4,4 0 0,1 12,10H4M19,12A1,1 0 0,0 20,11A1,1 0 0,0 19,10C18.72,10 18.47,10.11 18.29,10.29C17.9,10.68 17.27,10.68 16.88,10.29C16.5,9.9 16.5,9.27 16.88,8.88C17.42,8.34 18.17,8 19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14H5A1,1 0 0,1 4,13A1,1 0 0,1 5,12H19M18,18H4A1,1 0 0,1 3,17A1,1 0 0,1 4,16H18A3,3 0 0,1 21,19A3,3 0 0,1 18,22C17.17,22 16.42,21.66 15.88,21.12C15.5,20.73 15.5,20.1 15.88,19.71C16.27,19.32 16.9,19.32 17.29,19.71C17.47,19.89 17.72,20 18,20A1,1 0 0,0 19,19A1,1 0 0,0 18,18Z" />
           </Button>
         </WrapPanel>
-
-        <!-- What the water symbols and the POI dots mean, whenever they are on the map. Drawn like
-             MapDrawing and VectorTileRenderer draw them. -->
-        <Border x:Name="WaterLegend" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8"
-                CornerRadius="{StaticResource RadiusSm}" Padding="8,4"
-                IsVisible="{Binding ShowsLegend}">
-          <StackPanel Spacing="2">
-            <StackPanel.Styles>
-              <Style Selector="TextBlock">
-                <Setter Property="FontSize" Value="{DynamicResource FontSizeTiny}" />
-                <Setter Property="Foreground" Value="#FF212121" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-                <Setter Property="Margin" Value="4,0,10,0" />
-              </Style>
-              <Style Selector="Grid#MapArea.night TextBlock">
-                <Setter Property="Foreground" Value="#FFE4E4E4" />
-              </Style>
-              <Style Selector="Ellipse.poi">
-                <Setter Property="Width" Value="8" />
-                <Setter Property="Height" Value="8" />
-                <Setter Property="Stroke" Value="White" />
-                <Setter Property="StrokeThickness" Value="1" />
-              </Style>
-              <!-- MapStyle's POI inks, day and night. -->
-              <Style Selector="Ellipse.fire">
-                <Setter Property="Fill" Value="#FFE65100" />
-              </Style>
-              <Style Selector="Ellipse.help">
-                <Setter Property="Fill" Value="#FF6A1B9A" />
-              </Style>
-              <Style Selector="Ellipse.people">
-                <Setter Property="Fill" Value="#FFAD1457" />
-              </Style>
-              <Style Selector="Ellipse.office">
-                <Setter Property="Fill" Value="#FF455A64" />
-              </Style>
-              <Style Selector="Ellipse.fuel">
-                <Setter Property="Fill" Value="#FF795548" />
-              </Style>
-              <Style Selector="Grid#MapArea.night Ellipse.fire">
-                <Setter Property="Fill" Value="#FFFF8A3D" />
-              </Style>
-              <Style Selector="Grid#MapArea.night Ellipse.help">
-                <Setter Property="Fill" Value="#FFB585DD" />
-              </Style>
-              <Style Selector="Grid#MapArea.night Ellipse.people">
-                <Setter Property="Fill" Value="#FFE8709F" />
-              </Style>
-              <Style Selector="Grid#MapArea.night Ellipse.office">
-                <Setter Property="Fill" Value="#FF9AAEB8" />
-              </Style>
-              <Style Selector="Grid#MapArea.night Ellipse.fuel">
-                <Setter Property="Fill" Value="#FFB8968A" />
-              </Style>
-              <!-- A marker's coloured field, with the glyph WaterPointMarkers draws into it: the
-                   same on a day and a night map, as the markers are. -->
-              <Style Selector="Border.water-field">
-                <Setter Property="Width" Value="16" />
-                <Setter Property="Height" Value="16" />
-                <Setter Property="CornerRadius" Value="2" />
-                <Setter Property="Padding" Value="2" />
-                <Setter Property="Background" Value="{x:Static c:WaterPointMarkers.MainsBrush}" />
-              </Style>
-              <Style Selector="Border.water-field > Path">
-                <Setter Property="Stroke" Value="White" />
-                <Setter Property="StrokeThickness" Value="1.4" />
-                <Setter Property="StrokeLineCap" Value="Round" />
-                <Setter Property="StrokeJoin" Value="Round" />
-              </Style>
-            </StackPanel.Styles>
-            <!-- What the colour says: whether the source hangs on the Trinkwassernetz. -->
-            <WrapPanel x:Name="WaterSourceKey" IsVisible="{Binding ShowsWaterLegend}">
-              <Border Classes="water-field" />
-              <TextBlock Text="Hydrant (Trinkwassernetz)" />
-              <Border Classes="water-field" Background="{x:Static c:WaterPointMarkers.IndependentBrush}" />
-              <TextBlock Text="unabhängig vom Netz" />
-            </WrapPanel>
-            <!-- What the glyph says: the kind of Entnahmestelle. -->
-            <WrapPanel x:Name="WaterPointKey" IsVisible="{Binding ShowsWaterLegend}">
-              <Border Classes="water-field"><Path Data="{x:Static c:WaterPointMarkers.UnterflurhydrantGlyph}" /></Border>
-              <TextBlock Text="Unterflurhydrant" />
-              <Border Classes="water-field"><Path Data="{x:Static c:WaterPointMarkers.UeberflurhydrantGlyph}" /></Border>
-              <TextBlock Text="Überflurhydrant" />
-              <Border Classes="water-field"><Path Data="{x:Static c:WaterPointMarkers.WandhydrantGlyph}" /></Border>
-              <TextBlock Text="Wandhydrant" />
-              <Border Classes="water-field" Background="{x:Static c:WaterPointMarkers.IndependentBrush}"><Path Data="{x:Static c:WaterPointMarkers.SaugstelleGlyph}" /></Border>
-              <TextBlock Text="Saugstelle" />
-              <Border Classes="water-field" Background="{x:Static c:WaterPointMarkers.IndependentBrush}"><Path Data="{x:Static c:WaterPointMarkers.LoeschwasserbrunnenGlyph}" /></Border>
-              <TextBlock Text="Brunnen" />
-              <Border Classes="water-field" Background="{x:Static c:WaterPointMarkers.IndependentBrush}"><Path Data="{x:Static c:WaterPointMarkers.ZisterneGlyph}" /></Border>
-              <TextBlock Text="Zisterne" />
-              <Border Classes="water-field" Background="{x:Static c:WaterPointMarkers.IndependentBrush}"><Path Data="{x:Static c:WaterPointMarkers.OffenesGewaesserGlyph}" /></Border>
-              <TextBlock Text="Löschteich" />
-            </WrapPanel>
-            <!-- The terrain layer's key, coloured as TerrainShading paints it. -->
-            <WrapPanel x:Name="TerrainKey" IsVisible="{Binding Terrain.ShowsLegend}">
-              <StackPanel Orientation="Horizontal" IsVisible="{Binding Terrain.ShowsSlopeKey}">
-                <Rectangle Width="14" Height="10" Fill="#8CFFD900" />
-                <TextBlock Text="ab 10 %" />
-                <Rectangle Width="14" Height="10" Fill="#8CFF8000" />
-                <TextBlock Text="ab 20 %" />
-                <Rectangle Width="14" Height="10" Fill="#8CD90000" />
-                <TextBlock Text="ab 35 %" />
-              </StackPanel>
-              <StackPanel Orientation="Horizontal" IsVisible="{Binding Terrain.ShowsRelativeKey}">
-                <Rectangle Width="14" Height="10" Fill="#A62166AC" />
-                <TextBlock Text="tiefer" />
-                <Rectangle Width="14" Height="10" Fill="#A6B2182B" />
-                <TextBlock Text="höher" />
-              </StackPanel>
-              <Border Width="22" Height="7" Margin="0,0,4,0" VerticalAlignment="Center" CornerRadius="3"
-                      Background="#FF0D47A1" BorderBrush="White" BorderThickness="1.5"
-                      IsVisible="{Binding Terrain.ShowsFlowKey}" />
-              <Rectangle Width="60" Height="10" Margin="0,0,4,0" VerticalAlignment="Center"
-                         IsVisible="{Binding Terrain.ShowsRampKey}">
-                <Rectangle.Fill>
-                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                    <GradientStop Offset="0" Color="#FF2E7D32" />
-                    <GradientStop Offset="0.25" Color="#FF9CCC65" />
-                    <GradientStop Offset="0.5" Color="#FFFFF176" />
-                    <GradientStop Offset="0.75" Color="#FFFFB74D" />
-                    <GradientStop Offset="1" Color="#FF8D6E63" />
-                  </LinearGradientBrush>
-                </Rectangle.Fill>
-              </Rectangle>
-              <TextBlock x:Name="TerrainLegendText" Text="{Binding Terrain.LegendText}" />
-            </WrapPanel>
-            <WrapPanel x:Name="PoiKey" IsVisible="{Binding ShowsPoiLegend}">
-              <Ellipse Classes="poi fire" />
-              <TextBlock Text="Feuerwehr" />
-              <Ellipse Classes="poi help" />
-              <TextBlock Text="Krankenhaus · Polizei" />
-              <Ellipse Classes="poi people" />
-              <TextBlock Text="Schule · Kita · Pflegeheim" />
-              <Ellipse Classes="poi office" />
-              <TextBlock Text="Rathaus · Apotheke" />
-              <Ellipse Classes="poi fuel" />
-              <TextBlock Text="Tankstelle" />
-            </WrapPanel>
-          </StackPanel>
-        </Border>
 
         <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom">
           <!-- WETTER: what the nearest DWD station measured, and where and when. -->

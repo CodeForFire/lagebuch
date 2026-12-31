@@ -57,6 +57,7 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
 
     // Screen coordinates stay independent of the view's UI toolkit.
     private LagekarteMarker? _draggedMarker;
+    private int _markerPointerId;
     private (double X, double Y) _markerPressedAt;
     private (double X, double Y) _markerGrabbedOffset;
     private bool _markerMoved;
@@ -715,9 +716,10 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     }
 
     /// <summary>
-    /// The host refused a change of this joined device, or never got it. The card goes back to what the
-    /// Einsatz says, a drawing that was sent comes back to be finished again, and a Bereitstellungsraum that was not set up is no longer waited for: one of the same name
-    /// is another device's, and not to be moved by the next tap.
+    /// The host refused a change of this joined device, or never got it. A drawing that was sent
+    /// comes back to be finished again, and a Bereitstellungsraum that was not set up is no longer
+    /// waited for: one of the same name is another device's, and not to be moved by the next tap.
+    /// A refused change of a line or an area goes back on its own, with the answer to it.
     /// </summary>
     public void ChangeRefused()
     {
@@ -904,15 +906,28 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         }
     }
 
-    /// <summary>Starts a marker drag; the spot can be away from the hand, as with the ESt pin.</summary>
-    public void BeginMarkerDrag(LagekarteMarker marker, (double X, double Y) at, (double X, double Y) spot)
+    /// <summary>
+    /// Starts a marker drag; the spot can be away from the hand, as with the ESt pin. Another pointer
+    /// does not take over: false while a mark is being dragged.
+    /// </summary>
+    public bool BeginMarkerDrag(LagekarteMarker marker, (double X, double Y) at, (double X, double Y) spot, int pointerId = 0)
     {
         ArgumentNullException.ThrowIfNull(marker);
+        if (_draggedMarker is not null)
+        {
+            return false;
+        }
+
         _draggedMarker = marker;
+        _markerPointerId = pointerId;
         _markerPressedAt = at;
         _markerGrabbedOffset = (at.X - spot.X, at.Y - spot.Y);
         _markerMoved = false;
+        return true;
     }
+
+    /// <summary>Whether this pointer began the drag under way. No other one may move or end it, not even on the same mark.</summary>
+    public bool IsDraggedBy(int pointerId) => _draggedMarker is not null && _markerPointerId == pointerId;
 
     /// <summary>Moves the marker's preview after the tap threshold; returns whether the event was handled.</summary>
     public bool ContinueMarkerDrag((double X, double Y) at, Func<double, double, GeoPoint?> screenToGeo)
@@ -928,6 +943,10 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         if (screenToGeo(at.X - _markerGrabbedOffset.X, at.Y - _markerGrabbedOffset.Y) is { } position)
         {
             marker.Position = position;
+            if (marker.PointIndex is not null)
+            {
+                ShowSketches();
+            }
         }
 
         return true;
@@ -951,7 +970,14 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
         var position = _markerMoved
             ? screenToGeo(at.X - _markerGrabbedOffset.X, at.Y - _markerGrabbedOffset.Y)
             : screenToGeo(at.X, at.Y);
-        if (position is not null)
+        if (marker.PointIndex is { } index)
+        {
+            if (_markerMoved)
+            {
+                MoveSketchPoint(index, position);
+            }
+        }
+        else if (position is not null)
         {
             if (_markerMoved)
             {
@@ -963,6 +989,11 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
                 MapTappedCommand.Execute(position);
             }
         }
+        else if (_markerMoved)
+        {
+            // Let go outside the map.
+            RestoreMarkers();
+        }
 
         return true;
     }
@@ -970,12 +1001,16 @@ public sealed partial class LagekarteViewModel : ObservableObject, INarrowAware,
     /// <summary>Abandons a marker drag and restores its stored position.</summary>
     public void CancelMarkerDrag()
     {
-        if (_draggedMarker is not null && _markerMoved)
+        var marker = _draggedMarker;
+        _draggedMarker = null;
+        if (marker?.PointIndex is { } index)
+        {
+            MoveSketchPoint(index, null);
+        }
+        else if (marker is not null && _markerMoved)
         {
             RestoreMarkers();
         }
-
-        _draggedMarker = null;
     }
 
     /// <summary>Starts a sign drag from its stored or map-resolved offset.</summary>
@@ -1612,15 +1647,17 @@ public sealed class LagekarteUnitRow
 
 /// <summary>
 /// A mark on the map: a unit when <see cref="UnitId"/> is set, a Bereitstellungsraum when
-/// <see cref="NodeId"/> is, a taktisches Zeichen when <see cref="Sign"/> is, the Einsatzort otherwise.
+/// <see cref="NodeId"/> is, a taktisches Zeichen when <see cref="Sign"/> is, a point of a line or an
+/// area when <see cref="PointIndex"/> is, the Einsatzort otherwise.
 /// </summary>
 public sealed partial class LagekarteMarker : ObservableObject
 {
-    private LagekarteMarker(Guid? unitId, string title, GeoPoint position, string? vehicleType = null, LabelOffset? labelOffset = null, Guid? nodeId = null, SignCard? sign = null)
+    private LagekarteMarker(Guid? unitId, string title, GeoPoint position, string? vehicleType = null, LabelOffset? labelOffset = null, Guid? nodeId = null, SignCard? sign = null, int? pointIndex = null)
     {
         UnitId = unitId;
         NodeId = nodeId;
         Sign = sign;
+        PointIndex = pointIndex;
         Title = title;
         VehicleType = vehicleType;
         _position = position;
@@ -1635,7 +1672,10 @@ public sealed partial class LagekarteMarker : ObservableObject
     /// <summary>What is said about the taktisches Zeichen standing here; null for every other mark.</summary>
     public SignCard? Sign { get; }
 
-    public bool IsEinsatzort => UnitId is null && NodeId is null && Sign is null;
+    /// <summary>Which point of the open card's line or area this is the handle of; null for every other mark.</summary>
+    public int? PointIndex { get; }
+
+    public bool IsEinsatzort => UnitId is null && NodeId is null && Sign is null && PointIndex is null;
 
     /// <summary>Drawn with the Bereitstellungsraum's sign rather than a vehicle's.</summary>
     public bool IsBereitstellung => NodeId is not null;
@@ -1659,11 +1699,17 @@ public sealed partial class LagekarteMarker : ObservableObject
     [ObservableProperty]
     private LabelOffset? _labelOffset;
 
-    public string AutomationName => IsEinsatzort ? "Einsatzort" : IsBereitstellung ? $"Bereitstellungsraum {Title}: Standort" : $"{Title}: Standort";
+    public string AutomationName => PointIndex is not null ? Title : IsEinsatzort ? "Einsatzort" : IsBereitstellung ? $"Bereitstellungsraum {Title}: Standort" : $"{Title}: Standort";
 
     public string SignAutomationName => IsBereitstellung ? $"Bereitstellungsraum {Title}: taktisches Zeichen" : $"{Title}: taktisches Zeichen";
 
     public static LagekarteMarker Einsatzort(GeoPoint location) => new(null, "Einsatzort", location);
+
+    public static LagekarteMarker ForPoint(GeoPoint position, int index, int count)
+    {
+        ArgumentNullException.ThrowIfNull(position);
+        return new(null, $"Punkt {Formatting.UngroupedNumber(index + 1)} von {Formatting.UngroupedNumber(count)}", position, pointIndex: index);
+    }
 
     public static LagekarteMarker For(ForceUnit unit)
     {

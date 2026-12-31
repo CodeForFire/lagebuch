@@ -1,0 +1,1 @@
+Change a line or an area on the Lagekarte after drawing it: drag its points, mark it as geplant so that it is drawn dashed, put the strokes of a Riegelstellung on the other side, or show arrows along a Rettungsweg (#1102).

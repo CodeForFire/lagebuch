@@ -560,7 +560,7 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
     public void RemoveMapSign(Guid signId) => Send(new RemoveMapSignCommand(Op(), signId));
 
     // Stryker disable all : only Sync.Hosting.Tests drive RemoteIncidentSession; MapSketchHostTests
-    // sends each of these three to a host and sees them on another client.
+    // sends it to a host and sees it on another client. The comment covers this one method only.
     public void AddMapSketch(string key, string name, bool isArea, IReadOnlyList<GeoPoint> points)
     {
         ArgumentNullException.ThrowIfNull(key);
@@ -569,9 +569,10 @@ public sealed class RemoteIncidentSession : IIncidentSession, IAsyncDisposable
         Send(new AddMapSketchCommand(Op(), key, name, isArea, ToDtos(points)));
     }
 
-    public void ChangeMapSketch(
+    // Stryker disable all : only Sync.Hosting.Tests drive RemoteIncidentSession (see AddMapSketch).
+    public Task ChangeMapSketchAsync(
         Guid sketchId, string? label = null, IReadOnlyList<GeoPoint>? points = null, bool? isPlanned = null, bool? isReversed = null, bool? hasArrows = null) =>
-        Send(new ChangeMapSketchCommand(Op(), sketchId, label, points is null ? null : ToDtos(points), isPlanned, isReversed, hasArrows));
+        SendAndReportAsync(new ChangeMapSketchCommand(Op(), sketchId, label, points is null ? null : ToDtos(points), isPlanned, isReversed, hasArrows));
 
     public void RemoveMapSketch(Guid sketchId) => Send(new RemoveMapSketchCommand(Op(), sketchId));
 

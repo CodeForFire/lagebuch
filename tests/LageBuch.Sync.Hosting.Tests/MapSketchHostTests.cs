@@ -20,12 +20,12 @@ public class MapSketchHostTests
         var id = hostSession.Incident.MapSketches[0].Id;
 
         await Seen(observer, i => i.MapSketches[0].IsPlanned, () =>
-            drawer.ChangeMapSketch(id, "Nord", [new(48, 11), new(49, 11), new(49, 12)], isPlanned: true, isReversed: true, hasArrows: true));
+            drawer.ChangeMapSketchAsync(id, "Nord", [new(48, 11), new(49, 11), new(49, 12)], isPlanned: true, isReversed: true, hasArrows: true));
         var seen = observer.Incident.MapSketches[0];
         Assert.Equal((id, "riegelstellung", "Nord", 3), (seen.Id, seen.Key, seen.Label, seen.Points.Count));
         Assert.Equal((true, true, "A (RUF 1)"), (seen.IsReversed, seen.HasArrows, seen.DrawnBy));
 
-        await Seen(observer, i => i.MapSketches[0].Label is null, () => drawer.ChangeMapSketch(id, label: string.Empty));
+        await Seen(observer, i => i.MapSketches[0].Label is null, () => drawer.ChangeMapSketchAsync(id, label: string.Empty));
         Assert.Equal(3, hostSession.Incident.MapSketches[0].Points.Count);
 
         await Seen(observer, i => i.MapSketches.Count == 0, () => drawer.RemoveMapSketch(id));

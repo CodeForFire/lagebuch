@@ -44,15 +44,18 @@ public partial class LagekarteView : UserControl
 
         // MapMarkerPanel centres a mark on its spot, so the mark's centre is where it stands.
         var spot = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), Map) ?? at;
-        vm.BeginMarkerDrag(marker, (at.X, at.Y), (spot.X, spot.Y));
-        e.Pointer.Capture(control);
+        if (vm.BeginMarkerDrag(marker, (at.X, at.Y), (spot.X, spot.Y), e.Pointer.Id))
+        {
+            e.Pointer.Capture(control);
+        }
+
         e.Handled = true;
     }
 
     private void OnMarkerMoved(object? sender, PointerEventArgs e)
     {
         var at = e.GetPosition(Map);
-        if (ViewModel?.ContinueMarkerDrag((at.X, at.Y), ScreenToGeo) is true)
+        if (IsDraggedBy(e.Pointer) && ViewModel?.ContinueMarkerDrag((at.X, at.Y), ScreenToGeo) is true)
         {
             e.Handled = true;
         }
@@ -61,16 +64,27 @@ public partial class LagekarteView : UserControl
     private void OnMarkerReleased(object? sender, PointerReleasedEventArgs e)
     {
         var at = e.GetPosition(Map);
-        if (ViewModel?.EndMarkerDrag((at.X, at.Y), ScreenToGeo) is true)
+        if (IsDraggedBy(e.Pointer) && ViewModel?.EndMarkerDrag((at.X, at.Y), ScreenToGeo) is true)
         {
             e.Pointer.Capture(null);
             e.Handled = true;
         }
     }
 
-    private GeoPoint? ScreenToGeo(double x, double y) => Map.ScreenToGeo(new Point(x, y));
+    // A captured pointer reports places beside the map too, and nothing may be put there.
+    private GeoPoint? ScreenToGeo(double x, double y) =>
+        new Rect(Map.Bounds.Size).Contains(new Point(x, y)) ? Map.ScreenToGeo(new Point(x, y)) : null;
 
-    private void OnMarkerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => ViewModel?.CancelMarkerDrag();
+    private bool IsDraggedBy(IPointer pointer) => ViewModel?.IsDraggedBy(pointer.Id) is true;
+
+    // Also when the mark was taken off the map.
+    private void OnMarkerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (IsDraggedBy(e.Pointer))
+        {
+            ViewModel?.CancelMarkerDrag();
+        }
+    }
 
     private void OnSignPressed(object? sender, PointerPressedEventArgs e)
     {

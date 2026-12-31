@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services.Map;
@@ -16,6 +17,10 @@ public sealed partial class LagekarteViewModel
 
     // Refused, and waiting until nothing else is being drawn or placed. They stay on the map too.
     private readonly List<SentSketch> _refusedSketches = [];
+
+    // What was changed on any sketch and the host has not answered yet, in the order sent. Kept when
+    // the card closes: opened again, it must not build the next change on what these replace.
+    private readonly List<SketchChange> _unansweredChanges = [];
 
     // What the map draws for the Einsatz's sketches. Kept while none of them changed, so that an
     // unrelated change does not redraw the map.
@@ -46,6 +51,12 @@ public sealed partial class LagekarteViewModel
     [NotifyPropertyChangedFor(nameof(HasSelectedSketch))]
     private SketchCard? _selectedSketch;
 
+    /// <summary>
+    /// A handle on every point of the open card's line or area, to drag it by; none while something
+    /// is being drawn, or in a closed Einsatz.
+    /// </summary>
+    public ObservableCollection<LagekarteMarker> SketchHandles { get; } = [];
+
     /// <summary>The name on the open card as it is being typed.</summary>
     [ObservableProperty]
     private string _sketchLabel = string.Empty;
@@ -69,6 +80,119 @@ public sealed partial class LagekarteViewModel
         if (oldValue?.SketchId != newValue?.SketchId || oldValue?.Label != newValue?.Label)
         {
             SketchLabel = newValue?.Label ?? string.Empty;
+        }
+
+        ShowHandles(oldValue?.SketchId == newValue?.SketchId);
+        ShowSketches();
+    }
+
+    partial void OnDraftChanged(SketchDraft? value)
+    {
+        ShowHandles(isSameSketch: true);
+        ShowSketches();
+    }
+
+    // A handle that stays is only moved, and the one under the finger not even that: a change from
+    // another device does not end a drag.
+    private void ShowHandles(bool isSameSketch)
+    {
+        var points = CanEdit && !IsDrawing && SelectedSketch is { } card ? card.Points : [];
+        if (isSameSketch && points.Count == SketchHandles.Count)
+        {
+            foreach (var (handle, point) in SketchHandles.Zip(points))
+            {
+                if (!ReferenceEquals(handle, _draggedMarker))
+                {
+                    handle.Position = point;
+                }
+            }
+
+            return;
+        }
+
+        // Before its control goes, which would lose the pointer and put back a mark that is no more.
+        if (_draggedMarker is { PointIndex: not null })
+        {
+            _draggedMarker = null;
+        }
+
+        SketchHandles.Clear();
+        for (var i = 0; i < points.Count; i++)
+        {
+            SketchHandles.Add(LagekarteMarker.ForPoint(points[i], i, points.Count));
+        }
+    }
+
+    // Stores the point where its handle was let go; null puts it back.
+    private void MoveSketchPoint(int index, GeoPoint? position)
+    {
+        if (SelectedSketch is not { } card)
+        {
+            return;
+        }
+
+        if (position is not null)
+        {
+            ChangeSelectedSketch(card, new SketchChange(card.SketchId, Points: [.. card.Points.Select((p, i) => i == index ? position : p)]));
+        }
+
+        // Refused or abandoned: the handle goes back to where the card has the point.
+        ShowHandles(isSameSketch: true);
+        ShowSketches();
+    }
+
+    // A joined device gets the change only with the host's answer. The card and the map show already
+    // what was asked for, so that the next change builds on it.
+    private void ChangeSelectedSketch(SketchCard card, SketchChange change)
+    {
+        var answer = Task.CompletedTask;
+        if (Run(() => answer = _session.ChangeMapSketchAsync(card.SketchId, null, change.Points, change.IsPlanned, change.IsReversed, change.HasArrows))
+            && !answer.IsCompleted)
+        {
+            _unansweredChanges.Add(change);
+            RefreshSketches();
+            _ = SettleAsync(change, answer);
+        }
+    }
+
+    // Taken or refused, the Einsatz has the last word from here on. Comparing its values with the
+    // change instead would miss an answer that another device's change has overtaken.
+    private async Task SettleAsync(SketchChange change, Task answer)
+    {
+        await answer;
+        _unansweredChanges.Remove(change);
+        RefreshSketches();
+    }
+
+    // The sketch with what this device changed on it and the host has not answered yet.
+    private MapSketch AsChanged(MapSketch sketch) =>
+        _unansweredChanges.Where(c => c.SketchId == sketch.Id).Aggregate(sketch, (s, change) => change.On(s));
+
+    [RelayCommand]
+    private void TogglePlanned()
+    {
+        if (CanEdit && SelectedSketch is { } card)
+        {
+            ChangeSelectedSketch(card, new SketchChange(card.SketchId, IsPlanned: !card.IsPlanned));
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleArrows()
+    {
+        if (CanEdit && SelectedSketch is { } card)
+        {
+            ChangeSelectedSketch(card, new SketchChange(card.SketchId, HasArrows: !card.HasArrows));
+        }
+    }
+
+    /// <summary>Puts the strokes on the other side of the line, or lets the arrows point the other way.</summary>
+    [RelayCommand]
+    private void ReverseSketch()
+    {
+        if (CanEdit && SelectedSketch is { } card)
+        {
+            ChangeSelectedSketch(card, new SketchChange(card.SketchId, IsReversed: !card.IsReversed));
         }
     }
 
@@ -163,7 +287,7 @@ public sealed partial class LagekarteViewModel
     }
 
     private void SelectSketchAt(GeoPoint point) =>
-        SelectedSketch = SketchLayer.At(_session.Incident.MapSketches, point, Map.Zoom) is { } sketch ? new SketchCard(sketch) : null;
+        SelectedSketch = SketchLayer.At([.. _session.Incident.MapSketches.Select(AsChanged)], point, Map.Zoom) is { } sketch ? new SketchCard(sketch) : null;
 
     /// <summary>Stores the name typed on the open card.</summary>
     [RelayCommand]
@@ -171,7 +295,7 @@ public sealed partial class LagekarteViewModel
     {
         if (CanEdit && SelectedSketch is { } card && SketchLabel.Trim() != (card.Label ?? string.Empty))
         {
-            Run(() => _session.ChangeMapSketch(card.SketchId, label: SketchLabel));
+            Run(() => _session.ChangeMapSketchAsync(card.SketchId, label: SketchLabel));
         }
     }
 
@@ -249,19 +373,32 @@ public sealed partial class LagekarteViewModel
     {
         var sketches = _session.Incident.MapSketches;
         SettleSentSketches(sketches);
-        var shapes = sketches.Select(SketchLayer.Shape).ToList();
+
+        // The open card follows its sketch, and closes when another device took it off.
+        if (SelectedSketch is { } card)
+        {
+            SelectedSketch = sketches.FirstOrDefault(s => s.Id == card.SketchId) is { } sketch ? new SketchCard(AsChanged(sketch)) : null;
+        }
+
+        ShowSketches();
+    }
+
+    // The open one as its card has it, with a point still under the finger where the finger is.
+    private void ShowSketches()
+    {
+        var card = SelectedSketch;
+        var shapes = _session.Incident.MapSketches
+            .Select(s => s.Id == card?.SketchId ? card.Shape(HandledPoints(card)) : SketchLayer.Shape(AsChanged(s)))
+            .ToList();
         if (!shapes.SequenceEqual(_sketchShapes, SketchLayer.SameLook))
         {
             _sketchShapes = shapes;
             OnPropertyChanged(nameof(MapShapes));
         }
-
-        // The open card follows its sketch, and closes when another device took it off.
-        if (SelectedSketch is { } card)
-        {
-            SelectedSketch = sketches.FirstOrDefault(s => s.Id == card.SketchId) is { } sketch ? new SketchCard(sketch) : null;
-        }
     }
+
+    private IReadOnlyList<GeoPoint> HandledPoints(SketchCard card) =>
+        SketchHandles.Count == card.Points.Count ? [.. SketchHandles.Select(h => h.Position)] : card.Points;
 
     /// <summary>A drawing on its way to the host, and the sketches there were before it: none of those is the answer.</summary>
     private sealed record SentSketch(SketchDraft Draft, IReadOnlySet<Guid> Known);

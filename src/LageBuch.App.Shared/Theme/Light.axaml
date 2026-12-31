@@ -93,6 +93,9 @@
 
   <!-- What a taktisches Zeichen is drawn on beside the map: white in both themes, as on paper. -->
   <SolidColorBrush x:Key="SignTileBrush" Color="White" />
+  <!-- The handle on a point of an open line or area: the same in both themes, because the map beneath it is. -->
+  <SolidColorBrush x:Key="MapHandleBrush" Color="White" />
+  <SolidColorBrush x:Key="MapHandleEdgeBrush" Color="Black" />
 
   <!-- AlarmGlowOff is AlarmGlow at zero alpha, for a Rückzugsalarm that has been acknowledged. -->
   <BoxShadows x:Key="AlarmGlow">0 0 22 -2 #66C71E12</BoxShadows>
