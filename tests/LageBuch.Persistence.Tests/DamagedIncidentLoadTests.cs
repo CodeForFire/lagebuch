@@ -193,13 +193,44 @@ public sealed class DamagedIncidentLoadTests : IDisposable
     [InlineData("9999-12-31T23:00:00+00:00")]
     [InlineData("2200-01-01T00:00:00+00:00")]
     [InlineData("1899-12-31T23:59:59+00:00")]
-    [InlineData("")]
-    public void A_date_no_Einsatz_can_have_is_unreadable(string stored)
+    public void A_date_no_Einsatz_can_have_reads_as_unreadable_but_does_not_lock_it(string stored)
     {
         Save();
         Damage("scba_trupps", "start_time", stored);
 
-        Assert.Equal(["Atemschutz"], IncidentRepository.Load(Path_).DamagedAreas);
+        var incident = IncidentRepository.Load(Path_);
+
+        Assert.Contains(incident.ScbaTrupps, t => t.StartTime == UnreadableTime.Value);
+        Assert.Empty(incident.DamagedAreas);
+    }
+
+    // A mistyped timer must not turn a running Einsatz read-only the next time it is opened.
+    [Theory]
+    [InlineData(99_999_999)]
+    [InlineData(int.MaxValue)]
+    public void An_Aufgabe_with_an_absurdly_long_timer_keeps_it_and_does_not_lock_the_Einsatz(int minutes)
+    {
+        var clock = new Clock();
+        var incident = Incident.Start(clock, Op);
+        incident.AddTask(clock, Op, "Nachfordern", null, TaskImportance.Low, TaskUrgency.Low, minutes);
+        IncidentRepository.Save(Path_, incident);
+
+        var loaded = IncidentRepository.Load(Path_);
+
+        Assert.Empty(loaded.DamagedAreas);
+        Assert.Equal(clock.Now.AddMinutes(minutes), Assert.Single(loaded.Tasks).DueAt);
+    }
+
+    // SQLite keeps a BLOB in a TEXT column as it is, so "not text" must not read as "not there".
+    [Theory]
+    [InlineData("closed_at")]
+    [InlineData("lagefuehrung_node_id")]
+    public void A_value_that_is_not_even_text_is_damage(string column)
+    {
+        Save();
+        Tamper($"UPDATE incident_meta SET {column} = x'00ff';");
+
+        Assert.Equal(["Einsatzdaten"], IncidentRepository.Load(Path_).DamagedAreas);
     }
 
     [Theory]
@@ -210,7 +241,7 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         Save();
         Damage("scba_trupps", "start_time", stored);
 
-        Assert.Empty(IncidentRepository.Load(Path_).DamagedAreas);
+        Assert.Contains(IncidentRepository.Load(Path_).ScbaTrupps, t => t.StartTime == DateTimeOffset.Parse(stored, System.Globalization.CultureInfo.InvariantCulture));
     }
 
     [Fact]

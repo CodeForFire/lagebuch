@@ -1225,7 +1225,7 @@ public sealed class IncidentRepository
             meta[6] as string,
             meta[7] as string,
             meta[8] as string,
-            einsatz.NullableDate(meta[9] as string),
+            einsatz.NullableDate(StoredText(meta[9])),
             meta[10] as string,
             checklists,
             journal,
@@ -1252,11 +1252,14 @@ public sealed class IncidentRepository
             mapOverlays,
             gases,
             meta[22] as string,
-            einsatz.Reference(meta[23] as string),
+            einsatz.Reference(StoredText(meta[23])),
             mapSigns,
             mapSketches,
             log.DamagedAreas);
     }
+
+    // SQLite keeps a BLOB in a TEXT column. That is a value nobody can read, not a missing one.
+    private static string? StoredText(object? value) => value is null ? null : value as string ?? string.Empty;
 
     private static DateTimeOffset? ReadableOrNone(DateTimeOffset? time) =>
         time is { } t && Domain.Time.UnreadableTime.IsUnreadable(t) ? null : time;
