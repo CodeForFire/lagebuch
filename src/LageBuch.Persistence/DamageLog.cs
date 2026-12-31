@@ -163,6 +163,12 @@ internal sealed class DamageLog
             }
         }
 
+        /// <summary>
+        /// Counts rows that nothing shows because what they belong to cannot be found, but that every
+        /// save writes back as they are.
+        /// </summary>
+        public void Hidden(int count) => _unplaced += count;
+
         private static bool TryParse(string? stored, out DateTimeOffset time) =>
             DateTimeOffset.TryParse(stored, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out time);
 

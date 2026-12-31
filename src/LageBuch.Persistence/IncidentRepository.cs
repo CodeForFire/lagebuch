@@ -1020,14 +1020,17 @@ public sealed class IncidentRepository
         // "ORDER BY ordinal", but the series' order is the whole point of storing it.
         // A reading whose gas id does not parse is dropped here; one naming a gas the list lacks is
         // dropped by Incident.Rehydrate, which applies the same rule to a sync snapshot.
-        var readingsByDwelling = ReadAll(
+        var readings = ReadAll(
             cn,
             "SELECT dwelling_id, measured_at, gas_id, measured_value, recorded_by FROM co_readings ORDER BY dwelling_id, ordinal;",
             r => (DwellingId: gasmessung.Key(Str(r, 0)),
+                  NamesGas: !r.IsDBNull(2),
                   GasId: gasmessung.Reference(Str(r, 2)),
                   MeasuredAt: gasmessung.Date(Str(r, 1)),
                   Value: GasDefinitionJson.FromText(Str(r, 3)),
-                  RecordedBy: r.GetString(4)))
+                  RecordedBy: r.GetString(4)));
+        gasmessung.Unplaced(readings.Count(x => !x.NamesGas));
+        var readingsByDwelling = readings
             .Where(x => x.GasId is not null)
             .GroupBy(x => x.DwellingId)
             .ToDictionary(
@@ -1063,12 +1066,14 @@ public sealed class IncidentRepository
                     Str(r, 4),
                     (Domain.CoMeasurement.DwellingStatus)r.GetInt32(5),
                     Domain.CoMeasurement.KeyAvailabilityEncoding.FromNullableBool(r.IsDBNull(6) ? null : r.GetInt32(6) == 1),
-                    GasValues(r.GetString(7)),
+                    GasValues(r.GetString(7), gasmessung),
                     readingsByDwelling.TryGetValue(id, out var rs) ? rs : null,
                     Str(r, 8));
             });
 
         gasmessung.Unplaced(CountWithout(readingsByDwelling, dwellings.Select(d => d.Id)));
+        var buildingIds = buildings.Select(b => b.Id).ToHashSet();
+        gasmessung.Hidden(dwellings.Count(d => !buildingIds.Contains(d.BuildingId)));
 
         var aufgaben = log.In("Aufgaben");
         var tasks = ReadAll(
@@ -1235,7 +1240,7 @@ public sealed class IncidentRepository
             meta[6] as string,
             meta[7] as string,
             meta[8] as string,
-            einsatz.NullableDate(meta[9] as string),
+            einsatz.NullableDate(StoredText(meta[9])),
             meta[10] as string,
             checklists,
             journal,
@@ -1262,9 +1267,14 @@ public sealed class IncidentRepository
             mapOverlays.OfType<Domain.Map.MapOverlay>(),
             gases,
             meta[22] as string,
-            einsatz.Reference(meta[23] as string),
+            einsatz.Reference(StoredText(meta[23])),
             mapSigns.OfType<Domain.Map.MapSign>(),
             mapSketches.OfType<Domain.Map.MapSketch>());
+
+        // Rehydrate drops what was measured of a gas the list lacks, which is all of it once that
+        // gas's own id was unreadable.
+        var gasIds = incident.Gases.Select(g => g.Id).ToHashSet();
+        gasmessung.Unplaced(dwellings.Sum(d => MeasuredWithoutGas(d, gasIds)));
         return new LoadedIncident(incident, log.ToDamage());
     }
 
@@ -1321,6 +1331,17 @@ public sealed class IncidentRepository
         return childrenByParent.Where(g => !known.Contains(g.Key)).Sum(g => g.Value.Count);
     }
 
+    // A current value is the last reading of its gas, so it counts only where there is no reading.
+    private static int MeasuredWithoutGas(Domain.CoMeasurement.Dwelling dwelling, HashSet<Guid> gasIds)
+    {
+        var readings = dwelling.Readings.Where(r => !gasIds.Contains(r.GasId)).ToList();
+        return readings.Count
+            + dwelling.Values.Keys.Count(id => !gasIds.Contains(id) && !readings.Exists(r => r.GasId == id));
+    }
+
+    // SQLite keeps a BLOB in a TEXT column. That is a value nobody can read, not a missing one.
+    private static string? StoredText(object? value) => value is null ? null : value as string ?? string.Empty;
+
     private static DateTimeOffset? ReadableOrNone(DateTimeOffset? time) =>
         time is { } t && Domain.Time.UnreadableTime.IsUnreadable(t) ? null : time;
 
@@ -1341,13 +1362,13 @@ public sealed class IncidentRepository
 
     // co_dwellings.gas_values (#410): gas id -> invariant decimal text. An entry whose key or value
     // does not parse is dropped rather than failing the whole file.
-    private static Dictionary<Guid, decimal> GasValues(string json)
+    private static Dictionary<Guid, decimal> GasValues(string json, DamageLog.Area gasmessung)
     {
         var raw = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string?>>(json) ?? [];
         var values = new Dictionary<Guid, decimal>();
         foreach (var (key, text) in raw)
         {
-            if (Guid.TryParse(key, out var gasId) && GasDefinitionJson.FromText(text) is { } value)
+            if (gasmessung.Reference(key) is { } gasId && GasDefinitionJson.FromText(text) is { } value)
             {
                 values[gasId] = value;
             }

@@ -77,6 +77,37 @@ public class DamageBannerTests
         }
     }
 
+    // Every area damaged at once: the text scrolls, so the button and the module stay in reach.
+    [AvaloniaTheory]
+    [InlineData(412, 915, 2.0)]
+    [InlineData(915, 412, 1.0)]
+    public void However_much_is_damaged_the_button_and_the_module_stay_on_screen(double width, double height, double scale)
+    {
+        string[] areas =
+        [
+            "Einsatzdaten", "Checkliste", "ETB", "Funktionen", "Kräfte", "Atemschutz", "Protokoll", "Erinnerungen", "Dateien",
+            "Gasmessung", "Aufgaben", "Beteiligte", "Lagemeldungen", "Ausgabe", "Führung", "Lagekarte",
+        ];
+        TypeScale.Apply(Application.Current!, scale);
+        try
+        {
+            using var vm = Open(new LoadDamage([.. areas.Select(a => $"{a}: 12 Zeiten unlesbar, 3 Einträge nicht zuzuordnen")], LosesOriginal: true));
+            var window = Show(vm, width, height, scale > 1.1 ? ["touch", "large-text"] : ["touch"]);
+            Capture(window, $"damage-all-{width}.png");
+
+            var button = Button(window);
+            var bottom = button.TranslatePoint(new Point(0, button.Bounds.Height), window)!.Value.Y;
+            var header = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "StatusHeader");
+            Assert.True(bottom <= header.Bounds.Height, $"Der Knopf endet bei {bottom}.");
+            Assert.True(header.Bounds.Height <= height * 0.7, $"Der Kopf ist {header.Bounds.Height} hoch.");
+            window.Close();
+        }
+        finally
+        {
+            TypeScale.Apply(Application.Current!, 1.0);
+        }
+    }
+
     private static IncidentWorkspaceViewModel Open(LoadDamage damage)
     {
         var clock = new FixedClock();

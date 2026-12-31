@@ -74,10 +74,10 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         ("incident_files", "id", "Dateien: 1 Dateiinhalt nicht zuzuordnen"),
         ("incident_tasks", "id", "Aufgaben: 1 Kennung unlesbar"),
         ("incident_tasks", "source_entry_id", "Aufgaben: 1 Kennung unlesbar"),
-        ("co_buildings", "id", "Gasmessung: 1 Kennung unlesbar"),
-        ("co_gases", "id", "Gasmessung: 1 Kennung unlesbar"),
+        ("co_buildings", "id", "Gasmessung: 1 Kennung unlesbar, 2 Einträge nicht zuzuordnen"),
+        ("co_gases", "id", "Gasmessung: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"),
         ("co_dwellings", "id", "Gasmessung: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"),
-        ("co_dwellings", "building_id", "Gasmessung: 1 Kennung unlesbar"),
+        ("co_dwellings", "building_id", "Gasmessung: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"),
         ("co_readings", "dwelling_id", "Gasmessung: 1 Eintrag nicht zuzuordnen"),
         ("co_readings", "gas_id", "Gasmessung: 1 Kennung unlesbar"),
         ("involved_parties", "id", "Beteiligte: 1 Kennung unlesbar"),
@@ -139,9 +139,59 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         Assert.Equal([says], loaded.Damage.Lines);
         Assert.True(loaded.Damage.LosesOriginal);
 
-        // What was loaded can be written and read again, now without damaged ids.
+        // What was loaded can be written and read again, now without damaged ids. Only a Wohnung
+        // whose Haus is lost stays in the file, so it is still reported, but nothing more is lost.
         IncidentRepository.Save(Path_, loaded.Incident);
-        Assert.Equal(LoadDamage.None, IncidentRepository.LoadWithDamage(Path_).Damage);
+        var again = IncidentRepository.LoadWithDamage(Path_).Damage;
+        Assert.False(again.LosesOriginal);
+        Assert.Equal((table, column) is ("co_buildings", "id") or ("co_dwellings", "building_id"), !again.IsNone);
+    }
+
+    // SQLite keeps a BLOB in a TEXT column as it is, so "not text" must not read as "not there".
+    [Theory]
+    [InlineData("closed_at", "Einsatzdaten: 1 Zeit unlesbar")]
+    [InlineData("lagefuehrung_node_id", "Einsatzdaten: 1 Kennung unlesbar")]
+    public void A_value_that_is_not_even_text_is_reported(string column, string says)
+    {
+        Save();
+        Tamper($"UPDATE incident_meta SET {column} = x'00ff';");
+
+        var damage = IncidentRepository.LoadWithDamage(Path_).Damage;
+
+        Assert.Equal([says], damage.Lines);
+        Assert.True(damage.LosesOriginal);
+    }
+
+    [Fact]
+    public void A_current_value_whose_gas_id_is_unreadable_is_reported()
+    {
+        Save();
+        Tamper("""UPDATE co_dwellings SET gas_values = '{"kein-guid":"30"}' WHERE id IN (SELECT dwelling_id FROM co_readings);""");
+
+        var damage = IncidentRepository.LoadWithDamage(Path_).Damage;
+
+        Assert.Equal(["Gasmessung: 1 Kennung unlesbar"], damage.Lines);
+        Assert.True(damage.LosesOriginal);
+    }
+
+    [Fact]
+    public void A_current_value_without_a_reading_is_counted_when_its_gas_is_lost()
+    {
+        Save();
+        Tamper("DELETE FROM co_readings; UPDATE co_gases SET id = 'kein-guid';");
+
+        Assert.Equal(
+            ["Gasmessung: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"],
+            IncidentRepository.LoadWithDamage(Path_).Damage.Lines);
+    }
+
+    [Fact]
+    public void A_reading_without_any_gas_is_reported()
+    {
+        Save();
+        Tamper("UPDATE co_readings SET gas_id = NULL;");
+
+        Assert.Equal(["Gasmessung: 1 Eintrag nicht zuzuordnen"], IncidentRepository.LoadWithDamage(Path_).Damage.Lines);
     }
 
     [Fact]

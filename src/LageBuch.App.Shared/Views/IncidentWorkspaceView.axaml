@@ -115,6 +115,12 @@
         <Setter Property="MaxWidth" Value="240" />
       </Style>
       <!-- The damage notice is a long text: at a large font on a phone its button goes below it. -->
+      <Style Selector="ScrollViewer#DamageNoticeScroll">
+        <Setter Property="MaxHeight" Value="160" />
+      </Style>
+      <Style Selector=":is(Control).large-text:not(.wide-window) Panel#WorkspaceRoot.narrow ScrollViewer#DamageNoticeScroll">
+        <Setter Property="MaxHeight" Value="300" />
+      </Style>
       <Style Selector="StackPanel#DamageActions">
         <Setter Property="Grid.Column" Value="2" />
       </Style>
@@ -489,9 +495,13 @@
                   <TextBlock Classes="meldung-label" Text="DATEI BESCHÄDIGT" />
                 </StackPanel>
               </Border>
-              <TextBlock Grid.Column="1" x:Name="DamageNoticeText" Classes="meldung-text"
-                         Margin="14,10" TextWrapping="Wrap" TextTrimming="None"
-                         Text="{Binding DamageNotice}" />
+              <!-- Every area can be damaged at once: the text scrolls rather than push the button
+                   and the module off a phone. -->
+              <ScrollViewer Grid.Column="1" x:Name="DamageNoticeScroll">
+                <TextBlock x:Name="DamageNoticeText" Classes="meldung-text"
+                           Margin="14,10" TextWrapping="Wrap" TextTrimming="None"
+                           Text="{Binding DamageNotice}" />
+              </ScrollViewer>
               <StackPanel x:Name="DamageActions" Classes="meldung-actions">
                 <Button x:Name="DismissDamageNoticeButton" Content="VERSTANDEN"
                         Command="{Binding DismissDamageNoticeCommand}" />
