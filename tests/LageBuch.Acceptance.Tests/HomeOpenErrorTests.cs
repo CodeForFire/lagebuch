@@ -11,7 +11,6 @@ using LageBuch.App.Shared.Views;
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
-using LageBuch.Persistence;
 using LageBuch.Persistence.MasterData;
 
 namespace LageBuch.Acceptance.Tests;
@@ -60,9 +59,7 @@ public class HomeOpenErrorTests
 
         public Task FlushAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-        public Task<string> KeepDamagedCopyAsync(string path) => throw new NotSupportedException();
-
-        public LoadedIncident Load(string path) =>
+        public Incident Load(string path) =>
             throw new LageBuch.Persistence.Sqlite.UnsupportedSchemaVersionException(6, 5);
 
         public IncidentState? TryReadState(string path) => null;

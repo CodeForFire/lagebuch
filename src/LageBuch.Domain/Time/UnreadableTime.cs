@@ -5,8 +5,7 @@ namespace LageBuch.Domain.Time;
 /// kept, and <see cref="Formatting"/> prints the marker as <see cref="Label"/>.
 /// <para>
 /// A reserved value rather than null, because null already says something else: a Trupp without an
-/// <c>ExitTime</c> is still inside, an Aufgabe without a <c>CompletedAt</c> is open. As an ordinary
-/// timestamp it also survives saving and syncing without a change to the schema or the protocol.
+/// <c>ExitTime</c> is still inside, an Aufgabe without a <c>CompletedAt</c> is open.
 /// </para>
 /// </summary>
 public static class UnreadableTime

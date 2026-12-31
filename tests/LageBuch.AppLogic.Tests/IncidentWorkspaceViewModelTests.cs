@@ -4,7 +4,6 @@ using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
 using LageBuch.Domain.Atemschutz;
 using LageBuch.Domain.ValueObjects;
-using LageBuch.Persistence;
 using LageBuch.Persistence.MasterData;
 
 namespace LageBuch.AppLogic.Tests;
@@ -860,7 +859,7 @@ public class IncidentWorkspaceViewModelTests
         vm.IncidentNumberInput = "B 4242";
 
         Assert.Equal(before, store.SaveCount);
-        Assert.Null(store.Load("/x.lagebuch").Incident.IncidentNumber);
+        Assert.Null(store.Load("/x.lagebuch").IncidentNumber);
     }
 
     [Fact]
@@ -1063,7 +1062,7 @@ public class IncidentWorkspaceViewModelTests
         Assert.Equal("Hauptstr. 12, FFB", vm.AddressDisplay);
         Assert.True(vm.ShowAddressLine);
         Assert.NotNull(vm.LastSavedAt);
-        Assert.Equal("B 1.2 260715 123", store.Load("/x.lagebuch").Incident.IncidentNumber!.Value);
+        Assert.Equal("B 1.2 260715 123", store.Load("/x.lagebuch").IncidentNumber!.Value);
     }
 
     [Fact]
@@ -1078,7 +1077,7 @@ public class IncidentWorkspaceViewModelTests
 
         Assert.Null(vm.PendingIncidentDataDialog);
         Assert.Equal("B3P", vm.HeroText);
-        Assert.Equal("B3P", store.Load("/x.lagebuch").Incident.Keyword);
+        Assert.Equal("B3P", store.Load("/x.lagebuch").Keyword);
     }
 
     [Fact]
@@ -1864,7 +1863,7 @@ public class IncidentWorkspaceViewModelTests
         Assert.Equal("Schmidt (FFB 12/2)", vm.OperatorDisplay);
         Assert.Contains(nameof(IncidentWorkspaceViewModel.OperatorDisplay), changes);
         var entry = Assert.Single(
-            store.Load("/x.lagebuch").Incident.Journal,
+            store.Load("/x.lagebuch").Journal,
             e => e.Text == "Lagebuchführerwechsel: Müller → Schmidt (FFB 12/2)");
         Assert.Equal("Schmidt (FFB 12/2)", entry.EnteredBy);
     }
@@ -1873,14 +1872,14 @@ public class IncidentWorkspaceViewModelTests
     public void Cancelling_the_handover_keeps_the_operator()
     {
         var vm = NewWorkspace(out var store, out _);
-        var entries = store.Load("/x.lagebuch").Incident.Journal.Count;
+        var entries = store.Load("/x.lagebuch").Journal.Count;
 
         vm.ChangeOperatorCommand.Execute(null);
         vm.CancelPendingPrompt();
 
         Assert.Null(vm.PendingPrompt);
         Assert.Equal("Müller", vm.OperatorDisplay);
-        Assert.Equal(entries, store.Load("/x.lagebuch").Incident.Journal.Count);
+        Assert.Equal(entries, store.Load("/x.lagebuch").Journal.Count);
     }
 
     [Fact]
@@ -2757,9 +2756,7 @@ internal sealed class OrderRecordingStore : IIncidentStore
 
     public void CompleteFlush() => _flushGate.TrySetResult();
 
-    public Task<string> KeepDamagedCopyAsync(string path) => throw new NotSupportedException();
-
-    public LoadedIncident Load(string path) => throw new NotSupportedException();
+    public Incident Load(string path) => throw new NotSupportedException();
 
     public IncidentState? TryReadState(string path) => null;
 

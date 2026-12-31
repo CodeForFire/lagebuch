@@ -1,7 +1,6 @@
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
-using LageBuch.Persistence;
 using LageBuch.Persistence.MasterData;
 
 namespace LageBuch.AppLogic.Tests;
@@ -136,7 +135,7 @@ public class HomeViewModelTests
         Assert.Equal("20260622-0900.lagebuch", dialogs.LastSuggestedName);
         Assert.NotNull(opened);
         Assert.Equal("Unbenannter Einsatz", opened!.HeroText);
-        Assert.Null(store.Load("/x.lagebuch").Incident.Keyword);
+        Assert.Null(store.Load("/x.lagebuch").Keyword);
     }
 
     [Fact]
@@ -838,9 +837,7 @@ internal sealed class StateProbeStore : IIncidentStore
 
     public Task FlushAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public Task<string> KeepDamagedCopyAsync(string path) => throw new NotSupportedException();
-
-    public LoadedIncident Load(string path) => throw new InvalidOperationException("Nicht geladen.");
+    public Incident Load(string path) => throw new InvalidOperationException("Nicht geladen.");
 
     public IncidentState? TryReadState(string path)
     {
@@ -891,9 +888,7 @@ internal sealed class ThrowingStore : IIncidentStore
 
     public Task FlushAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public Task<string> KeepDamagedCopyAsync(string path) => throw new NotSupportedException();
-
-    public LoadedIncident Load(string path) => throw new InvalidOperationException(_message);
+    public Incident Load(string path) => throw new InvalidOperationException(_message);
 
     public IncidentState? TryReadState(string path) => null;
 
@@ -931,10 +926,8 @@ internal sealed class SelectivelyThrowingStore : IIncidentStore
 
     public Task FlushAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public Task<string> KeepDamagedCopyAsync(string path) => throw new NotSupportedException();
-
-    public LoadedIncident Load(string path) =>
-        _saved.TryGetValue(path, out var i) ? new(i, LoadDamage.None) : throw new InvalidOperationException("Datei kaputt.");
+    public Incident Load(string path) =>
+        _saved.TryGetValue(path, out var i) ? i : throw new InvalidOperationException("Datei kaputt.");
 
     public IncidentState? TryReadState(string path) => _saved.TryGetValue(path, out var i) ? i.State : null;
 
@@ -976,12 +969,10 @@ internal sealed class CountingStore : IIncidentStore
 
     public Task FlushAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public Task<string> KeepDamagedCopyAsync(string path) => throw new NotSupportedException();
-
-    public LoadedIncident Load(string path)
+    public Incident Load(string path)
     {
         LoadCount++;
-        return new(_saved[path], LoadDamage.None);
+        return _saved[path];
     }
 
     // A passive peek, not a load — must not count against the load-once guard.

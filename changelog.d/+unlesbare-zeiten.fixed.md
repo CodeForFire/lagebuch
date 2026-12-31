@@ -1,1 +1,1 @@
-An Einsatzdatei with an unreadable date or id opens again: such a time reads "Zeit unlesbar", such an id is replaced or its link cleared, a banner counts these along with every record that lost its place, and the damaged file is copied before editing continues (#1106).
+An Einsatzdatei with an unreadable date or id opens again, read-only and unchanged: a banner names the damaged areas, and a time that cannot be read is shown as "Zeit unlesbar" (#1106).

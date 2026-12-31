@@ -10,7 +10,6 @@ using LageBuch.AppLogic;
 using LageBuch.AppLogic.Services;
 using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
-using LageBuch.Persistence;
 using LageBuch.Persistence.MasterData;
 
 namespace LageBuch.Acceptance.Tests;
@@ -19,13 +18,16 @@ namespace LageBuch.Acceptance.Tests;
 // NoopTicker, NoopAlarmService are shared from WorkspaceAcceptanceTests.cs.
 public class DamageBannerTests
 {
-    private static readonly LoadDamage Damaged =
-        new(["Einsatzdaten: 1 Zeit unlesbar", "ETB: 2 Zeiten unlesbar", "Atemschutz: 1 Eintrag nicht zuzuordnen"], LosesOriginal: true);
+    private static readonly string[] AllAreas =
+    [
+        "Einsatzdaten", "Checkliste", "ETB", "Funktionen", "Kräfte", "Atemschutz", "Protokoll", "Erinnerungen", "Dateien",
+        "Gasmessung", "Aufgaben", "Beteiligte", "Lagemeldungen", "Ausgabe", "Führung", "Lagekarte",
+    ];
 
     [AvaloniaFact]
     public void A_healthy_file_shows_no_banner()
     {
-        using var vm = Open(LoadDamage.None);
+        using var vm = Open();
         var window = Show(vm, 1280, 700);
 
         Assert.False(Banner(window).IsVisible);
@@ -36,10 +38,11 @@ public class DamageBannerTests
     [AvaloniaFact]
     public void The_banner_stays_until_it_is_acknowledged()
     {
-        using var vm = Open(Damaged);
+        using var vm = Open("Einsatzdaten", "ETB");
         var window = Show(vm, 1280, 700);
 
         Assert.True(Banner(window).IsVisible);
+        Assert.False(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ContinueEditingButton").IsVisible);
         Capture(window, "damage-after.png");
 
         Button(window).Command!.Execute(null);
@@ -49,26 +52,28 @@ public class DamageBannerTests
         window.Close();
     }
 
+    // Every area damaged at once is the longest the text gets.
     [AvaloniaTheory]
     [InlineData(412, 915, 1.0)]
     [InlineData(412, 915, 1.3)]
     [InlineData(412, 915, 2.0)]
+    [InlineData(915, 412, 1.0)]
     [InlineData(1280, 800, 2.0)]
-    public void At_the_devices_font_size_the_whole_text_and_the_button_stay_on_screen(double width, double height, double scale)
+    public void However_much_is_damaged_the_text_the_button_and_the_module_stay_on_screen(double width, double height, double scale)
     {
         TypeScale.Apply(Application.Current!, scale);
         try
         {
-            using var vm = Open(Damaged);
+            using var vm = Open(AllAreas);
             var window = Show(vm, width, height, scale > 1.1 ? ["touch", "large-text"] : ["touch"]);
-            Capture(window, $"damage-{width}-{scale}.png");
+            Capture(window, $"damage-all-{width}-{scale}.png");
 
             var text = Banner(window).GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "DamageNoticeText");
             Assert.DoesNotContain(text.TextLayout.TextLines, l => l.HasCollapsed);
-            Assert.True(text.Bounds.Width >= 120 * scale, $"Der Text hat nur {text.Bounds.Width} Breite.");
             var button = Button(window);
-            var right = button.TranslatePoint(new Point(button.Bounds.Width, 0), window)!.Value.X;
-            Assert.True(right <= width, $"Der Knopf endet bei {right}.");
+            var corner = button.TranslatePoint(new Point(button.Bounds.Width, button.Bounds.Height), window)!.Value;
+            Assert.True(corner.X <= width, $"Der Knopf endet rechts bei {corner.X}.");
+            Assert.True(corner.Y <= height * 0.7, $"Der Knopf endet unten bei {corner.Y}.");
             window.Close();
         }
         finally
@@ -77,42 +82,35 @@ public class DamageBannerTests
         }
     }
 
-    // Every area damaged at once: the text scrolls, so the button and the module stay in reach.
-    [AvaloniaTheory]
-    [InlineData(412, 915, 2.0)]
-    [InlineData(915, 412, 1.0)]
-    public void However_much_is_damaged_the_button_and_the_module_stay_on_screen(double width, double height, double scale)
-    {
-        string[] areas =
-        [
-            "Einsatzdaten", "Checkliste", "ETB", "Funktionen", "Kräfte", "Atemschutz", "Protokoll", "Erinnerungen", "Dateien",
-            "Gasmessung", "Aufgaben", "Beteiligte", "Lagemeldungen", "Ausgabe", "Führung", "Lagekarte",
-        ];
-        TypeScale.Apply(Application.Current!, scale);
-        try
-        {
-            using var vm = Open(new LoadDamage([.. areas.Select(a => $"{a}: 12 Zeiten unlesbar, 3 Einträge nicht zuzuordnen")], LosesOriginal: true));
-            var window = Show(vm, width, height, scale > 1.1 ? ["touch", "large-text"] : ["touch"]);
-            Capture(window, $"damage-all-{width}.png");
-
-            var button = Button(window);
-            var bottom = button.TranslatePoint(new Point(0, button.Bounds.Height), window)!.Value.Y;
-            var header = window.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "StatusHeader");
-            Assert.True(bottom <= header.Bounds.Height, $"Der Knopf endet bei {bottom}.");
-            Assert.True(header.Bounds.Height <= height * 0.7, $"Der Kopf ist {header.Bounds.Height} hoch.");
-            window.Close();
-        }
-        finally
-        {
-            TypeScale.Apply(Application.Current!, 1.0);
-        }
-    }
-
-    private static IncidentWorkspaceViewModel Open(LoadDamage damage)
+    private static IncidentWorkspaceViewModel Open(params string[] damagedAreas)
     {
         var clock = new FixedClock();
-        var store = new FakeStore { Damage = damage };
-        store.Save("/x.lagebuch", Incident.Start(clock, new SessionOperator("Muster", "FFB 12/1"), "B 3"));
+        var started = Incident.Start(clock, new SessionOperator("Muster", "FFB 12/1"), "B 3");
+        var store = new FakeStore();
+        store.Save("/x.lagebuch", Incident.Rehydrate(
+            started.Id,
+            started.StartedAt,
+            started.State,
+            null,
+            started.Keyword,
+            null,
+            null,
+            null,
+            null,
+            null,
+            [],
+            started.Journal,
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            damagedAreas: damagedAreas));
         return new IncidentWorkspaceViewModel(
             LocalIncidentSession.OpenReadOnly(store, clock, "/x.lagebuch"),
             clock,

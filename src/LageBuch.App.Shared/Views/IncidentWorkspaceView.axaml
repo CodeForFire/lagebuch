@@ -114,22 +114,6 @@
         <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}" />
         <Setter Property="MaxWidth" Value="240" />
       </Style>
-      <!-- The damage notice is a long text: at a large font on a phone its button goes below it. -->
-      <Style Selector="ScrollViewer#DamageNoticeScroll">
-        <Setter Property="MaxHeight" Value="160" />
-      </Style>
-      <Style Selector=":is(Control).large-text:not(.wide-window) Panel#WorkspaceRoot.narrow ScrollViewer#DamageNoticeScroll">
-        <Setter Property="MaxHeight" Value="300" />
-      </Style>
-      <Style Selector="StackPanel#DamageActions">
-        <Setter Property="Grid.Column" Value="2" />
-      </Style>
-      <Style Selector=":is(Control).large-text:not(.wide-window) Panel#WorkspaceRoot.narrow StackPanel#DamageActions">
-        <Setter Property="Grid.Column" Value="1" />
-        <Setter Property="Grid.Row" Value="1" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="Margin" Value="14,0,6,10" />
-      </Style>
       <!-- Large text gives the Stichwort a line of its own on a phone, and a tablet has the room. -->
       <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow TextBlock#EinsatznummerValue">
         <Setter Property="MaxWidth" Value="380" />
@@ -479,36 +463,6 @@
             </Grid>
           </Border>
 
-          <!-- Damaged Einsatzdatei (#1106): it opened, but something in it did not read. Says how
-               much and where, and what becomes of the original. Stays until acknowledged. -->
-          <Border x:Name="DamageBanner" Classes="meldung due"
-                  IsVisible="{Binding DamageNotice, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <Grid RowDefinitions="Auto,Auto">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="MeldungTile" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <Border Grid.Column="0" Grid.RowSpan="2" Classes="meldung-tile">
-                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <PathIcon Classes="meldung-icon" Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-                  <TextBlock Classes="meldung-label" Text="DATEI BESCHÄDIGT" />
-                </StackPanel>
-              </Border>
-              <!-- Every area can be damaged at once: the text scrolls rather than push the button
-                   and the module off a phone. -->
-              <ScrollViewer Grid.Column="1" x:Name="DamageNoticeScroll">
-                <TextBlock x:Name="DamageNoticeText" Classes="meldung-text"
-                           Margin="14,10" TextWrapping="Wrap" TextTrimming="None"
-                           Text="{Binding DamageNotice}" />
-              </ScrollViewer>
-              <StackPanel x:Name="DamageActions" Classes="meldung-actions">
-                <Button x:Name="DismissDamageNoticeButton" Content="VERSTANDEN"
-                        Command="{Binding DismissDamageNoticeCommand}" />
-              </StackPanel>
-            </Grid>
-          </Border>
-
           <!-- Rejected change (#295): the host turned an input down — a domain guard, a closed
                Einsatz, an id it does not know — and its own reason is shown. Before this the
                Lagebuchführer was told nothing at all. Stays until acknowledged, deliberately not
@@ -534,6 +488,31 @@
               <StackPanel Grid.Column="2" Classes="meldung-actions">
                 <Button x:Name="DismissCommandRejectedButton" Content="VERSTANDEN"
                         Command="{Binding DismissCommandRejectedCommand}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- Damaged Einsatzdatei (#1106): it opened, but something in it did not read. The text can
+               be long, so the button sits below it and never takes its width on a phone. -->
+          <Border x:Name="DamageBanner" Classes="meldung due"
+                  IsVisible="{Binding DamageNotice, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="MeldungTile" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Border Grid.Column="0" Classes="meldung-tile">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <PathIcon Classes="meldung-icon" Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
+                  <TextBlock Classes="meldung-label" Text="DATEI BESCHÄDIGT" />
+                </StackPanel>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="0,10" Spacing="8">
+                <TextBlock x:Name="DamageNoticeText" Classes="meldung-text"
+                           TextWrapping="Wrap" TextTrimming="None"
+                           Text="{Binding DamageNotice}" />
+                <Button x:Name="DismissDamageNoticeButton" Content="VERSTANDEN" HorizontalAlignment="Left" Margin="14,0"
+                        Command="{Binding DismissDamageNoticeCommand}" />
               </StackPanel>
             </Grid>
           </Border>

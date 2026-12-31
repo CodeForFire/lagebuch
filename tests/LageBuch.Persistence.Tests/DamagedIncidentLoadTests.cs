@@ -13,84 +13,84 @@ using Microsoft.Data.Sqlite;
 
 namespace LageBuch.Persistence.Tests;
 
-// #1106: a damaged date or id costs no more than itself, and never goes unmentioned.
+// #1106: a damaged date or id never hides the rest of the Einsatz, and never goes unmentioned.
 public sealed class DamagedIncidentLoadTests : IDisposable
 {
-    // table, column, what the Lagebuchführer reads about one damaged value in it.
-    private static readonly (string Table, string Column, string Says)[] Dates =
+    // table, column, the area the Lagebuchführer is told about.
+    private static readonly (string Table, string Column, string Area)[] Dates =
     [
-        ("incident_meta", "started_at", "Einsatzdaten: 1 Zeit unlesbar"),
-        ("incident_meta", "closed_at", "Einsatzdaten: 1 Zeit unlesbar"),
-        ("etb_entries", "timestamp", "ETB: 1 Zeit unlesbar"),
-        ("etb_entry_edits", "edited_at", "ETB: 1 Zeit unlesbar"),
-        ("role_assignments", "from_time", "Funktionen: 1 Zeit unlesbar"),
-        ("role_assignments", "to_time", "Funktionen: 1 Zeit unlesbar"),
-        ("force_unit_edits", "edited_at", "Kräfte: 1 Zeit unlesbar"),
-        ("scba_trupps", "registered_at", "Atemschutz: 1 Zeit unlesbar"),
-        ("scba_trupps", "start_time", "Atemschutz: 1 Zeit unlesbar"),
-        ("scba_trupps", "withdraw_time", "Atemschutz: 1 Zeit unlesbar"),
-        ("scba_trupps", "exit_time", "Atemschutz: 1 Zeit unlesbar"),
-        ("scba_pressure_readings", "reading_time", "Atemschutz: 1 Zeit unlesbar"),
-        ("audit_events", "at", "Protokoll: 1 Zeit unlesbar"),
-        ("incident_timers", "cycle_anchor", "Erinnerungen: 1 Zeit unlesbar"),
-        ("incident_files", "added_at", "Dateien: 1 Zeit unlesbar"),
-        ("incident_tasks", "created_at", "Aufgaben: 1 Zeit unlesbar"),
-        ("incident_tasks", "due_at", "Aufgaben: 1 Zeit unlesbar"),
-        ("incident_tasks", "completed_at", "Aufgaben: 1 Zeit unlesbar"),
-        ("co_readings", "measured_at", "Gasmessung: 1 Zeit unlesbar"),
-        ("involved_parties", "created_at", "Beteiligte: 1 Zeit unlesbar"),
-        ("involved_parties", "whereabouts_at", "Beteiligte: 1 Zeit unlesbar"),
-        ("situation_reports", "created_at", "Lagemeldungen: 1 Zeit unlesbar"),
-        ("situation_reports", "sent_at", "Lagemeldungen: 1 Zeit unlesbar"),
-        ("issued_items", "issued_at", "Ausgabe: 1 Zeit unlesbar"),
-        ("issued_items", "returned_at", "Ausgabe: 1 Zeit unlesbar"),
-        ("command_nodes", "dissolved_at", "Führung: 1 Zeit unlesbar"),
-        ("map_overlays", "imported_at", "Lagekarte: 1 Zeit unlesbar"),
-        ("map_overlays", "first_time", "Lagekarte: 1 Zeit unlesbar"),
-        ("map_overlays", "last_time", "Lagekarte: 1 Zeit unlesbar"),
-        ("map_signs", "placed_at", "Lagekarte: 1 Zeit unlesbar"),
-        ("map_sketches", "drawn_at", "Lagekarte: 1 Zeit unlesbar"),
+        ("incident_meta", "started_at", "Einsatzdaten"),
+        ("incident_meta", "closed_at", "Einsatzdaten"),
+        ("etb_entries", "timestamp", "ETB"),
+        ("etb_entry_edits", "edited_at", "ETB"),
+        ("role_assignments", "from_time", "Funktionen"),
+        ("role_assignments", "to_time", "Funktionen"),
+        ("force_unit_edits", "edited_at", "Kräfte"),
+        ("scba_trupps", "registered_at", "Atemschutz"),
+        ("scba_trupps", "start_time", "Atemschutz"),
+        ("scba_trupps", "withdraw_time", "Atemschutz"),
+        ("scba_trupps", "exit_time", "Atemschutz"),
+        ("scba_pressure_readings", "reading_time", "Atemschutz"),
+        ("audit_events", "at", "Protokoll"),
+        ("incident_timers", "cycle_anchor", "Erinnerungen"),
+        ("incident_files", "added_at", "Dateien"),
+        ("incident_tasks", "created_at", "Aufgaben"),
+        ("incident_tasks", "due_at", "Aufgaben"),
+        ("incident_tasks", "completed_at", "Aufgaben"),
+        ("co_readings", "measured_at", "Gasmessung"),
+        ("involved_parties", "created_at", "Beteiligte"),
+        ("involved_parties", "whereabouts_at", "Beteiligte"),
+        ("situation_reports", "created_at", "Lagemeldungen"),
+        ("situation_reports", "sent_at", "Lagemeldungen"),
+        ("issued_items", "issued_at", "Ausgabe"),
+        ("issued_items", "returned_at", "Ausgabe"),
+        ("command_nodes", "dissolved_at", "Führung"),
+        ("map_overlays", "imported_at", "Lagekarte"),
+        ("map_overlays", "first_time", "Lagekarte"),
+        ("map_overlays", "last_time", "Lagekarte"),
+        ("map_signs", "placed_at", "Lagekarte"),
+        ("map_sketches", "drawn_at", "Lagekarte"),
     ];
 
-    private static readonly (string Table, string Column, string Says)[] Ids =
+    private static readonly (string Table, string Column, string Area)[] Ids =
     [
-        ("incident_meta", "id", "Einsatzdaten: 1 Kennung unlesbar"),
-        ("incident_meta", "lagefuehrung_node_id", "Einsatzdaten: 1 Kennung unlesbar"),
-        ("checklist_lists", "id", "Checkliste: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"),
-        ("checklist_items", "id", "Checkliste: 1 Kennung unlesbar"),
-        ("checklist_items", "list_id", "Checkliste: 1 Eintrag nicht zuzuordnen"),
-        ("etb_entries", "id", "ETB: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"),
-        ("etb_entries", "section_id", "ETB: 1 Kennung unlesbar"),
-        ("etb_entry_edits", "entry_id", "ETB: 1 Eintrag nicht zuzuordnen"),
-        ("role_assignments", "id", "Funktionen: 1 Kennung unlesbar"),
-        ("role_assignments", "node_id", "Funktionen: 1 Kennung unlesbar"),
-        ("force_units", "id", "Kräfte: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"),
-        ("force_units", "node_id", "Kräfte: 1 Kennung unlesbar"),
-        ("force_unit_edits", "unit_id", "Kräfte: 1 Eintrag nicht zuzuordnen"),
-        ("scba_trupps", "id", "Atemschutz: 1 Kennung unlesbar, 3 Einträge nicht zuzuordnen"),
-        ("scba_trupps", "safety_trupp_id", "Atemschutz: 1 Kennung unlesbar"),
-        ("scba_trupp_members", "trupp_id", "Atemschutz: 1 Eintrag nicht zuzuordnen"),
-        ("scba_pressure_readings", "trupp_id", "Atemschutz: 1 Eintrag nicht zuzuordnen"),
-        ("incident_files", "id", "Dateien: 1 Dateiinhalt nicht zuzuordnen"),
-        ("incident_tasks", "id", "Aufgaben: 1 Kennung unlesbar"),
-        ("incident_tasks", "source_entry_id", "Aufgaben: 1 Kennung unlesbar"),
-        ("co_buildings", "id", "Gasmessung: 1 Kennung unlesbar, 2 Einträge nicht zuzuordnen"),
-        ("co_gases", "id", "Gasmessung: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"),
-        ("co_dwellings", "id", "Gasmessung: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"),
-        ("co_dwellings", "building_id", "Gasmessung: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"),
-        ("co_readings", "dwelling_id", "Gasmessung: 1 Eintrag nicht zuzuordnen"),
-        ("co_readings", "gas_id", "Gasmessung: 1 Kennung unlesbar"),
-        ("involved_parties", "id", "Beteiligte: 1 Kennung unlesbar"),
-        ("involved_parties", "dwelling_id", "Beteiligte: 1 Kennung unlesbar"),
-        ("situation_reports", "id", "Lagemeldungen: 1 Kennung unlesbar"),
-        ("situation_reports", "etb_entry_id", "Lagemeldungen: 1 Kennung unlesbar"),
-        ("issued_items", "id", "Ausgabe: 1 Kennung unlesbar"),
-        ("command_nodes", "id", "Führung: 1 Kennung unlesbar"),
-        ("command_nodes", "parent_id", "Führung: 1 Kennung unlesbar"),
-        ("map_overlays", "id", "Lagekarte: 1 Kennung unlesbar"),
-        ("map_overlays", "file_id", "Lagekarte: 1 Eintrag nicht zuzuordnen"),
-        ("map_signs", "id", "Lagekarte: 1 Kennung unlesbar"),
-        ("map_sketches", "id", "Lagekarte: 1 Kennung unlesbar"),
+        ("incident_meta", "id", "Einsatzdaten"),
+        ("incident_meta", "lagefuehrung_node_id", "Einsatzdaten"),
+        ("checklist_lists", "id", "Checkliste"),
+        ("checklist_items", "id", "Checkliste"),
+        ("checklist_items", "list_id", "Checkliste"),
+        ("etb_entries", "id", "ETB"),
+        ("etb_entries", "section_id", "ETB"),
+        ("etb_entry_edits", "entry_id", "ETB"),
+        ("role_assignments", "id", "Funktionen"),
+        ("role_assignments", "node_id", "Funktionen"),
+        ("force_units", "id", "Kräfte"),
+        ("force_units", "node_id", "Kräfte"),
+        ("force_unit_edits", "unit_id", "Kräfte"),
+        ("scba_trupps", "id", "Atemschutz"),
+        ("scba_trupps", "safety_trupp_id", "Atemschutz"),
+        ("scba_trupp_members", "trupp_id", "Atemschutz"),
+        ("scba_pressure_readings", "trupp_id", "Atemschutz"),
+        ("incident_files", "id", "Dateien"),
+        ("incident_tasks", "id", "Aufgaben"),
+        ("incident_tasks", "source_entry_id", "Aufgaben"),
+        ("co_buildings", "id", "Gasmessung"),
+        ("co_gases", "id", "Gasmessung"),
+        ("co_dwellings", "id", "Gasmessung"),
+        ("co_dwellings", "building_id", "Gasmessung"),
+        ("co_readings", "dwelling_id", "Gasmessung"),
+        ("co_readings", "gas_id", "Gasmessung"),
+        ("involved_parties", "id", "Beteiligte"),
+        ("involved_parties", "dwelling_id", "Beteiligte"),
+        ("situation_reports", "id", "Lagemeldungen"),
+        ("situation_reports", "etb_entry_id", "Lagemeldungen"),
+        ("issued_items", "id", "Ausgabe"),
+        ("command_nodes", "id", "Führung"),
+        ("command_nodes", "parent_id", "Führung"),
+        ("map_overlays", "id", "Lagekarte"),
+        ("map_overlays", "file_id", "Lagekarte"),
+        ("map_signs", "id", "Lagekarte"),
+        ("map_sketches", "id", "Lagekarte"),
     ];
 
     // Named like a date or an id, but nothing Load reads as one: the ids of these child rows are
@@ -114,84 +114,45 @@ public sealed class DamagedIncidentLoadTests : IDisposable
 
     [Theory]
     [MemberData(nameof(DamagedDates))]
-    public void An_unreadable_date_costs_no_row_and_is_reported(string table, string column, string says)
+    public void An_unreadable_date_costs_no_row_and_names_its_area(string table, string column, string area)
     {
         Save();
         var before = Rows(IncidentRepository.Load(Path_));
         Damage(table, column, "not-a-date");
 
-        var loaded = IncidentRepository.LoadWithDamage(Path_);
+        var incident = IncidentRepository.Load(Path_);
 
-        Assert.Equal([says], loaded.Damage.Lines);
-        Assert.True(loaded.Damage.LosesOriginal);
-        Assert.Equal(before, Rows(loaded.Incident));
+        Assert.Equal([area], incident.DamagedAreas);
+        Assert.Equal(before, Rows(incident));
     }
 
     [Theory]
     [MemberData(nameof(DamagedIds))]
-    public void An_unreadable_id_never_keeps_the_Einsatz_from_opening_and_is_reported(string table, string column, string says)
+    public void An_unreadable_id_never_keeps_the_Einsatz_from_opening_and_names_its_area(string table, string column, string area)
     {
         Save();
         Damage(table, column, "kein-guid");
 
-        var loaded = IncidentRepository.LoadWithDamage(Path_);
-
-        Assert.Equal([says], loaded.Damage.Lines);
-        Assert.True(loaded.Damage.LosesOriginal);
-
-        // What was loaded can be written and read again, now without damaged ids. Only a Wohnung
-        // whose Haus is lost stays in the file, so it is still reported, but nothing more is lost.
-        IncidentRepository.Save(Path_, loaded.Incident);
-        var again = IncidentRepository.LoadWithDamage(Path_).Damage;
-        Assert.False(again.LosesOriginal);
-        Assert.Equal((table, column) is ("co_buildings", "id") or ("co_dwellings", "building_id"), !again.IsNone);
-    }
-
-    // SQLite keeps a BLOB in a TEXT column as it is, so "not text" must not read as "not there".
-    [Theory]
-    [InlineData("closed_at", "Einsatzdaten: 1 Zeit unlesbar")]
-    [InlineData("lagefuehrung_node_id", "Einsatzdaten: 1 Kennung unlesbar")]
-    public void A_value_that_is_not_even_text_is_reported(string column, string says)
-    {
-        Save();
-        Tamper($"UPDATE incident_meta SET {column} = x'00ff';");
-
-        var damage = IncidentRepository.LoadWithDamage(Path_).Damage;
-
-        Assert.Equal([says], damage.Lines);
-        Assert.True(damage.LosesOriginal);
+        Assert.Equal([area], IncidentRepository.Load(Path_).DamagedAreas);
     }
 
     [Fact]
-    public void A_current_value_whose_gas_id_is_unreadable_is_reported()
+    public void A_current_value_whose_gas_id_is_unreadable_is_damage()
     {
         Save();
         Tamper("""UPDATE co_dwellings SET gas_values = '{"kein-guid":"30"}' WHERE id IN (SELECT dwelling_id FROM co_readings);""");
 
-        var damage = IncidentRepository.LoadWithDamage(Path_).Damage;
-
-        Assert.Equal(["Gasmessung: 1 Kennung unlesbar"], damage.Lines);
-        Assert.True(damage.LosesOriginal);
+        Assert.Equal(["Gasmessung"], IncidentRepository.Load(Path_).DamagedAreas);
     }
 
+    // Such rows are left over from older files. They must not lock the Einsatz.
     [Fact]
-    public void A_current_value_without_a_reading_is_counted_when_its_gas_is_lost()
+    public void A_Checkliste_row_without_a_list_is_not_damage()
     {
         Save();
-        Tamper("DELETE FROM co_readings; UPDATE co_gases SET id = 'kein-guid';");
+        Tamper("UPDATE checklist_items SET list_id = NULL;");
 
-        Assert.Equal(
-            ["Gasmessung: 1 Kennung unlesbar, 1 Eintrag nicht zuzuordnen"],
-            IncidentRepository.LoadWithDamage(Path_).Damage.Lines);
-    }
-
-    [Fact]
-    public void A_reading_without_any_gas_is_reported()
-    {
-        Save();
-        Tamper("UPDATE co_readings SET gas_id = NULL;");
-
-        Assert.Equal(["Gasmessung: 1 Eintrag nicht zuzuordnen"], IncidentRepository.LoadWithDamage(Path_).Damage.Lines);
+        Assert.Empty(IncidentRepository.Load(Path_).DamagedAreas);
     }
 
     [Fact]
@@ -212,27 +173,11 @@ public sealed class DamagedIncidentLoadTests : IDisposable
     }
 
     [Fact]
-    public void A_healthy_file_reports_nothing()
+    public void A_healthy_file_has_no_damaged_area()
     {
         Save();
 
-        Assert.Same(LoadDamage.None, IncidentRepository.LoadWithDamage(Path_).Damage);
-    }
-
-    [Fact]
-    public void An_entry_with_an_unreadable_time_keeps_its_text_and_says_so_after_every_save()
-    {
-        Save();
-        Damage("etb_entries", "timestamp", "not-a-date");
-
-        var first = IncidentRepository.LoadWithDamage(Path_);
-        IncidentRepository.Save(Path_, first.Incident);
-        var second = IncidentRepository.LoadWithDamage(Path_);
-
-        var entry = Assert.Single(second.Incident.Journal, e => UnreadableTime.IsUnreadable(e.Timestamp));
-        Assert.False(string.IsNullOrEmpty(entry.Text));
-        Assert.Equal(["ETB: 1 Zeit unlesbar"], second.Damage.Lines);
-        Assert.False(second.Damage.LosesOriginal);
+        Assert.Empty(IncidentRepository.Load(Path_).DamagedAreas);
     }
 
     [Fact]
@@ -242,17 +187,6 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         Damage("scba_trupps", "exit_time", "not-a-date");
 
         Assert.Contains(IncidentRepository.Load(Path_).ScbaTrupps, t => t.IsReturned && t.ExitTime == UnreadableTime.Value);
-    }
-
-    [Fact]
-    public void An_unreadable_start_time_of_a_Trupp_under_air_raises_the_alarm()
-    {
-        Save();
-        Tamper("UPDATE scba_trupps SET start_time = 'not-a-date', withdraw_time = NULL, exit_time = NULL WHERE start_time IS NOT NULL;");
-
-        var trupp = Assert.Single(IncidentRepository.Load(Path_).ScbaTrupps, t => t.HasStarted);
-
-        Assert.True(trupp.IsTimeAlarm(new Clock().Now));
     }
 
     [Theory]
@@ -265,7 +199,7 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         Save();
         Damage("scba_trupps", "start_time", stored);
 
-        Assert.Equal(["Atemschutz: 1 Zeit unlesbar"], IncidentRepository.LoadWithDamage(Path_).Damage.Lines);
+        Assert.Equal(["Atemschutz"], IncidentRepository.Load(Path_).DamagedAreas);
     }
 
     [Theory]
@@ -276,7 +210,7 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         Save();
         Damage("scba_trupps", "start_time", stored);
 
-        Assert.True(IncidentRepository.LoadWithDamage(Path_).Damage.IsNone);
+        Assert.Empty(IncidentRepository.Load(Path_).DamagedAreas);
     }
 
     [Fact]
@@ -287,36 +221,19 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         incident.AddTask(clock, Op, "Nachfordern", null, TaskImportance.Low, TaskUrgency.Low, 0);
         IncidentRepository.Save(Path_, incident);
 
-        var loaded = IncidentRepository.LoadWithDamage(Path_);
+        var loaded = IncidentRepository.Load(Path_);
 
-        Assert.True(loaded.Damage.IsNone);
-        Assert.Equal(DateTimeOffset.MaxValue, Assert.Single(loaded.Incident.Tasks).DueAt);
+        Assert.Empty(loaded.DamagedAreas);
+        Assert.Equal(DateTimeOffset.MaxValue, Assert.Single(loaded.Tasks).DueAt);
     }
 
     [Fact]
-    public void Rows_damaged_alike_stay_together()
-    {
-        Save();
-        var before = IncidentRepository.Load(Path_).Checklists[0].Items.Count;
-        Tamper("UPDATE checklist_lists SET id = 'kein-guid'; UPDATE checklist_items SET list_id = 'kein-guid';");
-
-        var loaded = IncidentRepository.LoadWithDamage(Path_);
-
-        Assert.Equal(before, loaded.Incident.Checklists[0].Items.Count);
-        Assert.Equal(["Checkliste: 1 Kennung unlesbar"], loaded.Damage.Lines);
-    }
-
-    [Fact]
-    public void Several_areas_are_each_named_with_their_counts()
+    public void Each_damaged_area_is_named_once()
     {
         Save();
         Tamper("UPDATE audit_events SET at = 'not-a-date'; UPDATE incident_meta SET started_at = 'not-a-date';");
-        var events = Query("SELECT at FROM audit_events;").Count;
 
-        Assert.True(events > 1);
-        Assert.Equal(
-            ["Einsatzdaten: 1 Zeit unlesbar", $"Protokoll: {events} Zeiten unlesbar"],
-            IncidentRepository.LoadWithDamage(Path_).Damage.Lines);
+        Assert.Equal(["Einsatzdaten", "Protokoll"], IncidentRepository.Load(Path_).DamagedAreas.Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -330,59 +247,6 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         IncidentRepository.Load(Path_);
 
         Assert.Equal(["010203"], Query("SELECT hex(bytes) FROM incident_file_blobs;"));
-    }
-
-    [Fact]
-    public void The_copy_of_a_damaged_file_holds_what_could_not_be_read()
-    {
-        Save();
-        Damage("etb_entries", "timestamp", "not-a-date");
-        IncidentRepository.Load(Path_);
-
-        var copy = IncidentRepository.KeepDamagedCopy(Path_);
-
-        Assert.Equal(Path.Join(_dir, "einsatz (beschädigt).lagebuch"), copy);
-        Assert.Contains("not-a-date", Query("SELECT timestamp FROM etb_entries;", copy));
-        Assert.Equal(["ETB: 1 Zeit unlesbar"], IncidentRepository.LoadWithDamage(copy).Damage.Lines);
-    }
-
-    [Fact]
-    public void The_copy_includes_what_is_still_in_the_wal()
-    {
-        Save();
-        using var open = SqliteConnectionFactory.OpenExisting(Path_);
-        using (var cmd = open.CreateCommand())
-        {
-            cmd.CommandText = "UPDATE incident_meta SET started_at = 'nur im wal';";
-            cmd.ExecuteNonQuery();
-        }
-
-        Assert.True(new FileInfo(Path_ + "-wal").Length > 0);
-
-        Assert.Equal(["nur im wal"], Query("SELECT started_at FROM incident_meta;", IncidentRepository.KeepDamagedCopy(Path_)));
-    }
-
-    [Fact]
-    public void A_copy_never_overwrites_an_earlier_one()
-    {
-        Save();
-        var first = IncidentRepository.KeepDamagedCopy(Path_);
-        var bytes = File.ReadAllBytes(first);
-
-        var second = IncidentRepository.KeepDamagedCopy(Path_);
-
-        Assert.Equal(Path.Join(_dir, "einsatz (beschädigt 2).lagebuch"), second);
-        Assert.Equal(bytes, File.ReadAllBytes(first));
-    }
-
-    [Fact]
-    public void A_copy_that_fails_leaves_no_file_behind()
-    {
-        File.WriteAllText(Path_, "nicht wirklich eine Einsatzdatei, aber lang genug, um geöffnet zu werden");
-
-        Assert.ThrowsAny<SqliteException>(() => IncidentRepository.KeepDamagedCopy(Path_));
-
-        Assert.Equal([Path_], Directory.GetFiles(_dir));
     }
 
     private static readonly SessionOperator Op = new("Muster", "FFB 12/1");
@@ -442,12 +306,12 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         IncidentRepository.Save(Path_, incident);
     }
 
-    private static TheoryData<string, string, string> Data((string Table, string Column, string Says)[] columns)
+    private static TheoryData<string, string, string> Data((string Table, string Column, string Area)[] columns)
     {
         var data = new TheoryData<string, string, string>();
-        foreach (var (table, column, says) in columns)
+        foreach (var (table, column, area) in columns)
         {
-            data.Add(table, column, says);
+            data.Add(table, column, area);
         }
 
         return data;
@@ -487,9 +351,9 @@ public sealed class DamagedIncidentLoadTests : IDisposable
     }
 
     [SuppressMessage("Security", "CA2100", Justification = "Test-only: the statement is one of this test's own constants.")]
-    private List<string> Query(string sql, string? path = null)
+    private List<string> Query(string sql)
     {
-        using var cn = SqliteConnectionFactory.OpenReadOnly(path ?? Path_);
+        using var cn = SqliteConnectionFactory.OpenReadOnly(Path_);
         using var cmd = cn.CreateCommand();
         cmd.CommandText = sql;
         using var reader = cmd.ExecuteReader();

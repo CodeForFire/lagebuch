@@ -745,14 +745,11 @@ public sealed class IncidentRepository
         }
     }
 
-    /// <summary>The Einsatz alone, for a caller with nobody to tell about damage.</summary>
-    public static Incident Load(string path) => LoadWithDamage(path).Incident;
-
     /// <summary>
-    /// Reads an Einsatz with everything in it that can be read (#1106). A damaged date or id never
-    /// keeps the file from opening: the row stays, and what was unreadable is reported.
+    /// Reads an Einsatz with everything in it that can be read. A damaged date or id never keeps the
+    /// file from opening: <see cref="Incident.DamagedAreas"/> names where one was (#1106).
     /// </summary>
-    public static LoadedIncident LoadWithDamage(string path)
+    public static Incident Load(string path)
     {
         // Check before opening: SQLite would otherwise report a missing file as a bare "unable to
         // open database file", and the caller cannot tell that apart from a corrupt one.
@@ -799,16 +796,17 @@ public sealed class IncidentRepository
         var einsatz = log.In("Einsatzdaten");
 
         // One query per table, grouped in C# -- the same shape as editsByEntry below. Items whose
-        // list_id matches no list row are left out and reported: V23 fills list_id for every row it
-        // finds, so a null here means a row SchemaGuard repaired the column for after the fact, and
-        // filing it under a list it was never part of would be a guess.
+        // list_id matches no list row are dropped: V23 fills list_id for every row it finds, so a
+        // null here means a row SchemaGuard repaired the column for after the fact, and filing it
+        // under a list it was never part of would be a guess.
         var checkliste = log.In("Checkliste");
         var checklistItemsByList = ReadAll(
             cn,
             "SELECT list_id, id, text, is_done, note, is_mandatory FROM checklist_items ORDER BY ordinal;",
-            r => (ListId: checkliste.Key(Str(r, 0)),
+            r => (ListId: checkliste.Reference(Str(r, 0)),
                   Item: Domain.ChecklistItem.Rehydrate(checkliste.Id(Str(r, 1)), r.GetString(2), r.GetInt32(3) != 0, Str(r, 4), r.GetInt32(5) != 0)))
-            .GroupBy(x => x.ListId)
+            .Where(x => x.ListId is not null)
+            .GroupBy(x => x.ListId.GetValueOrDefault())
             .ToDictionary(g => g.Key, g => g.Select(x => x.Item).ToList());
 
         var checklists = ReadAll(
@@ -823,13 +821,11 @@ public sealed class IncidentRepository
                 ? items
                 : Array.Empty<Domain.ChecklistItem>();
 
-        checkliste.Unplaced(CountWithout(checklistItemsByList, checklists.Select(l => l.Id)));
-
         var etb = log.In("ETB");
         var editsByEntry = ReadAll(
             cn,
             "SELECT entry_id, previous_text, edited_by, edited_at, previous_from, previous_to FROM etb_entry_edits ORDER BY ordinal;",
-            r => (EntryId: etb.Key(Str(r, 0)),
+            r => (EntryId: etb.Id(Str(r, 0)),
                   Edit: new Domain.Etb.EtbEntryEdit(r.GetString(1), r.GetString(2), etb.Date(Str(r, 3)), Str(r, 4), Str(r, 5))))
             .GroupBy(x => x.EntryId)
             .ToDictionary(g => g.Key, g => g.Select(x => x.Edit).ToList());
@@ -853,8 +849,6 @@ public sealed class IncidentRepository
                     Str(r, 8));
             });
 
-        etb.Unplaced(CountWithout(editsByEntry, journal.Select(e => e.Id)));
-
         var funktionen = log.In("Funktionen");
         var roles = ReadAll(
             cn,
@@ -875,7 +869,7 @@ public sealed class IncidentRepository
         var strengthEditsByUnit = ReadAll(
             cn,
             "SELECT unit_id, previous_officer_count, previous_personnel_count, previous_scba_count, edited_by, edited_at, previous_zugfuehrer_count FROM force_unit_edits ORDER BY ordinal;",
-            r => (UnitId: kraefte.Key(Str(r, 0)),
+            r => (UnitId: kraefte.Id(Str(r, 0)),
                   Edit: new Domain.ForceUnitStrengthEdit(r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), r.GetString(4), kraefte.Date(Str(r, 5)), r.GetInt32(6))))
             .GroupBy(x => x.UnitId)
             .ToDictionary(g => g.Key, g => g.Select(x => x.Edit).ToList());
@@ -892,20 +886,18 @@ public sealed class IncidentRepository
                 Str(r, 5),
                 Str(r, 6),
                 r.GetInt32(7),
-                strengthEditsByUnit.TryGetValue(kraefte.Key(Str(r, 0)), out var eds) ? eds : null,
+                strengthEditsByUnit.TryGetValue(kraefte.Id(Str(r, 0)), out var eds) ? eds : null,
                 r.GetInt32(8),
                 kraefte.Reference(Str(r, 9)),
                 Domain.ValueObjects.GeoPoint.TryCreate(NullableDouble(r, 10), NullableDouble(r, 11)),
                 Domain.VehicleTypes.FromStored(Str(r, 12)),
                 Domain.ValueObjects.LabelOffset.TryCreate(NullableDouble(r, 13), NullableDouble(r, 14))));
 
-        kraefte.Unplaced(CountWithout(strengthEditsByUnit, forces.Select(f => f.Id)));
-
         var atemschutz = log.In("Atemschutz");
         var membersByTrupp = ReadAll(
             cn,
             "SELECT trupp_id, role, name FROM scba_trupp_members ORDER BY ordinal;",
-            r => (TruppId: atemschutz.Key(Str(r, 0)),
+            r => (TruppId: atemschutz.Id(Str(r, 0)),
                   Member: new Domain.Atemschutz.TruppMember(
                       (Domain.Atemschutz.TruppRole)r.GetInt32(1), r.GetString(2))))
             .GroupBy(x => x.TruppId)
@@ -914,7 +906,7 @@ public sealed class IncidentRepository
         var readingsByTrupp = ReadAll(
             cn,
             "SELECT trupp_id, reading_time, bar, location FROM scba_pressure_readings ORDER BY ordinal;",
-            r => (TruppId: atemschutz.Key(Str(r, 0)),
+            r => (TruppId: atemschutz.Id(Str(r, 0)),
                   Reading: new Domain.Atemschutz.PressureReading(atemschutz.Date(Str(r, 1)), r.GetInt32(2), Str(r, 3))))
             .GroupBy(x => x.TruppId)
             .ToDictionary(g => g.Key, g => g.Select(x => x.Reading).ToList());
@@ -944,9 +936,6 @@ public sealed class IncidentRepository
                     atemschutz.Reference(Str(r, 13)));
             });
 
-        var truppIds = scbaTrupps.Select(t => t.Id).ToList();
-        atemschutz.Unplaced(CountWithout(membersByTrupp, truppIds) + CountWithout(readingsByTrupp, truppIds));
-
         var protokoll = log.In("Protokoll");
         var audit = ReadAll(
             cn,
@@ -967,7 +956,7 @@ public sealed class IncidentRepository
             cn,
             "SELECT id, file_name, content_type, size_bytes, added_at, added_by, display_name FROM incident_files ORDER BY ordinal;",
             r => Domain.Files.IncidentFile.Rehydrate(
-                dateien.FileId(Str(r, 0)),
+                dateien.Id(Str(r, 0)),
                 r.GetString(1),
                 Str(r, 6) ?? r.GetString(1),
                 r.GetString(2),
@@ -1020,17 +1009,14 @@ public sealed class IncidentRepository
         // "ORDER BY ordinal", but the series' order is the whole point of storing it.
         // A reading whose gas id does not parse is dropped here; one naming a gas the list lacks is
         // dropped by Incident.Rehydrate, which applies the same rule to a sync snapshot.
-        var readings = ReadAll(
+        var readingsByDwelling = ReadAll(
             cn,
             "SELECT dwelling_id, measured_at, gas_id, measured_value, recorded_by FROM co_readings ORDER BY dwelling_id, ordinal;",
-            r => (DwellingId: gasmessung.Key(Str(r, 0)),
-                  NamesGas: !r.IsDBNull(2),
+            r => (DwellingId: gasmessung.Id(Str(r, 0)),
                   GasId: gasmessung.Reference(Str(r, 2)),
                   MeasuredAt: gasmessung.Date(Str(r, 1)),
                   Value: GasDefinitionJson.FromText(Str(r, 3)),
-                  RecordedBy: r.GetString(4)));
-        gasmessung.Unplaced(readings.Count(x => !x.NamesGas));
-        var readingsByDwelling = readings
+                  RecordedBy: r.GetString(4)))
             .Where(x => x.GasId is not null)
             .GroupBy(x => x.DwellingId)
             .ToDictionary(
@@ -1070,10 +1056,6 @@ public sealed class IncidentRepository
                     readingsByDwelling.TryGetValue(id, out var rs) ? rs : null,
                     Str(r, 8));
             });
-
-        gasmessung.Unplaced(CountWithout(readingsByDwelling, dwellings.Select(d => d.Id)));
-        var buildingIds = buildings.Select(b => b.Id).ToHashSet();
-        gasmessung.Hidden(dwellings.Count(d => !buildingIds.Contains(d.BuildingId)));
 
         var aufgaben = log.In("Aufgaben");
         var tasks = ReadAll(
@@ -1165,12 +1147,12 @@ public sealed class IncidentRepository
 
         var lagekarte = log.In("Lagekarte");
 
-        // An Ebene whose file cannot be named has nothing to show, so it is left out and reported. A
-        // forecast time that does not read counts as none: the Ebene is then shown without its hours.
+        // An Ebene whose file cannot be named has nothing to show, so it is left out. A forecast
+        // time that does not read counts as none: the Ebene is then shown without its hours.
         var mapOverlays = ReadAll(
             cn,
             "SELECT id, file_id, name, imported_at, imported_by, frame_count, first_time, last_time, kind, west, south, east, north, attribution, hose_line FROM map_overlays ORDER BY ordinal;",
-            r => Guid.TryParse(Str(r, 1), out var fileId)
+            r => lagekarte.Reference(Str(r, 1)) is { } fileId
                 ? Domain.Map.MapOverlay.Rehydrate(
                     lagekarte.Id(Str(r, 0)),
                     fileId,
@@ -1184,8 +1166,9 @@ public sealed class IncidentRepository
                     Domain.ValueObjects.GeoBox.TryCreate(NullableDouble(r, 9), NullableDouble(r, 10), NullableDouble(r, 11), NullableDouble(r, 12)),
                     Str(r, 13),
                     HoseLineJson.Read(Str(r, 14)))
-                : null);
-        lagekarte.Unplaced(mapOverlays.Count(x => x is null));
+                : null)
+            .OfType<Domain.Map.MapOverlay>()
+            .ToList();
 
         // Likewise a sign whose place does not read.
         var mapSigns = ReadAll(
@@ -1202,8 +1185,9 @@ public sealed class IncidentRepository
                     (NullableInt(r, 7) ?? 0) != 0,
                     (NullableInt(r, 8) ?? 0) != 0,
                     NullableInt(r, 9) ?? 0)
-                : null);
-        lagekarte.Unplaced(mapSigns.Count(x => x is null));
+                : null)
+            .OfType<Domain.Map.MapSign>()
+            .ToList();
 
         // Likewise a line or area with too few points left.
         var mapSketches = ReadAll(
@@ -1220,8 +1204,9 @@ public sealed class IncidentRepository
                 Str(r, 7),
                 (NullableInt(r, 8) ?? 0) != 0,
                 (NullableInt(r, 9) ?? 0) != 0,
-                (NullableInt(r, 10) ?? 0) != 0));
-        lagekarte.Unplaced(mapSketches.Count(x => x is null));
+                (NullableInt(r, 10) ?? 0) != 0))
+            .OfType<Domain.Map.MapSketch>()
+            .ToList();
 
         // Legacy fallback: files written before the Einsatznummer unification carry the 4-digit
         // number in ils_number and nothing in incident_number. Load that old value as the
@@ -1231,7 +1216,7 @@ public sealed class IncidentRepository
             : meta[4] is string legacyIls ? new Domain.ValueObjects.IncidentNumber(legacyIls)
             : null;
 
-        var incident = Incident.Rehydrate(
+        return Incident.Rehydrate(
             einsatz.Id(meta[0] as string),
             einsatz.Date(meta[1] as string),
             (IncidentState)Convert.ToInt32(meta[2], CultureInfo.InvariantCulture),
@@ -1240,7 +1225,7 @@ public sealed class IncidentRepository
             meta[6] as string,
             meta[7] as string,
             meta[8] as string,
-            einsatz.NullableDate(StoredText(meta[9])),
+            einsatz.NullableDate(meta[9] as string),
             meta[10] as string,
             checklists,
             journal,
@@ -1264,83 +1249,14 @@ public sealed class IncidentRepository
                 meta[14] as string, meta[15] as string, meta[16] as string, FunkgruppenJson.Read(meta[17] as string), meta[21] as string),
             Domain.ValueObjects.GeoPoint.TryCreate(Real(meta[18]), Real(meta[19])),
             NavOverridesJson.Read(meta[20] as string),
-            mapOverlays.OfType<Domain.Map.MapOverlay>(),
+            mapOverlays,
             gases,
             meta[22] as string,
-            einsatz.Reference(StoredText(meta[23])),
-            mapSigns.OfType<Domain.Map.MapSign>(),
-            mapSketches.OfType<Domain.Map.MapSketch>());
-
-        // Rehydrate drops what was measured of a gas the list lacks, which is all of it once that
-        // gas's own id was unreadable.
-        var gasIds = incident.Gases.Select(g => g.Id).ToHashSet();
-        gasmessung.Unplaced(dwellings.Sum(d => MeasuredWithoutGas(d, gasIds)));
-        return new LoadedIncident(incident, log.ToDamage());
+            einsatz.Reference(meta[23] as string),
+            mapSigns,
+            mapSketches,
+            log.DamagedAreas);
     }
-
-    /// <summary>
-    /// Writes the Einsatzdatei as it is now to a new file beside it, "… (beschädigt).lagebuch", and
-    /// returns that path. For a damaged file about to be edited: a save rewrites every table, so
-    /// what could not be read would be gone for good (#1106). Never overwrites a file, and leaves
-    /// none behind when it fails.
-    /// </summary>
-    public static string KeepDamagedCopy(string path)
-    {
-        ArgumentNullException.ThrowIfNull(path);
-        var copy = ReserveCopy(Path.GetFullPath(path));
-        try
-        {
-            // SQLite's own backup rather than a file copy: pages still in the -wal belong to it.
-            using var source = SqliteConnectionFactory.OpenReadOnly(path);
-            using var target = SqliteConnectionFactory.OpenForBackup(copy);
-            source.BackupDatabase(target);
-        }
-        catch
-        {
-            File.Delete(copy);
-            throw;
-        }
-
-        return copy;
-    }
-
-    // Creates the file, so that the name is taken before anything is written to it.
-    private static string ReserveCopy(string fullPath)
-    {
-        var folder = Path.GetDirectoryName(fullPath);
-        var name = Path.GetFileNameWithoutExtension(fullPath);
-        var extension = Path.GetExtension(fullPath);
-        for (var i = 1; ; i++)
-        {
-            var suffix = i == 1 ? " (beschädigt)" : string.Create(CultureInfo.InvariantCulture, $" (beschädigt {i})");
-            var candidate = Path.Join(folder, name + suffix + extension);
-            if (File.Exists(candidate))
-            {
-                continue;
-            }
-
-            using var reserved = new FileStream(candidate, FileMode.CreateNew);
-            return candidate;
-        }
-    }
-
-    // Children whose parent is not in the file. They cannot be shown anywhere, so they are left out.
-    private static int CountWithout<T>(Dictionary<Guid, List<T>> childrenByParent, IEnumerable<Guid> parents)
-    {
-        var known = parents.ToHashSet();
-        return childrenByParent.Where(g => !known.Contains(g.Key)).Sum(g => g.Value.Count);
-    }
-
-    // A current value is the last reading of its gas, so it counts only where there is no reading.
-    private static int MeasuredWithoutGas(Domain.CoMeasurement.Dwelling dwelling, HashSet<Guid> gasIds)
-    {
-        var readings = dwelling.Readings.Where(r => !gasIds.Contains(r.GasId)).ToList();
-        return readings.Count
-            + dwelling.Values.Keys.Count(id => !gasIds.Contains(id) && !readings.Exists(r => r.GasId == id));
-    }
-
-    // SQLite keeps a BLOB in a TEXT column. That is a value nobody can read, not a missing one.
-    private static string? StoredText(object? value) => value is null ? null : value as string ?? string.Empty;
 
     private static DateTimeOffset? ReadableOrNone(DateTimeOffset? time) =>
         time is { } t && Domain.Time.UnreadableTime.IsUnreadable(t) ? null : time;

@@ -712,20 +712,6 @@ public class SnapshotRoundTripTests
         Assert.Equal(incident.IssuedItems, restored.IssuedItems);
     }
 
-    // #1106: the marker for a damaged date travels as an ordinary timestamp, so a joined device
-    // recognises it without a change to the protocol.
-    [Fact]
-    public void An_unreadable_time_is_still_one_on_a_joined_device()
-    {
-        var incident = Incident.Start(new FixedClock { Now = UnreadableTime.Value }, new SessionOperator("Muster"));
-
-        var restored = SnapshotMapper.FromSnapshot(
-            SyncJson.Deserialize<IncidentSnapshot>(SyncJson.Serialize(SnapshotMapper.ToSnapshot(incident))));
-
-        Assert.True(UnreadableTime.IsUnreadable(restored.StartedAt));
-        Assert.True(UnreadableTime.IsUnreadable(Assert.Single(restored.Journal).Timestamp));
-    }
-
     [Fact]
     public void A_snapshot_without_issued_items_reads_as_none()
     {

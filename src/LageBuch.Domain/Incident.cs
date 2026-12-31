@@ -154,6 +154,13 @@ public sealed class Incident
     /// <summary>The lines and areas drawn on the Lagekarte (#1102), in the order they were drawn.</summary>
     public IReadOnlyList<MapSketch> MapSketches => _mapSketches;
 
+    /// <summary>
+    /// The parts of the Einsatz, named as the app names them, whose file held a date or id nobody can
+    /// read (#1106). Empty for a healthy file. Such an Einsatz is read-only: a save rewrites every
+    /// table and would destroy what is still in the file. Neither saved nor synced.
+    /// </summary>
+    public IReadOnlyList<string> DamagedAreas { get; private init; } = [];
+
     /// <summary>Operational to-dos (#88), in creation order. Sorting for display lives in the
     /// view layer — the aggregate keeps insertion order, like every other list here.</summary>
     public IReadOnlyList<IncidentTask> Tasks => _tasks;
@@ -289,7 +296,8 @@ public sealed class Incident
         string? dispatchChannel = null,
         Guid? lagefuehrungNodeId = null,
         IEnumerable<MapSign>? mapSigns = null,
-        IEnumerable<MapSketch>? mapSketches = null)
+        IEnumerable<MapSketch>? mapSketches = null,
+        IReadOnlyList<string>? damagedAreas = null)
     {
         var incident = new Incident
         {
@@ -310,6 +318,7 @@ public sealed class Incident
             ClosedBy = closedBy,
             LeadershipPost = leadershipPost ?? LeadershipPost.Empty,
             Location = location,
+            DamagedAreas = damagedAreas ?? [],
         };
         foreach (var (key, visible) in navOverrides ?? new Dictionary<string, bool>())
         {
@@ -614,8 +623,8 @@ public sealed class Incident
         var assigned = existing.WithSection(sectionId, sectionName);
         _journal[index] = assigned;
         var text = sectionName is not null
-            ? $"ETB-Eintrag {Formatting.TimeOfDay(existing.Timestamp)} → {sectionName}"
-            : $"ETB-Eintrag {Formatting.TimeOfDay(existing.Timestamp)}: Abschnitt aufgehoben (vorher {existing.SectionName ?? "unbekannt"})";
+            ? $"ETB-Eintrag {existing.Timestamp:HH:mm} → {sectionName}"
+            : $"ETB-Eintrag {existing.Timestamp:HH:mm}: Abschnitt aufgehoben (vorher {existing.SectionName ?? "unbekannt"})";
         AppendSystemEntry(clock, op, text);
         return assigned;
     }
@@ -676,7 +685,7 @@ public sealed class Incident
         // changed -- nothing to trace in that case.
         if (edited.Edits.Count > existing.Edits.Count)
         {
-            AppendSystemEntry(clock, op, $"ETB-Eintrag {Formatting.TimeOfDay(existing.Timestamp)} bearbeitet");
+            AppendSystemEntry(clock, op, $"ETB-Eintrag {existing.Timestamp:HH:mm} bearbeitet");
         }
 
         return edited;

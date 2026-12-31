@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
-using LageBuch.Domain.Time;
 
 namespace LageBuch.Domain.ValueObjects;
 
@@ -97,8 +96,7 @@ public sealed record IncidentNumberFormat
     /// <para>
     /// The Einsatzart is the Stichwort's first letter: the Bavarian Stichwörter lead with their
     /// Einsatzart (B 3, THL 1, ABC 1, SON, RD). Without a Stichwort that starts with a letter, the
-    /// Einsatzart is a gap like the running number. So is the date when the start of the Einsatz is
-    /// unreadable (#1106).
+    /// Einsatzart is a gap like the running number.
     /// </para>
     /// </summary>
     public (string Text, int CaretIndex) Prefill(DateTimeOffset startedAt, string? keyword = null)
@@ -115,7 +113,7 @@ public sealed record IncidentNumberFormat
                 case LiteralPart l:
                     text.Append(l.Text);
                     break;
-                case DatePart d when !UnreadableTime.IsUnreadable(startedAt):
+                case DatePart d:
                     text.Append(startedAt.ToString(d.Format, CultureInfo.InvariantCulture));
                     break;
                 case EinsatzartPart when lead is { } letter:
