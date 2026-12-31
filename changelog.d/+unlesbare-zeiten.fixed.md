@@ -1,0 +1,1 @@
+An Einsatzdatei with an unreadable date or id opens again: the affected records are kept and marked "Zeit unlesbar", a banner says what could not be read, and the damaged file is copied before editing continues (#1106).

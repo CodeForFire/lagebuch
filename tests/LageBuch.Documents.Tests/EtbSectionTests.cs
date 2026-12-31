@@ -35,6 +35,15 @@ public class EtbSectionTests
             PdfText.LinesOf(incident, Started, IncidentPdfSections.Etb));
     }
 
+    // #1106: the entry of a damaged file stays in the export, and never with a made-up time.
+    [Fact]
+    public void An_entry_whose_time_is_unreadable_says_so()
+    {
+        var incident = Incident.Start(new FixedClock(UnreadableTime.Value), new SessionOperator("Huber"));
+
+        Assert.Contains("Zeit unlesbar — — Einsatz begonnen Huber", PdfText.Of(incident, Started, IncidentPdfSections.Etb), StringComparison.Ordinal);
+    }
+
     // #73: the ETB is a legal-weight record, so every earlier wording stays in the export.
     [Fact]
     public void An_edited_entry_shows_its_current_text_and_every_earlier_wording_in_order()

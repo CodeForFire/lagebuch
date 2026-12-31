@@ -745,7 +745,14 @@ public sealed class IncidentRepository
         }
     }
 
-    public static Incident Load(string path)
+    /// <summary>The Einsatz alone, for a caller with nobody to tell about damage.</summary>
+    public static Incident Load(string path) => LoadWithDamage(path).Incident;
+
+    /// <summary>
+    /// Reads an Einsatz with everything in it that can be read (#1106). A damaged date or id never
+    /// keeps the file from opening: the row stays, and what was unreadable is reported.
+    /// </summary>
+    public static LoadedIncident LoadWithDamage(string path)
     {
         // Check before opening: SQLite would otherwise report a missing file as a bare "unable to
         // open database file", and the caller cannot tell that apart from a corrupt one.
@@ -788,36 +795,42 @@ public sealed class IncidentRepository
             cn,
             "SELECT id, started_at, state, incident_number, ils_number, keyword, street, district, status, closed_at, closed_by, house_number, postal_code, place, el_standort, el_rufname, el_telefon, el_funkgruppen, location_lat, location_lon, nav_overrides, el_fuehrungsfahrzeug, dispatch_channel, lagefuehrung_node_id FROM incident_meta LIMIT 1;");
 
+        var log = new DamageLog();
+        var einsatz = log.In("Einsatzdaten");
+
         // One query per table, grouped in C# -- the same shape as editsByEntry below. Items whose
-        // list_id matches no list row are dropped: V23 fills list_id for every row it finds, so a
-        // null here means a row SchemaGuard repaired the column for after the fact, and filing it
-        // under a list it was never part of would be a guess.
+        // list_id matches no list row are left out and reported: V23 fills list_id for every row it
+        // finds, so a null here means a row SchemaGuard repaired the column for after the fact, and
+        // filing it under a list it was never part of would be a guess.
+        var checkliste = log.In("Checkliste");
         var checklistItemsByList = ReadAll(
             cn,
             "SELECT list_id, id, text, is_done, note, is_mandatory FROM checklist_items ORDER BY ordinal;",
-            r => (ListId: Str(r, 0),
-                  Item: Domain.ChecklistItem.Rehydrate(Guid.Parse(r.GetString(1)), r.GetString(2), r.GetInt32(3) != 0, Str(r, 4), r.GetInt32(5) != 0)))
-            .Where(x => x.ListId is not null)
-            .GroupBy(x => x.ListId!)
-            .ToDictionary(g => g.Key, g => g.Select(x => x.Item).ToList(), StringComparer.OrdinalIgnoreCase);
+            r => (ListId: checkliste.Key(Str(r, 0)),
+                  Item: Domain.ChecklistItem.Rehydrate(checkliste.Id(Str(r, 1)), r.GetString(2), r.GetInt32(3) != 0, Str(r, 4), r.GetInt32(5) != 0)))
+            .GroupBy(x => x.ListId)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.Item).ToList());
 
         var checklists = ReadAll(
             cn,
             "SELECT id, title FROM checklist_lists ORDER BY ordinal;",
-            r => (Id: r.GetString(0), Title: r.GetString(1)))
-            .Select(l => Domain.ChecklistList.Rehydrate(Guid.Parse(l.Id), l.Title, ItemsOf(l.Id)))
+            r => (Id: checkliste.Id(Str(r, 0)), Title: r.GetString(1)))
+            .Select(l => Domain.ChecklistList.Rehydrate(l.Id, l.Title, ItemsOf(l.Id)))
             .ToList();
 
-        IReadOnlyList<Domain.ChecklistItem> ItemsOf(string listId) =>
+        IReadOnlyList<Domain.ChecklistItem> ItemsOf(Guid listId) =>
             checklistItemsByList.TryGetValue(listId, out var items)
                 ? items
                 : Array.Empty<Domain.ChecklistItem>();
 
+        checkliste.Unplaced(CountWithout(checklistItemsByList, checklists.Select(l => l.Id)));
+
+        var etb = log.In("ETB");
         var editsByEntry = ReadAll(
             cn,
             "SELECT entry_id, previous_text, edited_by, edited_at, previous_from, previous_to FROM etb_entry_edits ORDER BY ordinal;",
-            r => (EntryId: Guid.Parse(r.GetString(0)),
-                  Edit: new Domain.Etb.EtbEntryEdit(r.GetString(1), r.GetString(2), ParseDate(r.GetString(3)), Str(r, 4), Str(r, 5))))
+            r => (EntryId: etb.Key(Str(r, 0)),
+                  Edit: new Domain.Etb.EtbEntryEdit(r.GetString(1), r.GetString(2), etb.Date(Str(r, 3)), Str(r, 4), Str(r, 5))))
             .GroupBy(x => x.EntryId)
             .ToDictionary(g => g.Key, g => g.Select(x => x.Edit).ToList());
 
@@ -826,40 +839,44 @@ public sealed class IncidentRepository
             "SELECT id, timestamp, direction, from_party, to_party, text, entered_by, section_id, section_name FROM etb_entries ORDER BY ordinal;",
             r =>
             {
-                var id = Guid.Parse(r.GetString(0));
+                var id = etb.Id(Str(r, 0));
                 return Domain.Etb.EtbEntry.Rehydrate(
                     id,
-                    ParseDate(r.GetString(1)),
+                    etb.Date(Str(r, 1)),
                     (Domain.Etb.EtbDirection)r.GetInt32(2),
                     r.GetString(5),
                     r.GetString(6),
                     Str(r, 3),
                     Str(r, 4),
                     editsByEntry.TryGetValue(id, out var eds) ? eds : null,
-                    NullableGuid(r, 7),
+                    etb.Reference(Str(r, 7)),
                     Str(r, 8));
             });
 
+        etb.Unplaced(CountWithout(editsByEntry, journal.Select(e => e.Id)));
+
+        var funktionen = log.In("Funktionen");
         var roles = ReadAll(
             cn,
             "SELECT id, role, person_name, call_sign, from_time, to_time, section, phone, node_id, slot FROM role_assignments ORDER BY ordinal;",
             r => new Domain.RoleAssignment(
-                Guid.Parse(r.GetString(0)),
+                funktionen.Id(Str(r, 0)),
                 r.GetString(1),
                 r.GetString(2),
                 Str(r, 3),
-                NullableDate(r, 4),
-                NullableDate(r, 5),
+                funktionen.NullableDate(Str(r, 4)),
+                funktionen.NullableDate(Str(r, 5)),
                 Str(r, 6),
                 Str(r, 7),
-                NullableGuid(r, 8),
+                funktionen.Reference(Str(r, 8)),
                 LeadershipKeys.SlotFrom(Str(r, 9))));
 
+        var kraefte = log.In("Kräfte");
         var strengthEditsByUnit = ReadAll(
             cn,
             "SELECT unit_id, previous_officer_count, previous_personnel_count, previous_scba_count, edited_by, edited_at, previous_zugfuehrer_count FROM force_unit_edits ORDER BY ordinal;",
-            r => (UnitId: Guid.Parse(r.GetString(0)),
-                  Edit: new Domain.ForceUnitStrengthEdit(r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), r.GetString(4), ParseDate(r.GetString(5)), r.GetInt32(6))))
+            r => (UnitId: kraefte.Key(Str(r, 0)),
+                  Edit: new Domain.ForceUnitStrengthEdit(r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), r.GetString(4), kraefte.Date(Str(r, 5)), r.GetInt32(6))))
             .GroupBy(x => x.UnitId)
             .ToDictionary(g => g.Key, g => g.Select(x => x.Edit).ToList());
 
@@ -867,7 +884,7 @@ public sealed class IncidentRepository
             cn,
             "SELECT id, brigade, call_sign, personnel_count, scba_count, status, notes, officer_count, zugfuehrer_count, node_id, position_lat, position_lon, vehicle_type, label_dx, label_dy FROM force_units ORDER BY ordinal;",
             r => Domain.ForceUnit.Rehydrate(
-                Guid.Parse(r.GetString(0)),
+                kraefte.Id(Str(r, 0)),
                 r.GetString(1),
                 Str(r, 2),
                 r.GetInt32(3),
@@ -875,17 +892,20 @@ public sealed class IncidentRepository
                 Str(r, 5),
                 Str(r, 6),
                 r.GetInt32(7),
-                strengthEditsByUnit.TryGetValue(Guid.Parse(r.GetString(0)), out var eds) ? eds : null,
+                strengthEditsByUnit.TryGetValue(kraefte.Key(Str(r, 0)), out var eds) ? eds : null,
                 r.GetInt32(8),
-                NullableGuid(r, 9),
+                kraefte.Reference(Str(r, 9)),
                 Domain.ValueObjects.GeoPoint.TryCreate(NullableDouble(r, 10), NullableDouble(r, 11)),
                 Domain.VehicleTypes.FromStored(Str(r, 12)),
                 Domain.ValueObjects.LabelOffset.TryCreate(NullableDouble(r, 13), NullableDouble(r, 14))));
 
+        kraefte.Unplaced(CountWithout(strengthEditsByUnit, forces.Select(f => f.Id)));
+
+        var atemschutz = log.In("Atemschutz");
         var membersByTrupp = ReadAll(
             cn,
             "SELECT trupp_id, role, name FROM scba_trupp_members ORDER BY ordinal;",
-            r => (TruppId: Guid.Parse(r.GetString(0)),
+            r => (TruppId: atemschutz.Key(Str(r, 0)),
                   Member: new Domain.Atemschutz.TruppMember(
                       (Domain.Atemschutz.TruppRole)r.GetInt32(1), r.GetString(2))))
             .GroupBy(x => x.TruppId)
@@ -894,8 +914,8 @@ public sealed class IncidentRepository
         var readingsByTrupp = ReadAll(
             cn,
             "SELECT trupp_id, reading_time, bar, location FROM scba_pressure_readings ORDER BY ordinal;",
-            r => (TruppId: Guid.Parse(r.GetString(0)),
-                  Reading: new Domain.Atemschutz.PressureReading(ParseDate(r.GetString(1)), r.GetInt32(2), Str(r, 3))))
+            r => (TruppId: atemschutz.Key(Str(r, 0)),
+                  Reading: new Domain.Atemschutz.PressureReading(atemschutz.Date(Str(r, 1)), r.GetInt32(2), Str(r, 3))))
             .GroupBy(x => x.TruppId)
             .ToDictionary(g => g.Key, g => g.Select(x => x.Reading).ToList());
 
@@ -904,13 +924,13 @@ public sealed class IncidentRepository
             "SELECT id, trupp_number, designation, call_sign, task, registered_at, start_time, withdraw_time, entry_pressure, max_duration_minutes, return_pressure_bar, pressure_control_interval_minutes, exit_time, safety_trupp_id FROM scba_trupps ORDER BY ordinal;",
             r =>
             {
-                var id = Guid.Parse(r.GetString(0));
+                var id = atemschutz.Id(Str(r, 0));
                 return Domain.Atemschutz.AtemschutzTrupp.Rehydrate(
                     id,
                     r.GetInt32(1),
-                    ParseDate(r.GetString(5)),
-                    NullableDate(r, 6),
-                    NullableDate(r, 7),
+                    atemschutz.Date(Str(r, 5)),
+                    atemschutz.NullableDate(Str(r, 6)),
+                    atemschutz.NullableDate(Str(r, 7)),
                     r.GetString(2),
                     membersByTrupp.TryGetValue(id, out var ms) ? ms : Enumerable.Empty<Domain.Atemschutz.TruppMember>(),
                     Str(r, 3),
@@ -919,36 +939,43 @@ public sealed class IncidentRepository
                     r.GetInt32(9),
                     r.GetInt32(10),
                     r.GetInt32(11),
-                    NullableDate(r, 12),
+                    atemschutz.NullableDate(Str(r, 12)),
                     readingsByTrupp.TryGetValue(id, out var rs) ? rs : Enumerable.Empty<Domain.Atemschutz.PressureReading>(),
-                    NullableGuid(r, 13));
+                    atemschutz.Reference(Str(r, 13)));
             });
 
+        var truppIds = scbaTrupps.Select(t => t.Id).ToList();
+        atemschutz.Unplaced(CountWithout(membersByTrupp, truppIds) + CountWithout(readingsByTrupp, truppIds));
+
+        var protokoll = log.In("Protokoll");
         var audit = ReadAll(
             cn,
             "SELECT at, action, by_operator FROM audit_events ORDER BY ordinal;",
-            r => new Domain.AuditEvent(ParseDate(r.GetString(0)), r.GetString(1), r.GetString(2)));
+            r => new Domain.AuditEvent(protokoll.Date(Str(r, 0)), r.GetString(1), r.GetString(2)));
 
+        var erinnerungen = log.In("Erinnerungen");
         var timers = ReadAll(
             cn,
             "SELECT key, cycle_anchor, interval_minutes, recurring_interval_minutes, is_running FROM incident_timers;",
             r => new Domain.Time.IncidentTimerState(
-                r.GetString(0), ParseDate(r.GetString(1)), r.GetInt32(2), r.GetInt32(3), r.GetInt32(4) != 0));
+                r.GetString(0), erinnerungen.Date(Str(r, 1)), r.GetInt32(2), r.GetInt32(3), r.GetInt32(4) != 0));
 
         // display_name is null on rows written before this column existed -- fall back to
         // file_name, same idiom as the Einsatznummer legacy fallback just below.
+        var dateien = log.In("Dateien");
         var files = ReadAll(
             cn,
             "SELECT id, file_name, content_type, size_bytes, added_at, added_by, display_name FROM incident_files ORDER BY ordinal;",
             r => Domain.Files.IncidentFile.Rehydrate(
-                Guid.Parse(r.GetString(0)),
+                dateien.FileId(Str(r, 0)),
                 r.GetString(1),
                 Str(r, 6) ?? r.GetString(1),
                 r.GetString(2),
                 r.GetInt64(3),
-                ParseDate(r.GetString(4)),
+                dateien.Date(Str(r, 4)),
                 r.GetString(5)));
 
+        var gasmessung = log.In("Gasmessung");
         var buildings = ReadAll(
             cn,
             "SELECT id, name, floor_count, apartments_per_floor, floor_descriptions, ordinal, apartment_labels, underground_floor_count, apartment_counts FROM co_buildings ORDER BY ordinal;",
@@ -977,7 +1004,7 @@ public sealed class IncidentRepository
                         .ToDictionary(kv => int.Parse(kv.Key, CultureInfo.InvariantCulture), kv => kv.Value);
 
                 return Domain.CoMeasurement.Building.Rehydrate(
-                    Guid.Parse(r.GetString(0)),
+                    gasmessung.Id(Str(r, 0)),
                     r.GetString(1),
                     r.GetInt32(2),
                     r.GetInt32(3),
@@ -996,9 +1023,9 @@ public sealed class IncidentRepository
         var readingsByDwelling = ReadAll(
             cn,
             "SELECT dwelling_id, measured_at, gas_id, measured_value, recorded_by FROM co_readings ORDER BY dwelling_id, ordinal;",
-            r => (DwellingId: Guid.Parse(r.GetString(0)),
-                  GasId: NullableGuid(r, 2),
-                  MeasuredAt: ParseDate(r.GetString(1)),
+            r => (DwellingId: gasmessung.Key(Str(r, 0)),
+                  GasId: gasmessung.Reference(Str(r, 2)),
+                  MeasuredAt: gasmessung.Date(Str(r, 1)),
                   Value: GasDefinitionJson.FromText(Str(r, 3)),
                   RecordedBy: r.GetString(4)))
             .Where(x => x.GasId is not null)
@@ -1011,7 +1038,7 @@ public sealed class IncidentRepository
             cn,
             "SELECT id, name, unit, direction, elevated, dangerous, lethal, plausible_up_to, upper_alarm FROM co_gases ORDER BY ordinal;",
             r => new Domain.CoMeasurement.IncidentGas(
-                Guid.Parse(r.GetString(0)),
+                gasmessung.Id(Str(r, 0)),
                 new Domain.CoMeasurement.GasDefinition(
                     r.GetString(1),
                     r.GetString(2),
@@ -1027,10 +1054,10 @@ public sealed class IncidentRepository
             "SELECT id, building_id, floor_ordinal, apartment_number, resident_name, status, key_available, gas_values, key_number FROM co_dwellings ORDER BY floor_ordinal, apartment_number;",
             r =>
             {
-                var id = Guid.Parse(r.GetString(0));
+                var id = gasmessung.Id(Str(r, 0));
                 return Domain.CoMeasurement.Dwelling.Rehydrate(
                     id,
-                    Guid.Parse(r.GetString(1)),
+                    gasmessung.Id(Str(r, 1)),
                     r.GetInt32(2),
                     r.GetInt32(3),
                     Str(r, 4),
@@ -1041,42 +1068,47 @@ public sealed class IncidentRepository
                     Str(r, 8));
             });
 
+        gasmessung.Unplaced(CountWithout(readingsByDwelling, dwellings.Select(d => d.Id)));
+
+        var aufgaben = log.In("Aufgaben");
         var tasks = ReadAll(
             cn,
             "SELECT id, text, assignee, importance, urgency, created_by, created_at, due_at, completed_at, completed_by, source_entry_id FROM incident_tasks ORDER BY ordinal;",
             r => Domain.Tasks.IncidentTask.Rehydrate(
-                Guid.Parse(r.GetString(0)),
-                ParseDate(r.GetString(6)),
+                aufgaben.Id(Str(r, 0)),
+                aufgaben.Date(Str(r, 6)),
                 r.GetString(1),
                 r.GetString(2),
                 (Domain.Tasks.TaskImportance)r.GetInt32(3),
                 (Domain.Tasks.TaskUrgency)r.GetInt32(4),
                 r.GetString(5),
-                ParseDate(r.GetString(7)),
-                NullableDate(r, 8),
+                aufgaben.DueDate(Str(r, 7)),
+                aufgaben.NullableDate(Str(r, 8)),
                 Str(r, 9),
-                NullableGuid(r, 10)));
+                aufgaben.Reference(Str(r, 10))));
 
+        var beteiligte = log.In("Beteiligte");
         var involvedParties = ReadAll(
             cn,
             "SELECT id, name, phone, notes, created_by, created_at, dwelling_id, dwelling_label, whereabouts, whereabouts_at FROM involved_parties ORDER BY ordinal;",
             r => Domain.Involved.InvolvedParty.Rehydrate(
-                Guid.Parse(r.GetString(0)),
+                beteiligte.Id(Str(r, 0)),
                 r.GetString(1),
                 Str(r, 2),
                 Str(r, 3),
                 r.GetString(4),
-                ParseDate(r.GetString(5)),
-                Str(r, 6) is { } dwelling ? Guid.Parse(dwelling) : null,
+                beteiligte.Date(Str(r, 5)),
+                beteiligte.Reference(Str(r, 6)),
                 Str(r, 7),
                 Str(r, 8),
-                Str(r, 9) is { } whereaboutsAt ? ParseDate(whereaboutsAt) : null));
+                beteiligte.NullableDate(Str(r, 9))));
 
+        var lagemeldungen = log.In("Lagemeldungen");
         var situationReports = ReadAll(
             cn,
             "SELECT id, number, reporter, location, situation, measures, units, requests, created_by, created_at, sent_at, sent_by, etb_entry_id FROM situation_reports ORDER BY ordinal;",
             r => Domain.SituationReports.SituationReport.Rehydrate(
-                Guid.Parse(r.GetString(0)),
+                lagemeldungen.Id(Str(r, 0)),
                 NullableInt(r, 1),
                 Str(r, 2),
                 Str(r, 3),
@@ -1085,108 +1117,106 @@ public sealed class IncidentRepository
                 Str(r, 6),
                 Str(r, 7),
                 r.GetString(8),
-                ParseDate(r.GetString(9)),
-                NullableDate(r, 10),
+                lagemeldungen.Date(Str(r, 9)),
+                lagemeldungen.NullableDate(Str(r, 10)),
                 Str(r, 11),
-                NullableGuid(r, 12)));
+                lagemeldungen.Reference(Str(r, 12))));
 
+        var ausgabe = log.In("Ausgabe");
         var issuedItems = ReadAll(
             cn,
             "SELECT id, device, issued_to, issued_to_phone, issued_to_details, remark, issued_by, issued_at, returned_at, returned_by FROM issued_items ORDER BY ordinal;",
             r => Domain.Equipment.IssuedItem.Rehydrate(
-                Guid.Parse(r.GetString(0)),
+                ausgabe.Id(Str(r, 0)),
                 r.GetString(1),
                 r.GetString(2),
                 Str(r, 3),
                 Str(r, 4),
                 Str(r, 5),
-                ParseDate(r.GetString(7)),
+                ausgabe.Date(Str(r, 7)),
                 r.GetString(6),
-                NullableDate(r, 8),
+                ausgabe.NullableDate(Str(r, 8)),
                 Str(r, 9)));
 
+        var fuehrung = log.In("Führung");
         var commandNodes = ReadAll(
             cn,
             "SELECT id, kind, name, parent_id, auftrag, standort, funkgruppe, rufname, telefon, dissolved_at, funkgruppen, fuehrungsfahrzeug, position_lat, position_lon, label_dx, label_dy FROM command_nodes ORDER BY ordinal;",
             r => Domain.Leadership.CommandNode.Rehydrate(
-                Guid.Parse(r.GetString(0)),
+                fuehrung.Id(Str(r, 0)),
                 LeadershipKeys.KindFrom(Str(r, 1)),
                 r.GetString(2),
-                NullableGuid(r, 3),
+                fuehrung.Reference(Str(r, 3)),
                 Str(r, 4),
                 Str(r, 5),
                 Str(r, 6),
                 Str(r, 7),
                 Str(r, 8),
-                NullableDate(r, 9),
+                fuehrung.NullableDate(Str(r, 9)),
                 FunkgruppenJson.Read(Str(r, 10)),
                 Str(r, 11),
                 Domain.ValueObjects.GeoPoint.TryCreate(NullableDouble(r, 12), NullableDouble(r, 13)),
                 Domain.ValueObjects.LabelOffset.TryCreate(NullableDouble(r, 14), NullableDouble(r, 15))));
 
-        // A row whose ids do not read is dropped rather than refused: losing one Ebene beats an
-        // Einsatz that will not open.
+        var lagekarte = log.In("Lagekarte");
+
+        // An Ebene whose file cannot be named has nothing to show, so it is left out and reported. A
+        // forecast time that does not read counts as none: the Ebene is then shown without its hours.
         var mapOverlays = ReadAll(
             cn,
             "SELECT id, file_id, name, imported_at, imported_by, frame_count, first_time, last_time, kind, west, south, east, north, attribution, hose_line FROM map_overlays ORDER BY ordinal;",
-            r => Guid.TryParse(Str(r, 0), out var id) && Guid.TryParse(Str(r, 1), out var fileId)
+            r => Guid.TryParse(Str(r, 1), out var fileId)
                 ? Domain.Map.MapOverlay.Rehydrate(
-                    id,
+                    lagekarte.Id(Str(r, 0)),
                     fileId,
                     Str(r, 2),
-                    ParseDate(r.GetString(3)),
+                    lagekarte.Date(Str(r, 3)),
                     Str(r, 4),
                     NullableInt(r, 5) ?? 1,
-                    NullableDate(r, 6),
-                    NullableDate(r, 7),
+                    ReadableOrNone(lagekarte.NullableDate(Str(r, 6))),
+                    ReadableOrNone(lagekarte.NullableDate(Str(r, 7))),
                     (Domain.Map.MapOverlayKind)(NullableInt(r, 8) ?? 0),
                     Domain.ValueObjects.GeoBox.TryCreate(NullableDouble(r, 9), NullableDouble(r, 10), NullableDouble(r, 11), NullableDouble(r, 12)),
                     Str(r, 13),
                     HoseLineJson.Read(Str(r, 14)))
-                : null)
-            .OfType<Domain.Map.MapOverlay>()
-            .ToList();
+                : null);
+        lagekarte.Unplaced(mapOverlays.Count(x => x is null));
 
-        // Likewise: a sign whose id or place does not read costs that sign.
+        // Likewise a sign whose place does not read.
         var mapSigns = ReadAll(
             cn,
             "SELECT id, sign_key, name, position_lat, position_lon, placed_at, placed_by, is_suspected, is_acute, rotation FROM map_signs ORDER BY ordinal;",
-            r => Guid.TryParse(Str(r, 0), out var id)
-                && Domain.ValueObjects.GeoPoint.TryCreate(NullableDouble(r, 3), NullableDouble(r, 4)) is { } position
+            r => Domain.ValueObjects.GeoPoint.TryCreate(NullableDouble(r, 3), NullableDouble(r, 4)) is { } position
                 ? Domain.Map.MapSign.Rehydrate(
-                    id,
+                    lagekarte.Id(Str(r, 0)),
                     Str(r, 1),
                     Str(r, 2),
                     position,
-                    ParseDate(r.GetString(5)),
+                    lagekarte.Date(Str(r, 5)),
                     Str(r, 6),
                     (NullableInt(r, 7) ?? 0) != 0,
                     (NullableInt(r, 8) ?? 0) != 0,
                     NullableInt(r, 9) ?? 0)
-                : null)
-            .OfType<Domain.Map.MapSign>()
-            .ToList();
+                : null);
+        lagekarte.Unplaced(mapSigns.Count(x => x is null));
 
-        // Likewise: a line or area whose id does not read, or with too few points left, costs itself only.
+        // Likewise a line or area with too few points left.
         var mapSketches = ReadAll(
             cn,
             "SELECT id, sketch_key, name, label, is_area, points, drawn_at, drawn_by, is_planned, is_reversed, has_arrows FROM map_sketches ORDER BY ordinal;",
-            r => Guid.TryParse(Str(r, 0), out var id)
-                ? Domain.Map.MapSketch.Rehydrate(
-                    id,
-                    Str(r, 1),
-                    Str(r, 2),
-                    Str(r, 3),
-                    (NullableInt(r, 4) ?? 0) != 0,
-                    SketchPointsJson.Read(Str(r, 5)),
-                    ParseDate(r.GetString(6)),
-                    Str(r, 7),
-                    (NullableInt(r, 8) ?? 0) != 0,
-                    (NullableInt(r, 9) ?? 0) != 0,
-                    (NullableInt(r, 10) ?? 0) != 0)
-                : null)
-            .OfType<Domain.Map.MapSketch>()
-            .ToList();
+            r => Domain.Map.MapSketch.Rehydrate(
+                lagekarte.Id(Str(r, 0)),
+                Str(r, 1),
+                Str(r, 2),
+                Str(r, 3),
+                (NullableInt(r, 4) ?? 0) != 0,
+                SketchPointsJson.Read(Str(r, 5)),
+                lagekarte.Date(Str(r, 6)),
+                Str(r, 7),
+                (NullableInt(r, 8) ?? 0) != 0,
+                (NullableInt(r, 9) ?? 0) != 0,
+                (NullableInt(r, 10) ?? 0) != 0));
+        lagekarte.Unplaced(mapSketches.Count(x => x is null));
 
         // Legacy fallback: files written before the Einsatznummer unification carry the 4-digit
         // number in ils_number and nothing in incident_number. Load that old value as the
@@ -1196,16 +1226,16 @@ public sealed class IncidentRepository
             : meta[4] is string legacyIls ? new Domain.ValueObjects.IncidentNumber(legacyIls)
             : null;
 
-        return Incident.Rehydrate(
-            Guid.Parse((string)meta[0]!),
-            ParseDate((string)meta[1]!),
+        var incident = Incident.Rehydrate(
+            einsatz.Id(meta[0] as string),
+            einsatz.Date(meta[1] as string),
             (IncidentState)Convert.ToInt32(meta[2], CultureInfo.InvariantCulture),
             incidentNumber,
             meta[5] as string,
             meta[6] as string,
             meta[7] as string,
             meta[8] as string,
-            meta[9] is string ca ? ParseDate(ca) : null,
+            einsatz.NullableDate(meta[9] as string),
             meta[10] as string,
             checklists,
             journal,
@@ -1229,16 +1259,70 @@ public sealed class IncidentRepository
                 meta[14] as string, meta[15] as string, meta[16] as string, FunkgruppenJson.Read(meta[17] as string), meta[21] as string),
             Domain.ValueObjects.GeoPoint.TryCreate(Real(meta[18]), Real(meta[19])),
             NavOverridesJson.Read(meta[20] as string),
-            mapOverlays,
+            mapOverlays.OfType<Domain.Map.MapOverlay>(),
             gases,
             meta[22] as string,
-            meta[23] is string lead && Guid.TryParse(lead, out var leadId) ? leadId : null,
-            mapSigns,
-            mapSketches);
+            einsatz.Reference(meta[23] as string),
+            mapSigns.OfType<Domain.Map.MapSign>(),
+            mapSketches.OfType<Domain.Map.MapSketch>());
+        return new LoadedIncident(incident, log.ToDamage());
     }
 
-    private static DateTimeOffset ParseDate(string s) =>
-        DateTimeOffset.Parse(s, null, System.Globalization.DateTimeStyles.RoundtripKind);
+    /// <summary>
+    /// Writes the Einsatzdatei as it is now to a new file beside it, "… (beschädigt).lagebuch", and
+    /// returns that path. For a damaged file about to be edited: a save rewrites every table, so
+    /// what could not be read would be gone for good (#1106). Never overwrites a file, and leaves
+    /// none behind when it fails.
+    /// </summary>
+    public static string KeepDamagedCopy(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        var copy = ReserveCopy(Path.GetFullPath(path));
+        try
+        {
+            // SQLite's own backup rather than a file copy: pages still in the -wal belong to it.
+            using var source = SqliteConnectionFactory.OpenReadOnly(path);
+            using var target = SqliteConnectionFactory.OpenForBackup(copy);
+            source.BackupDatabase(target);
+        }
+        catch
+        {
+            File.Delete(copy);
+            throw;
+        }
+
+        return copy;
+    }
+
+    // Creates the file, so that the name is taken before anything is written to it.
+    private static string ReserveCopy(string fullPath)
+    {
+        var folder = Path.GetDirectoryName(fullPath);
+        var name = Path.GetFileNameWithoutExtension(fullPath);
+        var extension = Path.GetExtension(fullPath);
+        for (var i = 1; ; i++)
+        {
+            var suffix = i == 1 ? " (beschädigt)" : string.Create(CultureInfo.InvariantCulture, $" (beschädigt {i})");
+            var candidate = Path.Join(folder, name + suffix + extension);
+            if (File.Exists(candidate))
+            {
+                continue;
+            }
+
+            using var reserved = new FileStream(candidate, FileMode.CreateNew);
+            return candidate;
+        }
+    }
+
+    // Children whose parent is not in the file. They cannot be shown anywhere, so they are left out.
+    private static int CountWithout<T>(Dictionary<Guid, List<T>> childrenByParent, IEnumerable<Guid> parents)
+    {
+        var known = parents.ToHashSet();
+        return childrenByParent.Where(g => !known.Contains(g.Key)).Sum(g => g.Value.Count);
+    }
+
+    private static DateTimeOffset? ReadableOrNone(DateTimeOffset? time) =>
+        time is { } t && Domain.Time.UnreadableTime.IsUnreadable(t) ? null : time;
 
     private static string? Str(SqliteDataReader r, int i) => r.IsDBNull(i) ? null : r.GetString(i);
 
@@ -1271,15 +1355,6 @@ public sealed class IncidentRepository
 
         return values;
     }
-
-    // TryParse rather than Parse: an unreadable id degrades to "no Sicherheitstrupp recorded",
-    // which is the same stance Rehydrate takes on a stored crew -- a file that opens imperfectly
-    // beats one that will not open at all.
-    private static Guid? NullableGuid(SqliteDataReader r, int i) =>
-        !r.IsDBNull(i) && Guid.TryParse(r.GetString(i), out var g) ? g : null;
-
-    private static DateTimeOffset? NullableDate(SqliteDataReader r, int i) =>
-        r.IsDBNull(i) ? null : ParseDate(r.GetString(i));
 
     [SuppressMessage(
         "Security",

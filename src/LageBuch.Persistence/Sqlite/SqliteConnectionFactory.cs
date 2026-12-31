@@ -27,6 +27,13 @@ public static class SqliteConnectionFactory
         Open(path, SqliteOpenMode.ReadWrite, journal: false, queryOnly: true);
 
     /// <summary>
+    /// The empty file a backup is written to. Left without WAL: the backup replaces the whole
+    /// database, its journal mode included, and a WAL target of another page size refuses it.
+    /// </summary>
+    public static SqliteConnection OpenForBackup(string path) =>
+        Open(path, SqliteOpenMode.ReadWrite, journal: false);
+
+    /// <summary>
     /// Opens a connection and applies the standard PRAGMAs, disposing it if any of that fails.
     ///
     /// The cleanup is the point. Open() succeeds for any file that exists, so a file that is not a

@@ -170,7 +170,7 @@ public class IncidentStoreTests
             store.Save(path, incident);
             await store.FlushAsync();
 
-            Assert.Equal("B 1.2 260715 4242", store.Load(path).IncidentNumber!.Value);
+            Assert.Equal("B 1.2 260715 4242", store.Load(path).Incident.IncidentNumber!.Value);
         }
         finally
         {

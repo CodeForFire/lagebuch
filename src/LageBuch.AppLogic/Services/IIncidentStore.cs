@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using LageBuch.Domain;
+using LageBuch.Persistence;
 
 namespace LageBuch.AppLogic.Services;
 
@@ -16,7 +17,18 @@ public interface IIncidentStore
     /// <summary>Waits for every write queued so far via <see cref="Save"/> to complete.</summary>
     Task FlushAsync(CancellationToken cancellationToken = default);
 
-    Incident Load(string path);
+    /// <summary>
+    /// Reads the Einsatz with whatever in it can be read. A damaged value does not throw; it is
+    /// reported in <see cref="LoadedIncident.Damage"/> (#1106).
+    /// </summary>
+    LoadedIncident Load(string path);
+
+    /// <summary>
+    /// Copies the Einsatzdatei beside itself before a damaged one is edited, and returns the copy's
+    /// path. Off the calling thread, because the file holds the attachments too. Throws when no
+    /// copy could be written.
+    /// </summary>
+    Task<string> KeepDamagedCopyAsync(string path);
 
     /// <summary>
     /// Cheaply peeks at an incident file's lifecycle state without loading or migrating it, for the

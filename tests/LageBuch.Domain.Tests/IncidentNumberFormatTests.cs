@@ -1,3 +1,4 @@
+using LageBuch.Domain.Time;
 using LageBuch.Domain.ValueObjects;
 
 namespace LageBuch.Domain.Tests;
@@ -154,5 +155,14 @@ public class IncidentNumberFormatTests
         var format = Parse(string.Concat(Enumerable.Repeat("{N}", 20)) + "x");
 
         Assert.False(format.Matches(new string('1', 5000)));
+    }
+
+    [Fact]
+    public void Prefill_leaves_an_unreadable_date_out_with_the_caret_on_it()
+    {
+        var (text, caret) = Parse("B 1.2 {JJMMTT} {NNN}").Prefill(UnreadableTime.Value);
+
+        Assert.Equal("B 1.2  ", text);
+        Assert.Equal("B 1.2 ".Length, caret);
     }
 }

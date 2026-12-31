@@ -119,6 +119,8 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
             _exportStatusDetail = lastExport.Path;
         }
 
+        _damageNotice = DamageText(_local);
+
         // Seed the backing fields directly so initialization doesn't trigger a write-back/save.
         _keywordDisplay = _session.Incident.Keyword;
         _incidentNumberInput = _session.Incident.IncidentNumber?.Value ?? string.Empty;
@@ -284,6 +286,33 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
 
     [RelayCommand]
     private void DismissCommandRejected() => CommandRejected = null;
+
+    /// <summary>
+    /// Null = the Einsatzdatei read in full. Otherwise what in it was damaged (#1106), and what
+    /// became of the original, until the Lagebuchführer dismisses it.
+    /// </summary>
+    [ObservableProperty]
+    private string? _damageNotice;
+
+    [RelayCommand]
+    private void DismissDamageNotice() => DamageNotice = null;
+
+    // While the copy of a damaged file is being written, "Weiter bearbeiten" must not start another.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanContinueEditing))]
+    [NotifyCanExecuteChangedFor(nameof(ContinueEditingCommand))]
+    private bool _isKeepingOriginal;
+
+    private static string? DamageText(LocalIncidentSession? local) => local switch
+    {
+        null or { Damage.IsNone: true } => null,
+        { MustKeepOriginal: true, Incident.State: IncidentState.Open } =>
+            $"{DamageLines(local)}. Vor dem Weiterbearbeiten wird eine Kopie der Datei angelegt.",
+        _ => $"{DamageLines(local)}.",
+    };
+
+    private static string DamageLines(LocalIncidentSession local) =>
+        "Einsatzdatei beschädigt: " + string.Join(" · ", local.Damage.Lines);
 
     [ObservableProperty]
     private OperatorPromptViewModel? _pendingPrompt;
@@ -1904,7 +1933,7 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
 
     // Editable only when read-only AND not finished — a closed incident stays read-only. Resuming a
     // file is a local-only concept: a joined client has no local file to reopen (_local is null).
-    public bool CanContinueEditing => _local is not null && IsReadOnly && _session.Incident.State == IncidentState.Open;
+    public bool CanContinueEditing => _local is not null && IsReadOnly && !IsKeepingOriginal && _session.Incident.State == IncidentState.Open;
 
     [RelayCommand(CanExecute = nameof(CanContinueEditing))]
     private void ContinueEditing() =>
@@ -1931,7 +1960,51 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
             return;
         }
 
-        _local!.ContinueEditing(op); // CanContinueEditing guarantees _local is not null
+        // CanContinueEditing guarantees _local is not null
+        if (_local!.MustKeepOriginal)
+        {
+            _ = KeepOriginalThenContinueAsync(_local, op); // a failure surfaces in DamageNotice
+            return;
+        }
+
+        ContinueEditingAs(_local, op);
+    }
+
+    [SuppressMessage(
+        "Design",
+        "CA1031",
+        Justification = "A copy can fail in several ways (disk full, read-only folder, ...); surfaces in DamageNotice, and the Einsatz stays read-only.")]
+    private async Task KeepOriginalThenContinueAsync(LocalIncidentSession local, SessionOperator op)
+    {
+        IsKeepingOriginal = true;
+        string? copy = null;
+        try
+        {
+            copy = await local.KeepOriginalAsync();
+            if (_disposed)
+            {
+                return; // left meanwhile: nobody is there to edit
+            }
+
+            ContinueEditingAs(local, op);
+            DamageNotice = $"{DamageLines(local)}. Die beschädigte Datei bleibt erhalten als „{Path.GetFileName(copy)}“.";
+        }
+        catch (Exception ex)
+        {
+            var reason = copy is null
+                ? "Nicht bearbeitbar, weil keine Kopie der Datei angelegt werden konnte"
+                : "Weiterbearbeiten fehlgeschlagen";
+            DamageNotice = $"{DamageLines(local)}. {reason}: {ex.Message}";
+        }
+        finally
+        {
+            IsKeepingOriginal = false;
+        }
+    }
+
+    private void ContinueEditingAs(LocalIncidentSession local, SessionOperator op)
+    {
+        local.ContinueEditing(op);
         IsReadOnly = false; // notifies CanContinueEditing, OperatorDisplay + the commands
         LastSavedAt = _clock.Now;
         BuildChildren();
@@ -1997,8 +2070,10 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
         // The "Einsatz-" prefix says what the file is once it sits among other downloads.
         var baseName = _local is not null
             ? Path.GetFileNameWithoutExtension(_local.Path)
-            : _session.Incident.StartedAt.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture);
-        var suggested = "Einsatz-" + baseName + ".pdf";
+            : UnreadableTime.IsUnreadable(_session.Incident.StartedAt)
+                ? null
+                : _session.Incident.StartedAt.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture);
+        var suggested = baseName is null ? "Einsatz.pdf" : $"Einsatz-{baseName}.pdf";
         var path = await _dialogs.PickExportPdfAsync(suggested);
         if (string.IsNullOrWhiteSpace(path))
         {

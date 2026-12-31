@@ -56,7 +56,6 @@ public sealed class MapSketchRoundTripTests : IDisposable
     }
 
     [Theory]
-    [InlineData("id = 'kein-guid'")]
     [InlineData("points = 'x'")]
     [InlineData("points = 'null'")]
     [InlineData("points = '{}'")]

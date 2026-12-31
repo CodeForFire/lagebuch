@@ -54,13 +54,11 @@ public sealed class MapOverlayRoundTripTests : IDisposable
         Assert.Empty(loaded.MapOverlays);
     }
 
-    [Theory]
-    [InlineData("id = 'kein-guid'")]
-    [InlineData("file_id = 'kaputt'")]
-    public void A_row_whose_ids_do_not_read_is_dropped_not_the_Einsatz(string tamper)
+    [Fact]
+    public void A_row_whose_file_cannot_be_named_is_dropped_not_the_Einsatz()
     {
         IncidentRepository.Save(Path_, IncidentWithEbenen());
-        Tamper($"UPDATE map_overlays SET {tamper} WHERE name = 'Sperrgebiet';");
+        Tamper("UPDATE map_overlays SET file_id = 'kaputt' WHERE name = 'Sperrgebiet';");
 
         var loaded = IncidentRepository.Load(Path_);
 

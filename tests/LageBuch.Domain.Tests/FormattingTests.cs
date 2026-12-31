@@ -1,5 +1,6 @@
 using LageBuch.Domain.Etb;
 using LageBuch.Domain.Tasks;
+using LageBuch.Domain.Time;
 
 namespace LageBuch.Domain.Tests;
 
@@ -226,4 +227,23 @@ public class FormattingTests
 
         Assert.Equal("Von Florian 1/44 an —, „Lage“", Formatting.EtbPriorVersion(entry, 0));
     }
+
+    // #1106: a time a damaged file no longer gives must never read as the year 1.
+    [Fact]
+    public void An_unreadable_time_says_so_in_every_format()
+    {
+        string[] shown =
+        [
+            Formatting.Timestamp(UnreadableTime.Value),
+            Formatting.Date(UnreadableTime.Value),
+            Formatting.DayAndTime(UnreadableTime.Value),
+            Formatting.TimeOfDay(UnreadableTime.Value),
+        ];
+
+        Assert.All(shown, text => Assert.Equal("Zeit unlesbar", text));
+    }
+
+    [Fact]
+    public void A_time_beside_the_marker_is_printed_as_it_is() =>
+        Assert.Equal("01.01.0001 00:01", Formatting.Timestamp(UnreadableTime.Value.AddMinutes(1)));
 }

@@ -7,6 +7,7 @@ using LageBuch.AppLogic;
 using LageBuch.AppLogic.Services;
 using LageBuch.Domain;
 using LageBuch.Domain.Time;
+using LageBuch.Persistence;
 using LageBuch.Persistence.MasterData;
 
 // SA1649 (file name must match first type name) doesn't fit here: this is a deliberate grab-bag
@@ -24,7 +25,9 @@ internal sealed class InMemoryStore : IIncidentStore
 
     public Task FlushAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public Incident Load(string path) => _byPath[path];
+    public Task<string> KeepDamagedCopyAsync(string path) => throw new NotSupportedException();
+
+    public LoadedIncident Load(string path) => new(_byPath[path], LoadDamage.None);
 
     public IncidentState? TryReadState(string path) => _byPath.TryGetValue(path, out var i) ? i.State : null;
 
@@ -496,7 +499,9 @@ internal sealed class DelayedFileWriteStore : IIncidentStore
 
     public Task FlushAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public Incident Load(string path) => _saved[path];
+    public Task<string> KeepDamagedCopyAsync(string path) => throw new NotSupportedException();
+
+    public LoadedIncident Load(string path) => new(_saved[path], LoadDamage.None);
 
     public IncidentState? TryReadState(string path) => _saved.TryGetValue(path, out var i) ? i.State : null;
 

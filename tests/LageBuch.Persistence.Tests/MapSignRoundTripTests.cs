@@ -34,10 +34,9 @@ public sealed class MapSignRoundTripTests : IDisposable
     }
 
     [Theory]
-    [InlineData("id = 'kein-guid'")]
     [InlineData("position_lat = 400")]
     [InlineData("position_lon = 'dort drüben'")]
-    public void A_row_without_a_readable_id_or_place_is_dropped_not_the_Einsatz(string tamper)
+    public void A_row_without_a_readable_place_is_dropped_not_the_Einsatz(string tamper)
     {
         IncidentRepository.Save(Path_, IncidentWithSigns());
         Tamper($"UPDATE map_signs SET {tamper} WHERE ordinal = 0;");

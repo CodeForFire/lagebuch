@@ -229,7 +229,7 @@ public sealed class DispatchInboxViewModelTests : IDisposable
 
         Assert.NotNull(opened);
         Assert.Equal("20261108-1717 THL 2 T2917" + IncidentFileExtension.Current, dialogs.LastSuggestedSaveName);
-        var incident = store.Load("/x.lagebuch");
+        var incident = store.Load("/x.lagebuch").Incident;
         Assert.Equal(DispatchSamples.IncidentNumber, incident.IncidentNumber?.Value);
         Assert.Equal("THL 2 T2917", incident.Keyword);
         Assert.Equal("Hauptstraße", incident.Street);
@@ -286,7 +286,7 @@ public sealed class DispatchInboxViewModelTests : IDisposable
         ConfirmOperator(shell);
 
         Assert.IsType<IncidentWorkspaceViewModel>(shell.CurrentView);
-        Assert.Equal(DispatchSamples.IncidentNumber, store.Load("/x.lagebuch").IncidentNumber?.Value);
+        Assert.Equal(DispatchSamples.IncidentNumber, store.Load("/x.lagebuch").Incident.IncidentNumber?.Value);
     }
 
     [Fact]
@@ -298,7 +298,7 @@ public sealed class DispatchInboxViewModelTests : IDisposable
         shell.RequestNewIncidentCommand.Execute(null);
         ConfirmOperator(shell);
 
-        Assert.Null(store.Load("/x.lagebuch").IncidentNumber);
+        Assert.Null(store.Load("/x.lagebuch").Incident.IncidentNumber);
         Assert.Empty(_store.Handled);
     }
 
@@ -340,7 +340,7 @@ public sealed class DispatchInboxViewModelTests : IDisposable
         Assert.Null(home.Dispatch.Offer);
         ConfirmOperator(shell);
 
-        Assert.Equal(DispatchSamples.IncidentNumber, store.Load("/x.lagebuch").IncidentNumber?.Value);
+        Assert.Equal(DispatchSamples.IncidentNumber, store.Load("/x.lagebuch").Incident.IncidentNumber?.Value);
         Assert.Single(_store.Handled);
     }
 
@@ -356,7 +356,7 @@ public sealed class DispatchInboxViewModelTests : IDisposable
         shell.RequestNewIncidentCommand.Execute(null);
         ConfirmOperator(shell);
 
-        Assert.Null(store.Load("/x.lagebuch").IncidentNumber);
+        Assert.Null(store.Load("/x.lagebuch").Incident.IncidentNumber);
         Assert.Empty(_store.Handled);
     }
 

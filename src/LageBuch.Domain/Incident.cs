@@ -614,8 +614,8 @@ public sealed class Incident
         var assigned = existing.WithSection(sectionId, sectionName);
         _journal[index] = assigned;
         var text = sectionName is not null
-            ? $"ETB-Eintrag {existing.Timestamp:HH:mm} → {sectionName}"
-            : $"ETB-Eintrag {existing.Timestamp:HH:mm}: Abschnitt aufgehoben (vorher {existing.SectionName ?? "unbekannt"})";
+            ? $"ETB-Eintrag {Formatting.TimeOfDay(existing.Timestamp)} → {sectionName}"
+            : $"ETB-Eintrag {Formatting.TimeOfDay(existing.Timestamp)}: Abschnitt aufgehoben (vorher {existing.SectionName ?? "unbekannt"})";
         AppendSystemEntry(clock, op, text);
         return assigned;
     }
@@ -676,7 +676,7 @@ public sealed class Incident
         // changed -- nothing to trace in that case.
         if (edited.Edits.Count > existing.Edits.Count)
         {
-            AppendSystemEntry(clock, op, $"ETB-Eintrag {existing.Timestamp:HH:mm} bearbeitet");
+            AppendSystemEntry(clock, op, $"ETB-Eintrag {Formatting.TimeOfDay(existing.Timestamp)} bearbeitet");
         }
 
         return edited;

@@ -15,6 +15,7 @@ using LageBuch.AppLogic.ViewModels;
 using LageBuch.Domain;
 using LageBuch.Domain.Etb;
 using LageBuch.Domain.Time;
+using LageBuch.Persistence;
 using LageBuch.Persistence.MasterData;
 
 // SA1649 (file name must match first type name) doesn't fit here: this is a deliberate grab-bag
@@ -38,7 +39,11 @@ internal sealed class FakeStore : IIncidentStore
 
     public Task FlushAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public Incident Load(string path) => _d[path];
+    public Task<string> KeepDamagedCopyAsync(string path) => throw new NotSupportedException();
+
+    public LoadDamage Damage { get; set; } = LoadDamage.None;
+
+    public LoadedIncident Load(string path) => new(_d[path], Damage);
 
     public IncidentState? TryReadState(string path) => _d.TryGetValue(path, out var i) ? i.State : null;
 

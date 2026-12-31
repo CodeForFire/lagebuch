@@ -81,7 +81,9 @@ public sealed class IncidentStore : IIncidentStore
         return tcs.Task;
     }
 
-    public Incident Load(string path) => IncidentRepository.Load(path);
+    public LoadedIncident Load(string path) => IncidentRepository.LoadWithDamage(path);
+
+    public Task<string> KeepDamagedCopyAsync(string path) => Task.Run(() => IncidentRepository.KeepDamagedCopy(path));
 
     public IncidentState? TryReadState(string path) => IncidentRepository.TryReadState(path);
 

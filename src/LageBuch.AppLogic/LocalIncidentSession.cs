@@ -10,6 +10,7 @@ using LageBuch.Domain.Map;
 using LageBuch.Domain.Tasks;
 using LageBuch.Domain.Time;
 using LageBuch.Domain.ValueObjects;
+using LageBuch.Persistence;
 using LageBuch.Sync;
 
 namespace LageBuch.AppLogic;
@@ -25,13 +26,18 @@ public sealed class LocalIncidentSession : IIncidentSession
     private readonly IIncidentStore _store;
     private readonly IClock _clock;
 
-    private LocalIncidentSession(IIncidentStore store, IClock clock, Incident incident, string path, SessionOperator? op)
+    // Set once the damaged original is safe, so that only one copy is made.
+    private bool _originalKept;
+
+    private LocalIncidentSession(
+        IIncidentStore store, IClock clock, Incident incident, string path, SessionOperator? op, LoadDamage? damage = null)
     {
         _store = store;
         _clock = clock;
         Incident = incident;
         Path = path;
         Operator = op;
+        Damage = damage ?? LoadDamage.None;
     }
 
     public Incident Incident { get; }
@@ -39,6 +45,12 @@ public sealed class LocalIncidentSession : IIncidentSession
     public string Path { get; }
 
     public SessionOperator? Operator { get; private set; }
+
+    /// <summary>What the file held but could not be read when it was opened (#1106).</summary>
+    public LoadDamage Damage { get; }
+
+    /// <summary>Whether <see cref="KeepOriginalAsync"/> has to run before this Einsatz may be edited.</summary>
+    public bool MustKeepOriginal => Damage.LosesOriginal && !_originalKept;
 
     public event Action? Changed;
 
@@ -77,14 +89,19 @@ public sealed class LocalIncidentSession : IIncidentSession
     public static LocalIncidentSession Open(IIncidentStore store, IClock clock, string path, SessionOperator? op)
     {
         ArgumentNullException.ThrowIfNull(store);
-        var incident = store.Load(path);
+        var (incident, damage) = store.Load(path);
         if (incident.State == IncidentState.Open && op is null)
         {
             throw new InvalidOperationException("Ein offener Einsatz erfordert einen Bearbeiter.");
         }
 
+        if (incident.State == IncidentState.Open && damage.LosesOriginal)
+        {
+            throw new InvalidOperationException("Eine beschädigte Einsatzdatei wird zuerst schreibgeschützt geöffnet.");
+        }
+
         var effectiveOperator = incident.State == IncidentState.Closed ? null : op;
-        return new LocalIncidentSession(store, clock, incident, path, effectiveOperator);
+        return new LocalIncidentSession(store, clock, incident, path, effectiveOperator, damage);
     }
 
     // Opens any incident read-only, regardless of state, without requiring an operator.
@@ -92,7 +109,19 @@ public sealed class LocalIncidentSession : IIncidentSession
     public static LocalIncidentSession OpenReadOnly(IIncidentStore store, IClock clock, string path)
     {
         ArgumentNullException.ThrowIfNull(store);
-        return new LocalIncidentSession(store, clock, store.Load(path), path, op: null);
+        var (incident, damage) = store.Load(path);
+        return new LocalIncidentSession(store, clock, incident, path, op: null, damage);
+    }
+
+    /// <summary>
+    /// Copies the damaged Einsatzdatei beside itself and returns the copy's path. The first save
+    /// after this overwrites what could not be read, so <see cref="ContinueEditing"/> insists on it.
+    /// </summary>
+    public async Task<string> KeepOriginalAsync()
+    {
+        var copy = await _store.KeepDamagedCopyAsync(Path);
+        _originalKept = true;
+        return copy;
     }
 
     // Upgrades a read-only-opened, still-open incident to editable by attaching an operator.
@@ -107,6 +136,11 @@ public sealed class LocalIncidentSession : IIncidentSession
         if (Operator is not null)
         {
             return; // already editable
+        }
+
+        if (MustKeepOriginal)
+        {
+            throw new InvalidOperationException("Von der beschädigten Einsatzdatei gibt es noch keine Kopie.");
         }
 
         Operator = op;

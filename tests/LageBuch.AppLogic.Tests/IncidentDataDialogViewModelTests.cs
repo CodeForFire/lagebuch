@@ -54,7 +54,7 @@ public class IncidentDataDialogViewModelTests
         vm.District = "FFB";
         vm.SaveCommand.Execute(null);
 
-        var saved = store.Load("/x.lagebuch");
+        var saved = store.Load("/x.lagebuch").Incident;
         Assert.Equal("B3P", saved.Keyword);
         Assert.Equal("B 1.2 260715 123", saved.IncidentNumber!.Value);
         Assert.Equal("Hauptstr. 12", saved.Street);
@@ -76,7 +76,7 @@ public class IncidentDataDialogViewModelTests
         vm.District = "Puch";
         vm.SaveCommand.Execute(null);
 
-        var saved = store.Load("/x.lagebuch");
+        var saved = store.Load("/x.lagebuch").Incident;
         Assert.Equal("12", saved.HouseNumber);
         Assert.Equal("82256", saved.PostalCode);
         Assert.Equal("Fürstenfeldbruck", saved.Place);
@@ -95,7 +95,7 @@ public class IncidentDataDialogViewModelTests
 
         Assert.True(vm.HasChanges);
         vm.SaveCommand.Execute(null);
-        Assert.Equal("Hauptstr. 12, Puch, 82256 Fürstenfeldbruck", Formatting.Address(store.Load("/x.lagebuch")));
+        Assert.Equal("Hauptstr. 12, Puch, 82256 Fürstenfeldbruck", Formatting.Address(store.Load("/x.lagebuch").Incident));
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public class IncidentDataDialogViewModelTests
         vm.Keyword = " b3 person ";
         vm.SaveCommand.Execute(null);
 
-        Assert.Equal("B3 Person", store.Load("/x.lagebuch").Keyword);
+        Assert.Equal("B3 Person", store.Load("/x.lagebuch").Incident.Keyword);
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public class IncidentDataDialogViewModelTests
         vm.Keyword = "Ölspur";
         vm.SaveCommand.Execute(null);
 
-        Assert.Equal("Ölspur", store.Load("/x.lagebuch").Keyword);
+        Assert.Equal("Ölspur", store.Load("/x.lagebuch").Incident.Keyword);
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public class IncidentDataDialogViewModelTests
         vm.District = " ";
         vm.SaveCommand.Execute(null);
 
-        var saved = store.Load("/x.lagebuch");
+        var saved = store.Load("/x.lagebuch").Incident;
         Assert.Null(saved.Keyword);
         Assert.Null(saved.IncidentNumber);
         Assert.Null(saved.Street);
@@ -163,7 +163,7 @@ public class IncidentDataDialogViewModelTests
         vm.Street = "Hauptstr. 12";
 
         Assert.Equal(before, store.SaveCount);
-        Assert.Null(store.Load("/x.lagebuch").Keyword);
+        Assert.Null(store.Load("/x.lagebuch").Incident.Keyword);
     }
 
     [Fact]
@@ -242,7 +242,7 @@ public class IncidentDataDialogViewModelTests
         Assert.Equal(1, closed);
         Assert.False(vm.IsDiscardConfirmOpen);
         Assert.Equal(before, store.SaveCount);
-        Assert.Equal("B3P", store.Load("/x.lagebuch").Keyword);
+        Assert.Equal("B3P", store.Load("/x.lagebuch").Incident.Keyword);
     }
 
     [Fact]
@@ -324,7 +324,7 @@ public class IncidentDataDialogViewModelTests
         vm.SaveCommand.Execute(null);
 
         Assert.Equal(before + 1, store.SaveCount);
-        Assert.Equal("Hauptstr. 12", store.Load("/x.lagebuch").Street);
+        Assert.Equal("Hauptstr. 12", store.Load("/x.lagebuch").Incident.Street);
     }
 
     [Fact]
@@ -388,7 +388,7 @@ public class IncidentDataDialogViewModelTests
         vm.District = "puch";
         vm.SaveCommand.Execute(null);
 
-        var saved = store.Load("/x.lagebuch");
+        var saved = store.Load("/x.lagebuch").Incident;
         Assert.Equal("Hauptstraße", saved.Street);
         Assert.Equal("Puch", saved.District);
         Assert.Equal("82256", saved.PostalCode);
@@ -468,7 +468,7 @@ public class IncidentDataDialogViewModelTests
 
         Assert.Null(vm.District);
         Assert.Null(vm.PostalCode);
-        Assert.Equal("Feldweg am Weiher", store.Load("/x.lagebuch").Street);
+        Assert.Equal("Feldweg am Weiher", store.Load("/x.lagebuch").Incident.Street);
     }
 
     // #462: the brigade's Einsatznummer format types the known parts and leaves the Leitstelle's
@@ -530,7 +530,7 @@ public class IncidentDataDialogViewModelTests
         vm.Keyword = "B3P";
         vm.SaveCommand.Execute(null);
 
-        var saved = store.Load("/x.lagebuch");
+        var saved = store.Load("/x.lagebuch").Incident;
         Assert.Equal("B3P", saved.Keyword);
         Assert.Null(saved.IncidentNumber);
     }
@@ -544,7 +544,7 @@ public class IncidentDataDialogViewModelTests
         vm.IncidentNumber += "123";
         vm.SaveCommand.Execute(null);
 
-        Assert.Equal("B 1.2 260622 123", store.Load("/x.lagebuch").IncidentNumber!.Value);
+        Assert.Equal("B 1.2 260622 123", store.Load("/x.lagebuch").Incident.IncidentNumber!.Value);
     }
 
     [Fact]
@@ -561,7 +561,7 @@ public class IncidentDataDialogViewModelTests
         Assert.Equal("Entspricht nicht dem Format B 1.2 {JJMMTT} {NNN}", vm.IncidentNumberFormatHint);
         Assert.Contains(nameof(vm.ShowIncidentNumberFormatHint), raised);
         vm.SaveCommand.Execute(null);
-        Assert.Equal("4711", store.Load("/x.lagebuch").IncidentNumber!.Value);
+        Assert.Equal("4711", store.Load("/x.lagebuch").Incident.IncidentNumber!.Value);
     }
 
     [Theory]
@@ -639,7 +639,7 @@ public class IncidentDataDialogViewModelTests
         vm.Keyword = "B3P";
         vm.SaveCommand.Execute(null);
 
-        var saved = store.Load("/x.lagebuch");
+        var saved = store.Load("/x.lagebuch").Incident;
         Assert.Equal("B3P", saved.Keyword);
         Assert.Null(saved.IncidentNumber);
     }

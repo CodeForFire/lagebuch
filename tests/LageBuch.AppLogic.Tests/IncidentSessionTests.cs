@@ -2,6 +2,7 @@ using LageBuch.AppLogic.Services;
 using LageBuch.Domain;
 using LageBuch.Domain.Etb;
 using LageBuch.Domain.Time;
+using LageBuch.Persistence;
 using Microsoft.Data.Sqlite;
 
 namespace LageBuch.AppLogic.Tests;
@@ -41,7 +42,7 @@ public class IncidentSessionTests
             Array.Empty<(string, bool)>());
         session.Save();
         Assert.Equal(2, store.SaveCount); // start + explicit save
-        Assert.Equal(session.Incident.Id, store.Load("/x.lagebuch").Id);
+        Assert.Equal(session.Incident.Id, store.Load("/x.lagebuch").Incident.Id);
     }
 
     [Fact]
@@ -575,7 +576,22 @@ internal sealed class FakeStore : IIncidentStore
         return Task.CompletedTask;
     }
 
-    public Incident Load(string path) => _saved[path];
+    /// <summary>What <see cref="Load"/> reports as unreadable.</summary>
+    public LoadDamage Damage { get; set; } = LoadDamage.None;
+
+    /// <summary>What <see cref="KeepDamagedCopyAsync"/> answers with; tests complete or fail it.</summary>
+    public TaskCompletionSource<string> Copy { get; } = new();
+
+    /// <summary>One <see cref="SaveCount"/> per copy asked for, as it stood at that moment.</summary>
+    public List<int> SaveCountAtCopy { get; } = [];
+
+    public Task<string> KeepDamagedCopyAsync(string path)
+    {
+        SaveCountAtCopy.Add(SaveCount);
+        return Copy.Task;
+    }
+
+    public LoadedIncident Load(string path) => new(_saved[path], Damage);
 
     public IncidentState? TryReadState(string path) => _saved.TryGetValue(path, out var i) ? i.State : null;
 
@@ -671,7 +687,9 @@ internal sealed class DelayedFileWriteStore : IIncidentStore
 
     public Task FlushAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public Incident Load(string path) => _saved[path];
+    public Task<string> KeepDamagedCopyAsync(string path) => throw new NotSupportedException();
+
+    public LoadedIncident Load(string path) => new(_saved[path], LoadDamage.None);
 
     public IncidentState? TryReadState(string path) => _saved.TryGetValue(path, out var i) ? i.State : null;
 

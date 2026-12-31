@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services;
+using LageBuch.Domain;
 using LageBuch.Domain.Time;
 using LageBuch.Persistence.MasterData;
 
@@ -384,8 +385,12 @@ public sealed partial class ForceRow : ObservableObject
             return $"Stärke {e.PreviousZugfuehrerCount}/{e.PreviousOfficerCount}/{fromMannschaft}/{e.PreviousPersonnelCount}"
                  + $" → {toZugfuehrer}/{toOfficer}/{toMannschaft}/{toPerson}"
                  + $", davon AGT {e.PreviousScbaCount} → {toScba}"
-                 + $" — {e.EditedBy}, {e.EditedAt.LocalDateTime:dd.MM. HH:mm}";
+                 + $" — {e.EditedBy}, {EditedAtDisplay(e.EditedAt)}";
         }).ToArray();
+
+    // Asked before the conversion: west of UTC a local time would no longer be the marker.
+    private static string EditedAtDisplay(DateTimeOffset at) =>
+        Formatting.DayAndTime(UnreadableTime.IsUnreadable(at) ? at : at.ToLocalTime());
 }
 
 public sealed partial class ForcesViewModel : ObservableObject, INarrowAware, IEntryForm, IDisposable
