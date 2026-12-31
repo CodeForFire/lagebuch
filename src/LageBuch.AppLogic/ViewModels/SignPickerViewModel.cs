@@ -33,7 +33,10 @@ public sealed partial class SignPickerViewModel : ObservableObject
 
     public ObservableCollection<SignPickerCategory> Categories { get; }
 
-    public ObservableCollection<SignTile> Signs { get; } = new();
+    /// <summary>The signs of the open group or the search, replaced as a whole.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EmptyHint))]
+    private IReadOnlyList<SignTile> _signs = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Heading))]
@@ -132,13 +135,7 @@ public sealed partial class SignPickerViewModel : ObservableObject
             : SelectedCategory is { IsFavourites: true } ? _favourites.Signs
             : SelectedCategory?.Category is { } category ? SignCatalogue.All.Where(s => s.Category == category).ToList()
             : SignCatalogue.All;
-        Signs.Clear();
-        foreach (var sign in signs)
-        {
-            Signs.Add(new SignTile(sign, _favourites.Contains(sign.Key)));
-        }
-
-        OnPropertyChanged(nameof(EmptyHint));
+        Signs = signs.Select(s => new SignTile(s, _favourites.Contains(s.Key))).ToList();
     }
 
     private void UpdateFavouriteCount()

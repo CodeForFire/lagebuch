@@ -26,6 +26,9 @@
     <Style Selector="Panel#WorkspaceRoot.narrow Panel.sign-tile">
       <Setter Property="Width" Value="156" />
     </Style>
+    <Style Selector="Panel#WorkspaceRoot.narrow c|TileRows">
+      <Setter Property="TileWidth" Value="156" />
+    </Style>
     <!-- A style, because a value set in the tile's template loses to Button.icon-btn's own. -->
     <Style Selector="Button.icon-btn PathIcon.favourite">
       <Setter Property="Foreground" Value="{DynamicResource AmberTextBrush}" />
@@ -101,50 +104,64 @@
                      Foreground="{DynamicResource TextSecondaryBrush}"
                      IsVisible="{Binding EmptyHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <ScrollViewer x:Name="SignTilesScroll">
-            <ItemsControl x:Name="SignTiles" ItemsSource="{Binding Signs}">
-              <ItemsControl.ItemsPanel>
+            <!-- Rows, so that only the ones on screen are built. RowTabNavigation keeps Tab walking
+                 into those not built yet. -->
+            <c:TileRows x:Name="SignTiles" Tiles="{Binding Signs}" TileSpacing="8"
+                        b:RowTabNavigation.IsEnabled="True">
+              <c:TileRows.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                  <VirtualizingStackPanel />
                 </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:SignTile">
-                  <!-- ReflectionBinding: the commands live on the ItemsControl's DataContext,
-                       object-typed under compiled bindings. -->
-                  <Panel Classes="sign-tile">
-                    <Button Classes="sign-choice" AutomationProperties.Name="{Binding PlaceLabel}"
-                            Command="{ReflectionBinding $parent[ItemsControl].DataContext.PickCommand}"
-                            CommandParameter="{Binding}">
-                      <ToolTip.Tip>
-                        <StackPanel>
-                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                          <TextBlock Text="{Binding Meaning}" IsVisible="{Binding Meaning, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                     TextWrapping="Wrap" MaxWidth="280" />
-                        </StackPanel>
-                      </ToolTip.Tip>
-                      <StackPanel Spacing="6">
-                        <Border Classes="sign-plate" Width="60" Height="60" HorizontalAlignment="Center">
-                          <c:MapSignControl Definition="{Binding Definition}" SymbolSize="50" />
-                        </Border>
-                        <TextBlock Classes="sign-name" Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" />
-                        <Panel IsVisible="{Binding HasMeaning}">
-                          <TextBlock Classes="sign-meaning" Text="{Binding Meaning}" TextWrapping="Wrap" TextAlignment="Center" />
+              </c:TileRows.ItemsPanel>
+              <c:TileRows.ItemTemplate>
+                <DataTemplate x:DataType="x:Object">
+                  <ItemsControl ItemsSource="{Binding}" Margin="0,0,0,8">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SignTile">
+                        <!-- ReflectionBinding: the commands live on the TileRows' DataContext,
+                             object-typed under compiled bindings. -->
+                        <Panel Classes="sign-tile">
+                          <Button Classes="sign-choice" AutomationProperties.Name="{Binding PlaceLabel}"
+                                  Command="{ReflectionBinding $parent[c:TileRows].DataContext.PickCommand}"
+                                  CommandParameter="{Binding}">
+                            <ToolTip.Tip>
+                              <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Meaning}" IsVisible="{Binding Meaning, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                           TextWrapping="Wrap" MaxWidth="280" />
+                              </StackPanel>
+                            </ToolTip.Tip>
+                            <StackPanel Spacing="6">
+                              <Border Classes="sign-plate" Width="60" Height="60" HorizontalAlignment="Center">
+                                <c:MapSignControl Definition="{Binding Definition}" SymbolSize="50" />
+                              </Border>
+                              <TextBlock Classes="sign-name" Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" />
+                              <Panel IsVisible="{Binding HasMeaning}">
+                                <TextBlock Classes="sign-meaning" Text="{Binding Meaning}" TextWrapping="Wrap" TextAlignment="Center" />
+                              </Panel>
+                            </StackPanel>
+                          </Button>
+                          <Button Classes="icon-btn" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                  ToolTip.Tip="{Binding StarTip}" AutomationProperties.Name="{Binding StarLabel}"
+                                  Command="{ReflectionBinding $parent[c:TileRows].DataContext.ToggleFavouriteCommand}"
+                                  CommandParameter="{Binding}">
+                            <Panel>
+                              <PathIcon IsVisible="{Binding IsFavourite}" Classes="favourite" Data="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                              <PathIcon IsVisible="{Binding !IsFavourite}" Data="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z" />
+                            </Panel>
+                          </Button>
                         </Panel>
-                      </StackPanel>
-                    </Button>
-                    <Button Classes="icon-btn" HorizontalAlignment="Right" VerticalAlignment="Top"
-                            ToolTip.Tip="{Binding StarTip}" AutomationProperties.Name="{Binding StarLabel}"
-                            Command="{ReflectionBinding $parent[ItemsControl].DataContext.ToggleFavouriteCommand}"
-                            CommandParameter="{Binding}">
-                      <Panel>
-                        <PathIcon IsVisible="{Binding IsFavourite}" Classes="favourite" Data="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                        <PathIcon IsVisible="{Binding !IsFavourite}" Data="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z" />
-                      </Panel>
-                    </Button>
-                  </Panel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
                 </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+              </c:TileRows.ItemTemplate>
+            </c:TileRows>
           </ScrollViewer>
         </DockPanel>
         <StackPanel Grid.Row="4" Margin="20,10,20,16" Spacing="2">
