@@ -472,8 +472,9 @@ standing replacement for the persona prompts.
 **Evidence**
 - Run a clean build with `make clean ci`. An incremental build hides XAML
   deprecations.
-- Run `make codeql` when the diff touches `.cs` code. A green `make clean ci`
-  says nothing about CodeQL; see [Static analysis](#static-analysis).
+- CodeQL runs on the pull request, not before the push. A green `make clean ci`
+  says nothing about it, so check its result there; see
+  [Static analysis](#static-analysis).
 - When a test fails, search the log for `Test Run Failed`. The tail of the log
   says `0 Error(s)` even when a test assembly failed.
 - "Done" means you saw the output, not that you expect it to pass.
@@ -575,12 +576,13 @@ avoid:
 | `cs/catch-nullreferenceexception` | `catch (NullReferenceException)` | Check for `null` before the call | — |
 | `cs/complex-block` | Four loops or `if`s with bodies one after another in one block | Pull the repeated loop into a helper | — |
 
-**Run `make codeql` before pushing a branch that touches `.cs` code.** It runs
-the pull request's CodeQL analysis on this machine: the same CodeQL bundle (read
-from the action commit `codeql.yml` pins), the same `security-and-quality`
-queries, the same build and the same exclusions. It fails when a result lands
-on a line the branch changed, which is what the ruleset would block. A first
-run takes about ten minutes; the bundle is cached under `~/.cache/lagebuch-codeql`.
+**Leave CodeQL to the pull request.** CI analyses every one, and the ruleset
+blocks the merge when a result lands on a line the branch changed. Fix a finding
+in a follow-up commit. `make codeql` is optional: it runs the same analysis on
+this machine, with the same CodeQL bundle (read from the action commit
+`codeql.yml` pins), queries, build and exclusions. Use it to reproduce a finding
+or to try a fix, not before every push, because each run rebuilds everything and
+takes five to ten minutes. The bundle is cached under `~/.cache/lagebuch-codeql`.
 `scripts/codeql-results.py` is shared with CI. It drops every result in generated
 code under `obj/` before upload, because `paths-ignore` cannot. Generated code
 therefore never opens an alert and never needs an exclusion.
