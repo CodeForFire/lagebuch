@@ -26,8 +26,9 @@
     <Style Selector="Panel#WorkspaceRoot.narrow Panel.sign-tile">
       <Setter Property="Width" Value="156" />
     </Style>
-    <Style Selector="Panel#WorkspaceRoot.narrow c|TileRows">
-      <Setter Property="TileWidth" Value="156" />
+    <!-- By name: TileRows takes the style key of ItemsControl, so its own type matches nothing. -->
+    <Style Selector="Panel#WorkspaceRoot.narrow ItemsControl#SignTiles">
+      <Setter Property="c:TileRows.TileWidth" Value="156" />
     </Style>
     <!-- A style, because a value set in the tile's template loses to Button.icon-btn's own. -->
     <Style Selector="Button.icon-btn PathIcon.favourite">

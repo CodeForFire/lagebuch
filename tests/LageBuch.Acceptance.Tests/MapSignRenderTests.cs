@@ -265,6 +265,26 @@ public sealed class MapSignRenderTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void No_row_of_the_picker_is_wider_than_the_picker_at_any_narrow_width()
+    {
+        var (window, root, _) = ShowPicker(phone: true);
+        var scroll = Named<ScrollViewer>(root, "SignTilesScroll");
+
+        // The widths around the one where a third tile starts to fit.
+        for (var width = 460; width <= 620; width += 10)
+        {
+            window.Width = width;
+            Dispatcher.UIThread.RunJobs();
+            var right = root.GetVisualDescendants().OfType<Panel>()
+                .Where(p => p.Classes.Contains("sign-tile") && p.IsEffectivelyVisible)
+                .Max(p => p.TranslatePoint(new Point(p.Bounds.Width, 0), scroll)?.X ?? 0);
+            Assert.True(right <= scroll.Bounds.Width + 0.5, $"Window {width}: tiles end at {right} of {scroll.Bounds.Width}.");
+        }
+
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void Tab_walks_through_the_signs_in_order_also_into_rows_not_built_yet()
     {
         var (window, root, _) = ShowPicker(phone: false);
