@@ -167,6 +167,36 @@ public sealed class LagekarteSketchRenderTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void The_unfolded_sections_of_the_panel_never_cover_each_other()
+    {
+        var (window, view, vm, _) = Show();
+        using var map = vm;
+
+        // About what the workspace leaves the Lagekarte in a window 1030 px high.
+        window.Height = 575;
+        Unfold(view);
+        Save(window, "karte-linien-niedrig.png");
+
+        var scroll = Named<ScrollViewer>(view, "UnitPanelScroll");
+        string[] names = ["PlaceEinsatzortButton", "NoUnitsHint", "SketchToggle", "SketchScroll", "SignToggle", "SignScroll", "OverlayToggle"];
+        var sections = names.Select(name => view.GetVisualDescendants().OfType<Control>().Single(c => c.Name == name)).ToList();
+        foreach (var (upper, lower) in sections.Zip(sections.Skip(1)))
+        {
+            var end = upper.TranslatePoint(new Point(0, upper.Bounds.Height), scroll)?.Y ?? 0;
+            var start = lower.TranslatePoint(default, scroll)?.Y ?? 0;
+            Assert.True(end <= start + 0.5, $"{upper.Name} ends at {end}, {lower.Name} starts at {start}");
+        }
+
+        // What does not fit is reached by scrolling the panel.
+        sections[^1].BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+        Save(window, "karte-linien-niedrig-unten.png");
+        var foot = sections[^1].TranslatePoint(new Point(0, sections[^1].Bounds.Height), scroll)?.Y ?? 0;
+        Assert.InRange(foot, 0, scroll.Bounds.Height + 0.5);
+        window.Close();
+    }
+
     [AvaloniaTheory]
     [InlineData(false, 0)]
     [InlineData(true, 0)]

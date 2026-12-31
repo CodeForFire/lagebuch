@@ -26,17 +26,14 @@
       <Setter Property="MaxHeight" Value="360" />
       <Setter Property="Margin" Value="0,12,0,0" />
     </Style>
-    <!-- Large text (#1060): on a phone the panel scrolls as a whole and leaves the map its half; a
-         tablet, narrow only by its text, keeps the panel beside the map. -->
+    <!-- The panel scrolls as a whole on every screen: unfolded, its sections need more than a phone
+         or a low window has, and a DockPanel out of room draws them on top of each other. -->
     <Style Selector="ScrollViewer#UnitPanelScroll">
       <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
-      <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
-    </Style>
-    <!-- Every phone scrolls the panel as a whole: with TAKTISCHE ZEICHEN (#1079) its sections no
-         longer fit the panel's height, and EINHEITEN would be left with none. -->
-    <Style Selector="Panel#WorkspaceRoot.narrow ScrollViewer#UnitPanelScroll">
       <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
     </Style>
+    <!-- Large text (#1060): on a phone the panel leaves the map its half; a tablet, narrow only by
+         its text, keeps the panel beside the map. -->
     <Style Selector=":is(Control).large-text Panel#WorkspaceRoot.narrow Border#UnitPanel">
       <Setter Property="MaxHeight" Value="240" />
     </Style>
