@@ -217,7 +217,99 @@ public sealed class MapSignRenderTests : IDisposable
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
-    public void The_picker_shows_every_sign_with_its_name_and_its_star(bool phone)
+    public void The_picker_shows_the_signs_with_name_and_star_and_builds_only_the_rows_near_the_view(bool phone)
+    {
+        var (window, root, picker) = ShowPicker(phone);
+
+        // Building all of them froze a tablet for 14 seconds.
+        Assert.InRange(Tiles(root).Count, 4, SignCatalogue.All.Count / 2);
+        Assert.Equal(SignCatalogue.All.Take(Tiles(root).Count), Tiles(root));
+        Assert.NotEqual(phone, Named<ListBox>(root, "CategoryList").IsVisible);
+        Assert.Equal(phone, Named<ComboBox>(root, "CategoryPicker").IsVisible);
+
+        // Without a pointer to hover with, the meaning is written under the name.
+        picker.Query = "befahrbar";
+        Dispatcher.UIThread.RunJobs();
+        var meaning = root.GetVisualDescendants().OfType<TextBlock>()
+            .First(t => t.Classes.Contains("sign-meaning") && t.Text == "Für Einsatzkräfte befahrbar");
+        Assert.Equal(phone, meaning.IsVisible);
+        picker.Query = string.Empty;
+        Dispatcher.UIThread.RunJobs();
+
+        using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame.");
+        frame.SavePng(Path.Join(Shots(), phone ? "zeichen-auswahl-telefon.png" : "zeichen-auswahl.png"));
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Scrolling_the_picker_to_the_end_shows_the_last_sign_and_a_group_shows_its_own(bool phone)
+    {
+        var (window, root, picker) = ShowPicker(phone);
+        var scroll = Named<ScrollViewer>(root, "SignTilesScroll");
+
+        // The rows not built yet have an estimated height, so the end moves until it is reached.
+        for (var i = 0; i < 20 && !Tiles(root).Contains(SignCatalogue.All[^1]); i++)
+        {
+            scroll.ScrollToEnd();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.Contains(SignCatalogue.All[^1], Tiles(root));
+
+        picker.SelectedCategory = picker.Categories.Single(c => c.Category == SignCategory.Wasserrettung);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(SignCatalogue.All.Where(s => s.Category == SignCategory.Wasserrettung), Tiles(root));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void No_row_of_the_picker_is_wider_than_the_picker_at_any_narrow_width()
+    {
+        var (window, root, _) = ShowPicker(phone: true);
+        var scroll = Named<ScrollViewer>(root, "SignTilesScroll");
+
+        // The widths around the one where a third tile starts to fit.
+        for (var width = 460; width <= 620; width += 10)
+        {
+            window.Width = width;
+            Dispatcher.UIThread.RunJobs();
+            var right = root.GetVisualDescendants().OfType<Panel>()
+                .Where(p => p.Classes.Contains("sign-tile") && p.IsEffectivelyVisible)
+                .Max(p => p.TranslatePoint(new Point(p.Bounds.Width, 0), scroll)?.X ?? 0);
+            Assert.True(right <= scroll.Bounds.Width + 0.5, $"Window {width}: tiles end at {right} of {scroll.Bounds.Width}.");
+        }
+
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Tab_walks_through_the_signs_in_order_also_into_rows_not_built_yet()
+    {
+        var (window, root, _) = ShowPicker(phone: false);
+        root.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("sign-choice")).Focus();
+        const int signs = 40;
+        Assert.True(Tiles(root).Count < SignCatalogue.All.Count);
+
+        var walked = new List<string>();
+        for (var i = 0; i < signs * 2; i++)
+        {
+            var focused = Assert.IsAssignableFrom<Button>(window.FocusManager?.GetFocusedElement());
+            if (focused.Classes.Contains("sign-choice"))
+            {
+                walked.Add(Assert.IsType<SignTile>(focused.DataContext).Definition.Key);
+            }
+
+            window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.Equal(SignCatalogue.All.Take(signs).Select(s => s.Key), walked);
+        window.Close();
+    }
+
+    private static (Window Window, Panel Root, SignPickerViewModel Picker) ShowPicker(bool phone)
     {
         var picker = new SignPickerViewModel(new SignFavourites(), _ => { });
         var root = new Panel { Name = "WorkspaceRoot", Children = { new SignPickerView { DataContext = picker } } };
@@ -226,20 +318,13 @@ public sealed class MapSignRenderTests : IDisposable
         var window = new Window { Content = root, Width = phone ? 412 : 1280, Height = phone ? 900 : 800 };
         window.Show();
         Dispatcher.UIThread.RunJobs();
-
-        Assert.Equal(SignCatalogue.All.Count, root.GetVisualDescendants().OfType<MapSignControl>().Count());
-        Assert.NotEqual(phone, Named<ListBox>(root, "CategoryList").IsVisible);
-        Assert.Equal(phone, Named<ComboBox>(root, "CategoryPicker").IsVisible);
-
-        // Without a pointer to hover with, the meaning is written under the name.
-        var meaning = root.GetVisualDescendants().OfType<TextBlock>()
-            .First(t => t.Classes.Contains("sign-meaning") && t.Text == "Für Einsatzkräfte befahrbar");
-        Assert.Equal(phone, meaning.IsVisible);
-
-        using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame.");
-        frame.SavePng(Path.Join(Shots(), phone ? "zeichen-auswahl-telefon.png" : "zeichen-auswahl.png"));
-        window.Close();
+        return (window, root, picker);
     }
+
+    // The signs built in the picker, in the order of the catalogue: the panel does not keep its rows in theirs.
+    private static List<SignDefinition> Tiles(Visual root) =>
+        root.GetVisualDescendants().OfType<MapSignControl>().Where(s => s.IsEffectivelyVisible).Select(s => s.Definition)
+            .OfType<SignDefinition>().OrderBy(s => SignCatalogue.All.ToList().IndexOf(s)).ToList();
 
     private static void PlaceTheLage(LocalIncidentSession session)
     {
