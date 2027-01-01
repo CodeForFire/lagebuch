@@ -72,13 +72,23 @@ public class StreetListTests
     }
 
     [Theory]
-    [InlineData("[]")]
-    [InlineData("{ not json")]
-    [InlineData("""{ "vehicles": [{ "seats": 9 }] }""")] // a vehicle without its required fields
-    public void Merging_into_something_that_is_not_a_stammdaten_file_is_refused(string file)
+    [InlineData("[]", "Eine Stammdaten-Datei ist ein JSON-Objekt.")]
+    [InlineData("""{ "vehicles": [{ "seats": 9 }] }""", "Keine gültige Stammdaten-Datei: ")] // a vehicle without its required fields
+    [InlineData("""{ "vehicles": [5] }""", "Keine gültige Stammdaten-Datei: ")] // a vehicle that is a number
+    public void Merging_into_something_that_is_not_a_stammdaten_file_says_so(string file, string message)
     {
-        Assert.ThrowsAny<JsonException>(() => List.MergeInto(file));
+        var e = Assert.Throws<JsonException>(() => List.MergeInto(file));
+
+        Assert.StartsWith(message, e.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Merging_into_something_that_is_not_json_is_refused() =>
+        Assert.ThrowsAny<JsonException>(() => List.MergeInto("{ not json"));
+
+    [Fact]
+    public void A_merged_file_ends_with_a_line_break() =>
+        Assert.EndsWith("}\n", List.MergeInto("{}"), StringComparison.Ordinal);
 
     [Fact]
     public void Applying_the_list_replaces_ortsteile_and_strassen_and_keeps_every_other_category()

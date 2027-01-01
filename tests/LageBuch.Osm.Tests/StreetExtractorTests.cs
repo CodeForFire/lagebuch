@@ -275,7 +275,29 @@ public class StreetExtractorTests
     [Fact]
     public void An_answer_that_is_not_json_is_refused()
     {
-        Assert.Throws<OverpassException>(() => StreetExtractor.Extract("<html>502 Bad Gateway</html>"));
+        var e = Assert.Throws<OverpassException>(() => StreetExtractor.Extract("<html>502 Bad Gateway</html>"));
+
+        Assert.Equal("Die Antwort von Overpass ist kein gültiges JSON.", e.Message);
+    }
+
+    [Fact]
+    public void A_remark_that_reports_no_error_does_not_refuse_the_answer()
+    {
+        var list = StreetExtractor.Extract(AnswerWithRemark("Considered 42 elements", Gemeinde(), Road("Hauptstraße")));
+
+        Assert.Equal(["Hauptstraße"], list.Streets.Select(s => s.Name));
+    }
+
+    // The first boundary is the Gemeinde asked for; another one is neither the Gemeinde nor an Ortsteil.
+    [Fact]
+    public void A_second_boundary_changes_nothing()
+    {
+        var list = Extract(
+            new { type = "node", id = 1, tags = new { boundary = "administrative", place = "village", name = "Emmering" } },
+            Place("Fürstenfeldbruck"),
+            Place("Puch"));
+
+        Assert.Equal(["Puch"], list.Districts);
     }
 
     [Fact]
