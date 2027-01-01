@@ -409,11 +409,10 @@ this code. Write code that trips neither:
 - Never call an API the toolchain marks obsolete, and never widen `NoWarn`. A
   XAML deprecation only surfaces on a **full** rebuild.
 
-**Before suppressing a warning, when one of these rules is in the way, or when
-fixing a CodeQL finding, read
-[docs/agents/static-analysis.md](docs/agents/static-analysis.md)**: it has the
-reasons, the examples, the exceptions, and a table of the shapes that keep
-tripping CodeQL with what to write instead.
+**Before writing `.cs` code, suppressing a warning or fixing a CodeQL finding,
+read [docs/agents/static-analysis.md](docs/agents/static-analysis.md)**: it has
+the reasons, the examples, the exceptions, and a table of further shapes that
+keep tripping CodeQL, most of which the local build does not catch.
 
 **Leave CodeQL to the pull request.** CI analyses every one, and the ruleset
 blocks the merge when a result lands on a line the branch changed. Fix a finding
