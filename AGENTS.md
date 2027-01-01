@@ -249,150 +249,40 @@ A project reference that breaks this order needs a reason in the PR.
 
 ## C# and .NET
 
-The analyzers already enforce formatting and naming. The rules below are about
-what they cannot see.
+**Before writing `.cs` code or changing a package, read
+[docs/agents/csharp.md](docs/agents/csharp.md).** It covers nullability,
+failures, async, culture, disposal and packages. The ones broken most easily:
 
-- **Nullability is real.**
-  - Never add `#nullable disable`.
-  - Never use `!` to silence a warning. Fix the flow, or annotate it with
-    `[MaybeNullWhen]` or `[NotNullWhen]`.
-  - Public entry points start with `ArgumentNullException.ThrowIfNull`.
-- **Failure has three shapes here.** Pick one of them; do not bring in a
-  `Result<T>` library.
-  - `bool TryX(..., out T)` with `[MaybeNullWhen(false)]`.
-  - A nullable return whose `null` is documented.
-  - A typed exception, such as `CertificateChangedException`.
-- **Failures surface, they are not logged.** There is no logging framework.
-  - A failure becomes a bound German status or error property on the view
-    model, as `ExportStatus` and `PersistenceError` do.
-  - A `catch` that ends in neither that nor a rethrow is a bug.
-- **Async:**
-  - No `async void` outside event handlers.
-  - No `.Result` or `.Wait()`. The one audited exception is the Exit hook in
-    `Program.cs`.
-  - Write deliberate fire-and-forget as `_ = Task`, and only where the failure
-    surfaces somewhere else.
-  - No `ConfigureAwait(false)`: CA2007 is off because continuations must stay
-    on the UI context.
-  - New I/O or network APIs take `CancellationToken cancellationToken =
-    default` and pass it on.
-- **Culture:**
-  - Anything the user reads is formatted through the fixed `de-DE` culture in
-    `src/LageBuch.Domain/Formatting.cs`.
-  - Anything persisted or sent over the wire uses `InvariantCulture`.
-  - Keys and identifiers compare with `StringComparison.Ordinal`.
-- **Dispose deterministically.** Use `using` or `await using` for every
-  `IDisposable` you own — never a manual `.Dispose()` in a `finally`; see
-  *Static analysis* below.
-  - **Tests included.** `.editorconfig` turns CA2000 off under `tests/**`, so
-    the build checks none of this there. The rule still holds, and review
-    flags it.
-  - **Never create a disposable inline as an argument to a method that only
-    reads it.** `MasterDataJson.Parse(new MemoryStream(…))` is that shape:
-    `Parse` does not dispose its stream, so nothing does. Give the object a
-    `using var` first, and a helper when several tests do the same:
-    ```csharp
-    using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
-    return MasterDataJson.Parse(stream);
-    ```
-  - **Handing it to an owner is fine.** `new StreamContent(new MemoryStream(…))`
-    passes ownership on, because the content disposes its stream. What
-    matters is whether the callee owns the object afterwards, not where the
-    `new` appears.
-- **Packages:**
-  - Versions live in `Directory.Packages.props` (central package management).
-    Never put a `Version` on a `PackageReference` in a `.csproj`.
-  - Android and `LageBuch.Acceptance.Tests` keep their own nested props file.
-  - Every project except the Android head commits a `packages.lock.json`, and
-    CI restores with `--locked-mode`. A package change commits every lock file
-    `dotnet restore --force-evaluate` rewrites; CI fails with `NU1004`
-    otherwise.
-  - A Dependabot NuGet bump needs that by hand. Dependabot rewrites only the
-    lock file of the project that references the package directly, while
-    every project that gets it through a project reference pins it as a
-    `CentralTransitive` entry too (#642). Run `dotnet restore LageBuch.sln
-    --force-evaluate` on its branch and push the result as a signed,
-    signed-off commit.
-  - A new dependency must earn its place in the PR description: it is
-    maintained, it is licence-compatible, and its transitive tree is small.
+- Never use `!` or `#nullable disable` to silence a warning.
+- A failure surfaces as a German status or error on the view model; there is no
+  logging. A `catch` that ends in neither that nor a rethrow is a bug.
+- No `async void` outside event handlers, no `.Result` or `.Wait()`, and no
+  `ConfigureAwait(false)`.
+- What the user reads is formatted as `de-DE`; what is persisted or sent uses
+  `InvariantCulture`.
+- Every `IDisposable` you own goes in a `using`, in tests too, where the build
+  does not check it.
+- Versions live in `Directory.Packages.props`, and a package change commits
+  every `packages.lock.json` that `dotnet restore --force-evaluate` rewrites.
 
 ## Avalonia UI
 
-Use the `avalonia-docs` MCP described above before reaching for an API from
-memory. The rules below are the ones this app has learned the hard way.
+**Before touching any `.axaml`, theme or view code, or designing a screen, read
+[docs/agents/ui.md](docs/agents/ui.md).** It holds the binding, layout, theme
+and accessibility rules, Material 3 on Android with our deliberate deviations,
+and the traps that have shipped before. The ones broken most easily:
 
-- **Compiled bindings are on by default.**
-  - Every `.axaml` declares `x:DataType`.
-  - `x:CompileBindings="False"` needs a comment saying why.
-- **Code-behind is view-only.** It may handle focus and forward events to
-  commands. No state and no decisions live in `.axaml.cs`; anything a test
-  should cover belongs in the view model.
-- **UI text is German and inline.** There are no `.resx` files.
-  - The person documenting is the *Lagebuchführer*, never "Bediener". Code
-    names stay `Operator`.
-  - Keep wording short and imperative. It is read in a command vehicle during
-    an operation.
-- **Accessibility:** every icon-only or otherwise text-less control gets an
-  `AutomationProperties.Name`. `AutomationPropertiesTests` holds the line.
-- **Every new top-level `Window`** calls `WindowsTitleBar.ApplyDarkMode`.
-  Windows 10 gets no dark title bar otherwise.
-- **Layout traps that have shipped before:**
-  - **Content-sized columns over virtualized lists.** A column with
-    `MaxWidth` and `HorizontalAlignment="Center"` that contains a
-    virtualizing list changes width while the user scrolls. Use `Stretch`
-    instead.
-  - **`Transparent` gradient stops.** A stop at `Transparent` fades through
-    grey. Fade to a zero-alpha stop of the same hue, as `SignalFadedColor`
-    in `Theme/Tokens.axaml` does.
-  - **Ragged `Auto` columns.** Row `Grid`s inside an `ItemsControl` do not
-    share `Auto` widths. Use `Grid.IsSharedSizeScope` with a
-    `SharedSizeGroup`.
-- **Views are shared with Android.** Anything in `App.Shared` must also work
-  on a phone. A desktop-only API goes behind a service interface
-  implemented in `App` and `App.Android`, the way the file dialogs are.
-- **Colours and text sizes come from tokens.**
-  - A colour in a view is a `DynamicResource` brush that exists in both
-    `Theme/Brand/Palette.Dark.axaml` and `Palette.Light.axaml`, or for a
-    colour only Lagebuch has, in both `Theme/Dark.axaml` and `Light.axaml`. Look at
-    a changed view in both themes: `RENDER_THEME=light` renders the light one.
-  - A text size is a step of the `FontSize…` ramp through `DynamicResource`,
-    never a number and never below `FontSizeTiny`. Android multiplies the ramp
-    by the device's font size, so a fixed `Width` or `Height` around text cuts
-    it off; `DeviceLayoutTests` checks every module at 130 % and 200 %.
-
-## Material Design on Android
-
-The Android app follows [Material 3](https://m3.material.io/) as far as
-Avalonia 12 with the Fluent theme allows: touch targets, typography and colour
-roles, states, motion and accessibility. Where Avalonia cannot do what Material
-asks, get as close as the theme tokens allow and name the gap in the pull
-request. The desktop app keeps the conventions of a desktop: controls 36 high,
-hover, keyboard shortcuts, visible focus and the system's title bar.
-
-A concrete rule in this file wins over Material. These deviations are
-deliberate, so nobody "fixes" them:
-
-- **Upper-case button labels** (`NEUER EINSATZ`), not Material's sentence case.
-- **Our own fonts**, Oswald, Barlow and JetBrains Mono, not Roboto.
-- **Our own palette**, not dynamic colour (Material You).
-- **No hover, right click or long press as the only way** to anything in the
-  phone layout, even where Material offers them.
-
-The views are shared, so what only a touch device needs hangs on a class that
-`MainView` carries, never on a second view:
-
-| Material 3 | Here |
-|---|---|
-| Minimum touch target 48 dp | `ControlHeightTouch`, applied by the `touch` class |
-| Type scale | the `FontSize…` ramp, scaled by `Theme/TypeScale.cs` |
-| Text at the device's font size | the `large-text` and `wide-window` classes |
-| Colour roles | the brushes of the two palettes |
-| Shape | `RadiusSm`, `RadiusMd`, `RadiusLg` |
-| Elevation | `PanelShadow`, `OverlayShadow` |
-| Reduced motion | the `reduce-motion` class; a view with `Transitions` of its own needs its own rule |
-
-There is no Material theme package here (no `Material.Avalonia`): it would be a
-third-party dependency and end the shared look of the CodeForFire apps.
+- Every `.axaml` declares `x:DataType`.
+- Code-behind is view-only: it may handle focus and forward events. No state and
+  no decisions live in `.axaml.cs`; they belong in the view model.
+- UI text is German and inline, short and imperative. The person documenting is
+  the *Lagebuchführer*, never "Bediener".
+- Every control without text gets an `AutomationProperties.Name`.
+- Views are shared with Android, so they must work on a phone. There, nothing
+  depends on hover, a right click or a long press alone.
+- Colours and text sizes come from tokens, and a view is checked in both themes.
+- Every new top-level `Window` calls `WindowsTitleBar.ApplyDarkMode`.
+- No Material theme package (`Material.Avalonia`).
 
 ## Security
 
@@ -486,8 +376,8 @@ standing replacement for the persona prompts.
   automation names?
 - Is the wording German and uses *Lagebuchführer*?
 - Does it still work on Android?
-- Does it read in both themes, and does the Android layout follow Material 3 or
-  name its deviation?
+- Does it read in both themes, and does the Android layout follow
+  [Material 3](docs/agents/ui.md#material-design-on-android) or name its deviation?
 - Is there a before/after screenshot pair ready for the PR?
 
 **Evidence**
@@ -502,100 +392,27 @@ standing replacement for the persona prompts.
 
 ## Static analysis
 
-Two tools police this code and they overlap: the build runs the .NET analyzers
-at `AnalysisMode=All` plus StyleCop with `TreatWarningsAsErrors`, and CodeQL
-runs the `security-and-quality` suite on every pull request. The build sees
-`[SuppressMessage]` attributes and `.editorconfig` severities; CodeQL does not.
-A decision recorded only in code therefore comes back as a CodeQL alert unless
-it is recorded in `.github/codeql/codeql-config.yml` too.
+The build (.NET analyzers, StyleCop, warnings as errors) and CodeQL both police
+this code. Write code that trips neither:
 
-Write code that trips neither:
+- Join paths with `Path.Join`, never `Path.Combine`. A name that crosses the
+  trust boundary still goes through `IncidentFile.SanitizeFileName` or
+  `SafeFileName.Sanitize` first.
+- Give every `catch (Exception)` a per-member `[SuppressMessage]` for `CA1031`
+  whose justification says where the failure surfaces.
+- Never dispose a local by hand; put it in `using`, even when it only exists on
+  some paths.
+- Leave no dead locals. Use `_` for a value you do not need.
+- Never compare `double` or `float` with `==`, `!=` or an exact `Assert.Equal`.
+  Find a control in a test by `x:Name`, never by a layout value.
+- Never type-test a value against a type it already is.
+- Never call an API the toolchain marks obsolete, and never widen `NoWarn`. A
+  XAML deprecation only surfaces on a **full** rebuild.
 
-- **Join paths with `Path.Join`, never `Path.Combine`.** `Path.Combine` returns
-  its later argument alone once that argument turns out to be rooted, silently
-  discarding the directory you meant to stay inside; `Path.Join` always
-  concatenates. This is defence in depth, not a substitute for sanitising: a
-  name that crosses the trust boundary — a sync peer's file name, a content
-  provider's `DISPLAY_NAME`, anything read back out of an incident file — still
-  goes through `IncidentFile.SanitizeFileName` or `SafeFileName.Sanitize` first.
-- **Give every `catch (Exception)` a per-member `[SuppressMessage("Design",
-  "CA1031", Justification = "...")]`** that says where the failure surfaces —
-  a bound error string, a documented `null` contract, an event. The build
-  rejects the catch without one; the justification is also what makes CodeQL's
-  duplicate finding defensible instead of an open alert nobody can explain.
-- **Never dispose a local by hand — put it in `using`, even when it only
-  exists on some paths** (`cs/missed-using-statement`). CA2000 is satisfied by
-  a `finally { x?.Dispose(); }`, so the build never objects; CodeQL does, and
-  this shape has been flagged on review again and again:
-
-  ```csharp
-  FileStream? handle = null;
-  try { if (OperatingSystem.IsWindows()) handle = new FileStream(…); … }
-  finally { handle?.Dispose(); }
-  ```
-
-  `using` accepts `null`, so a conditional resource is still one line:
-  `using var handle = OperatingSystem.IsWindows() ? new FileStream(…) : null;`.
-  When the resource has to be released *before* other cleanup in a `finally`
-  runs — unlock a file, then delete its directory — a `using var` declaration
-  is wrong, because it disposes at the end of the method, after the `finally`.
-  Use a `using (…) { … }` block inside the `try`, so its scope ends first.
-  If the block never reads the object — it only has to exist, as a file lock
-  does — give `using` the bare expression, `using (cond ? new X(…) : null)`;
-  naming a variable nobody reads trips `cs/useless-assignment-to-local`.
-  The one exception is a method that has to hand a disposable to its caller:
-  CA2000 and this query pull in opposite directions there, so return plain
-  data and build the object where it is used (see `HostIdentity`, #503).
-- **Leave no dead locals.** `IDE0059` is a warning here and warnings are
-  errors. Use `_` for a value you do not need, including inside a tuple
-  deconstruction or an `out var` call.
-- **Never compare `double` or `float` with `==` or `!=`** (`cs/equality-on-floats`).
-  This bites hardest in UI tests, where it is tempting to find a control by a
-  layout value — `OfType<StackPanel>().First(p => p.MaxWidth == 720)`. Find
-  controls by `x:Name` instead, adding the name to the `.axaml` if it has none;
-  that is what `OpenErrorBanner` and `RecentFilesHint` are for. Where a number
-  really is the subject, assert on it with a tolerance — xUnit's
-  `Assert.Equal(expected, actual, precision: 0)`, or `Math.Abs(a - b) <= 1.0` —
-  and never with `Assert.Equal(0, someDouble)`, which is an exact comparison
-  wearing a method call.
-- **Never type-test a value against a type it already is** (`cs/useless-type-test`).
-  Neither the compiler nor the analyzers warn, so `make clean ci` passes and
-  the pull request's code scanning blocks it instead. Avalonia makes this easy
-  to miss, because the hierarchy is deep: every `Visual` is a `StyledElement`
-  and therefore an `ILogical`, so `visual is ILogical logical` is always true
-  (#555). Pass the value directly — `root.IsLogicalAncestorOf(visual)`. The
-  quick proof is to delete the test and build: if it still compiles, the test
-  was useless.
-- **Never call an API the toolchain marks obsolete.** When the warning names
-  the replacement, use it — `TextBox.Watermark` → `PlaceholderText`. On the C#
-  side `TreatWarningsAsErrors` already fails the build (CS0612/0618/0619), but
-  Avalonia's XAML compiler logs through MSBuild and slipped past it, so
-  `Directory.Build.props` escalates `AVLN5001` separately. Note that a XAML
-  deprecation only surfaces on a **full** rebuild — an incremental build skips
-  the XAML compile, which is how a deprecated `Watermark` once shipped
-  unnoticed. If a deprecation ever genuinely has to stand, suppress that one
-  occurrence with a written justification; never widen `NoWarn`.
-  A `PART_` name in a control template is not an obsolete member —
-  but it does change between versions, and a selector for a part that is gone
-  matches nothing without any warning: Avalonia 12 calls the example text of a
-  `TextBox` `PART_Placeholder`, no longer `PART_Watermark`.
-
-These queries came back on pull request after pull request in September and
-October 2026: 69 review comments across 22 PRs, every one of which had passed
-`make clean ci`. Where a Roslyn rule covers part of a query, `.editorconfig`
-now raises it into the build, so that part fails locally. The rest is shape to
-avoid:
-
-| Query | Shape that trips it | Write instead | Build catches |
-|---|---|---|---|
-| `cs/useless-upcast`, `cs/useless-cast-to-self` | `(IFoo)foo`, or `(Guid?)null` inside a tuple, to steer type inference | Give the type its own place: `IFoo key = foo;`, `Assert.Equal<(Kind, Guid?)>((Kind.A, null), …)`, `Select<TIn, TOut>(…)` | `IDE0004`, the plain casts only |
-| `cs/loss-of-precision` | `14 * depth` or `tile * 256` handed to a `float`/`double`/`long` | Widen an operand first: `14f * depth`, `tile * 256.0`, `(long)a * b` | — |
-| `cs/constant-condition` | A `switch` arm or `?.` that the preceding code already decided, e.g. `null =>` after a non-null pattern | Drop the arm or the `?`; cover the remaining cases with `_ =>` | `CA1508`, in part |
-| `cs/reference-equality-with-object` | `b.DataContext == row`: both sides typed `object` | `ReferenceEquals(b.DataContext, row)` | — |
-| `cs/missed-readonly-modifier` | A field assigned only in the constructor | `readonly` | `IDE0044` |
-| `cs/empty-catch-block` | `catch (X) { }` | A comment inside the block saying why the failure may vanish, or the failure surfacing as [above](#c-and-net) | — |
-| `cs/catch-nullreferenceexception` | `catch (NullReferenceException)` | Check for `null` before the call | — |
-| `cs/complex-block` | Four loops or `if`s with bodies one after another in one block | Pull the repeated loop into a helper | — |
+**Before writing `.cs` code, suppressing a warning or fixing a CodeQL finding,
+read [docs/agents/static-analysis.md](docs/agents/static-analysis.md)**: it has
+the reasons, the examples, the exceptions, and a table of further shapes that
+keep tripping CodeQL, most of which the local build does not catch.
 
 **Leave CodeQL to the pull request.** CI analyses every one, and the ruleset
 blocks the merge when a result lands on a line the branch changed. Fix a finding

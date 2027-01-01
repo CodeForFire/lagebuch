@@ -1,7 +1,8 @@
 # Handling a CodeQL alert
 
 [AGENTS.md › Static analysis](../../AGENTS.md#static-analysis) holds the code
-shapes to avoid. This file is what to do once an alert exists.
+shapes to avoid, and [static-analysis.md](static-analysis.md) explains them. This
+file is what to do once an alert exists.
 
 When a new CodeQL alert appears, never leave it open and never dismiss it
 without a written reason:
