@@ -32,6 +32,8 @@ namespace LageBuch.Persistence.Sqlite;
 /// </remarks>
 internal static class SchemaGuard
 {
+    // Stryker disable all : SchemaReconciliationTests compares every entry with a freshly migrated database.
+    // The tables are static, so each of their mutants would run the whole suite: hours of the weekly run.
     private static readonly string[] Tables =
     [
         "audit_events",
@@ -63,6 +65,7 @@ internal static class SchemaGuard
         "situation_reports",
     ];
 
+    // Stryker disable all : as above.
     private static readonly ExpectedColumn[] Columns =
     [
         new("checklist_items", "note", "TEXT", false, null),
