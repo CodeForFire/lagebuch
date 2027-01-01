@@ -145,6 +145,148 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         Assert.Equal(["Gasmessung"], IncidentRepository.Load(Path_).DamagedAreas);
     }
 
+    // #1110: the JSON columns of the Gasmessung. What still reads is kept, entry by entry.
+    [Theory]
+    [InlineData("co_buildings", "floor_descriptions", "kaputt")]
+    [InlineData("co_buildings", "floor_descriptions", "")]
+    [InlineData("co_buildings", "floor_descriptions", "[1]")]
+    [InlineData("co_buildings", "floor_descriptions", """{"0":5}""")]
+    [InlineData("co_buildings", "floor_descriptions", """{"EG":"Laden"}""")]
+    [InlineData("co_buildings", "apartment_counts", "kaputt")]
+    [InlineData("co_buildings", "apartment_counts", "[1]")]
+    [InlineData("co_buildings", "apartment_counts", """{"0":"zwei"}""")]
+    [InlineData("co_buildings", "apartment_counts", """{"0":null}""")]
+    [InlineData("co_buildings", "apartment_counts", """{"EG":2}""")]
+    [InlineData("co_buildings", "apartment_labels", "kaputt")]
+    [InlineData("co_buildings", "apartment_labels", "[1]")]
+    [InlineData("co_buildings", "apartment_labels", """{"0:1":5}""")]
+    [InlineData("co_dwellings", "gas_values", "kaputt")]
+    [InlineData("co_dwellings", "gas_values", "[1]")]
+    [InlineData("co_dwellings", "gas_values", """{"8f5b6c0e-0000-4000-8000-000000000001":5}""")]
+    public void Broken_JSON_in_the_Gasmessung_costs_no_row_and_names_its_area(string table, string column, string json)
+    {
+        Save();
+        var before = Rows(IncidentRepository.Load(Path_));
+        Tamper($"UPDATE {table} SET {column} = '{json}';");
+
+        var incident = IncidentRepository.Load(Path_);
+
+        Assert.Equal(["Gasmessung"], incident.DamagedAreas);
+        Assert.Equal(before, Rows(incident));
+    }
+
+    [Theory]
+    [InlineData("floor_descriptions")]
+    [InlineData("apartment_counts")]
+    [InlineData("apartment_labels")]
+    public void A_JSON_null_in_a_Haus_is_not_damage(string column)
+    {
+        Save();
+        Tamper($"UPDATE co_buildings SET {column} = 'null';");
+
+        Assert.Empty(IncidentRepository.Load(Path_).DamagedAreas);
+    }
+
+    [Fact]
+    public void One_broken_entry_leaves_the_others_of_the_Haus_readable()
+    {
+        Save();
+        Tamper(
+            """
+            UPDATE co_buildings SET
+              floor_descriptions = '{"EG":"?","0":"Laden","1":7}',
+              apartment_counts = '{"0":"?","1":4}',
+              apartment_labels = '{"0:1":"Kiosk","1:1":7}';
+            """);
+
+        var building = Assert.Single(IncidentRepository.Load(Path_).Buildings);
+
+        Assert.Equal("Laden", Assert.Single(building.FloorDescriptions).Value);
+        Assert.Equal(4, building.ApartmentsFor(1));
+        Assert.Equal("Kiosk", Assert.Single(building.ApartmentLabels).Value);
+    }
+
+    [Fact]
+    public void A_floor_named_twice_keeps_the_Einsatz_opening()
+    {
+        Save();
+        Tamper("""UPDATE co_buildings SET apartment_counts = '{"1":2,"01":4}';""");
+
+        Assert.Equal(4, Assert.Single(IncidentRepository.Load(Path_).Buildings).ApartmentsFor(1));
+    }
+
+    // Without its count a floor falls back to the Haus's default, which must not hide a Wohnung.
+    [Theory]
+    [InlineData(3, 3)]
+    [InlineData(30, 30)]
+    [InlineData(int.MaxValue, 30)]
+    public void A_floor_whose_count_is_unreadable_still_shows_every_recorded_Wohnung(int recorded, int shown)
+    {
+        Save();
+        Tamper($"UPDATE co_buildings SET apartment_counts = 'kaputt'; UPDATE co_dwellings SET apartment_number = {recorded} WHERE floor_ordinal = 0;");
+
+        var building = Assert.Single(IncidentRepository.Load(Path_).Buildings);
+
+        Assert.Equal(shown, building.ApartmentsFor(0));
+        Assert.Equal(1, building.ApartmentsFor(1));
+    }
+
+    [Fact]
+    public void A_floor_whose_count_is_unreadable_has_room_for_its_highest_Wohnung()
+    {
+        var clock = new Clock();
+        var incident = Incident.Start(clock, Op);
+        incident.AddCoBuilding(clock, Op, "Haus A", 1, 3);
+        IncidentRepository.Save(Path_, incident);
+        Tamper("UPDATE co_buildings SET apartment_counts = 'kaputt', apartments_per_floor = 2;");
+
+        Assert.Equal(3, Assert.Single(IncidentRepository.Load(Path_).Buildings).ApartmentsFor(0));
+    }
+
+    // The Gasmessung cannot draw a floor with a negative count, so a number alone is not enough.
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(31)]
+    public void A_count_no_floor_can_have_is_damage_and_leaves_the_other_floors_theirs(int count)
+    {
+        Save();
+        Tamper($$"""UPDATE co_buildings SET apartment_counts = '{"0":{{count}},"1":30}'; UPDATE co_dwellings SET apartment_number = 3 WHERE floor_ordinal = 0;""");
+
+        var incident = IncidentRepository.Load(Path_);
+
+        Assert.Equal(["Gasmessung"], incident.DamagedAreas);
+        var building = Assert.Single(incident.Buildings);
+        Assert.Equal((3, 30), (building.ApartmentsFor(0), building.ApartmentsFor(1)));
+    }
+
+    [Fact]
+    public void The_fewest_and_the_most_Wohnungen_a_floor_can_have_are_not_damage()
+    {
+        Save();
+        Tamper("""UPDATE co_buildings SET apartment_counts = '{"0":1,"1":30}';""");
+
+        Assert.Empty(IncidentRepository.Load(Path_).DamagedAreas);
+    }
+
+    [Fact]
+    public void A_Haus_and_a_Wohnung_with_impossible_numbers_keep_the_damaged_Einsatz_opening()
+    {
+        Save();
+        Tamper("UPDATE co_buildings SET apartment_counts = 'kaputt', apartments_per_floor = -5; UPDATE co_dwellings SET apartment_number = 0;");
+
+        Assert.Equal(["Gasmessung"], IncidentRepository.Load(Path_).DamagedAreas);
+    }
+
+    [Fact]
+    public void A_floor_whose_count_reads_keeps_it_in_a_damaged_Haus()
+    {
+        Save();
+        Tamper("""UPDATE co_buildings SET apartment_counts = '{"0":2,"1":"?"}'; UPDATE co_dwellings SET apartment_number = 3 WHERE floor_ordinal = 0;""");
+
+        Assert.Equal(2, Assert.Single(IncidentRepository.Load(Path_).Buildings).ApartmentsFor(0));
+    }
+
     // Such rows are left over from older files. They must not lock the Einsatz.
     [Fact]
     public void A_Checkliste_row_without_a_list_is_not_damage()

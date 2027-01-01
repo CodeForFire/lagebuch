@@ -968,41 +968,18 @@ public sealed class IncidentRepository
         var buildings = ReadAll(
             cn,
             "SELECT id, name, floor_count, apartments_per_floor, floor_descriptions, ordinal, apartment_labels, underground_floor_count, apartment_counts FROM co_buildings ORDER BY ordinal;",
-            r =>
-            {
-                var fdJson = r.GetString(4);
-                var fd = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string?>>(fdJson)
-                         ?? new Dictionary<string, string?>();
-                var fdDict = fd.ToDictionary(
-                    kv => int.Parse(kv.Key, CultureInfo.InvariantCulture),
-                    kv => kv.Value);
-
-                // apartment_labels is null on rows written before this column existed.
-                var alJson = Str(r, 6);
-                var alDict = alJson is null
-                    ? new Dictionary<string, string?>()
-                    : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string?>>(alJson)
-                        ?? new Dictionary<string, string?>();
-
-                // apartment_counts is null on rows written before this column existed (#265).
-                var acJson = Str(r, 8);
-                var acDict = acJson is null
-                    ? new Dictionary<int, int>()
-                    : (System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, int>>(acJson)
-                        ?? new Dictionary<string, int>())
-                        .ToDictionary(kv => int.Parse(kv.Key, CultureInfo.InvariantCulture), kv => kv.Value);
-
-                return Domain.CoMeasurement.Building.Rehydrate(
-                    gasmessung.Id(Str(r, 0)),
-                    r.GetString(1),
-                    r.GetInt32(2),
-                    r.GetInt32(3),
-                    fdDict,
-                    r.GetInt32(5),
-                    alDict,
-                    r.GetInt32(7),
-                    acDict);
-            });
+            r => Domain.CoMeasurement.Building.Rehydrate(
+                gasmessung.Id(Str(r, 0)),
+                r.GetString(1),
+                r.GetInt32(2),
+                r.GetInt32(3),
+                gasmessung.EntriesByFloor<string>(r.GetString(4)),
+                r.GetInt32(5),
+                gasmessung.Entries<string>(Str(r, 6)),
+                r.GetInt32(7),
+                gasmessung.EntriesByFloor<int>(
+                    Str(r, 8),
+                    count => count is >= Domain.CoMeasurement.Building.MinApartmentsPerFloor and <= Domain.CoMeasurement.Building.MaxApartmentsPerFloor)));
 
         // Grouped up front rather than queried per Wohnung, the same shape as strengthEditsByUnit
         // above. Ordered by dwelling_id as well as ordinal: grouping alone would survive a bare
@@ -1056,6 +1033,12 @@ public sealed class IncidentRepository
                     readingsByDwelling.TryGetValue(id, out var rs) ? rs : null,
                     Str(r, 8));
             });
+
+        // Only in a damaged file can a floor have lost its count. A healthy one never has a Wohnung beyond it.
+        if (log.DamagedAreas.Contains("Gasmessung"))
+        {
+            buildings = buildings.ConvertAll(b => WithRoomFor(b, dwellings));
+        }
 
         var aufgaben = log.In("Aufgaben");
         var tasks = ReadAll(
@@ -1279,11 +1262,21 @@ public sealed class IncidentRepository
         _ => null,
     };
 
+    // A floor whose count is unreadable falls back to the Haus's default, which may be too small to show
+    // every recorded Wohnung (#1110). The number is untrusted, so it stays within what a floor may have.
+    private static Domain.CoMeasurement.Building WithRoomFor(
+        Domain.CoMeasurement.Building building, IEnumerable<Domain.CoMeasurement.Dwelling> dwellings) =>
+        dwellings
+            .Where(d => d.BuildingId == building.Id && !building.ApartmentCounts.ContainsKey(d.FloorOrdinal))
+            .GroupBy(d => d.FloorOrdinal, d => Math.Clamp(d.ApartmentNumber, Domain.CoMeasurement.Building.MinApartmentsPerFloor, Domain.CoMeasurement.Building.MaxApartmentsPerFloor))
+            .Where(floor => floor.Max() > building.ApartmentsPerFloor)
+            .Aggregate(building, (b, floor) => b.WithApartmentCount(floor.Key, floor.Max()));
+
     // co_dwellings.gas_values (#410): gas id -> invariant decimal text. An entry whose key or value
     // does not parse is dropped rather than failing the whole file.
     private static Dictionary<Guid, decimal> GasValues(string json, DamageLog.Area gasmessung)
     {
-        var raw = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string?>>(json) ?? [];
+        var raw = gasmessung.Entries<string>(json);
         var values = new Dictionary<Guid, decimal>();
         foreach (var (key, text) in raw)
         {
