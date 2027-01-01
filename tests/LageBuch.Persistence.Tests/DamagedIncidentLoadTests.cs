@@ -243,6 +243,32 @@ public sealed class DamagedIncidentLoadTests : IDisposable
         Assert.Equal(3, Assert.Single(IncidentRepository.Load(Path_).Buildings).ApartmentsFor(0));
     }
 
+    // The Gasmessung cannot draw a floor with a negative count, so a number alone is not enough.
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(31)]
+    public void A_count_no_floor_can_have_is_damage_and_leaves_the_other_floors_theirs(int count)
+    {
+        Save();
+        Tamper($$"""UPDATE co_buildings SET apartment_counts = '{"0":{{count}},"1":30}'; UPDATE co_dwellings SET apartment_number = 3 WHERE floor_ordinal = 0;""");
+
+        var incident = IncidentRepository.Load(Path_);
+
+        Assert.Equal(["Gasmessung"], incident.DamagedAreas);
+        var building = Assert.Single(incident.Buildings);
+        Assert.Equal((3, 30), (building.ApartmentsFor(0), building.ApartmentsFor(1)));
+    }
+
+    [Fact]
+    public void The_fewest_and_the_most_Wohnungen_a_floor_can_have_are_not_damage()
+    {
+        Save();
+        Tamper("""UPDATE co_buildings SET apartment_counts = '{"0":1,"1":30}';""");
+
+        Assert.Empty(IncidentRepository.Load(Path_).DamagedAreas);
+    }
+
     [Fact]
     public void A_Haus_and_a_Wohnung_with_impossible_numbers_keep_the_damaged_Einsatz_opening()
     {

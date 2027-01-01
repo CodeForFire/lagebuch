@@ -73,13 +73,14 @@ internal sealed class DamageLog
             return entries;
         }
 
-        /// <summary><see cref="Entries{T}"/> keyed by floor. An entry whose key is no number is left out too.</summary>
-        public Dictionary<int, T?> EntriesByFloor<T>(string? json)
+        /// <summary><see cref="Entries{T}"/> keyed by floor. Left out too: a key that is no number, a value it cannot have.</summary>
+        public Dictionary<int, T?> EntriesByFloor<T>(string? json, Func<T?, bool>? isPossible = null)
         {
             var entries = new Dictionary<int, T?>();
             foreach (var (key, value) in Entries<T>(json))
             {
-                if (int.TryParse(key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var floor))
+                if (int.TryParse(key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var floor)
+                    && isPossible?.Invoke(value) != false)
                 {
                     entries[floor] = value;
                 }

@@ -977,7 +977,9 @@ public sealed class IncidentRepository
                 r.GetInt32(5),
                 gasmessung.Entries<string>(Str(r, 6)),
                 r.GetInt32(7),
-                gasmessung.EntriesByFloor<int>(Str(r, 8))));
+                gasmessung.EntriesByFloor<int>(
+                    Str(r, 8),
+                    count => count is >= Domain.CoMeasurement.Building.MinApartmentsPerFloor and <= Domain.CoMeasurement.Building.MaxApartmentsPerFloor)));
 
         // Grouped up front rather than queried per Wohnung, the same shape as strengthEditsByUnit
         // above. Ordered by dwelling_id as well as ordinal: grouping alone would survive a bare
