@@ -232,6 +232,18 @@ public sealed class DamagedIncidentLoadTests : IDisposable
     }
 
     [Fact]
+    public void A_floor_whose_count_is_unreadable_has_room_for_its_highest_Wohnung()
+    {
+        var clock = new Clock();
+        var incident = Incident.Start(clock, Op);
+        incident.AddCoBuilding(clock, Op, "Haus A", 1, 3);
+        IncidentRepository.Save(Path_, incident);
+        Tamper("UPDATE co_buildings SET apartment_counts = 'kaputt', apartments_per_floor = 2;");
+
+        Assert.Equal(3, Assert.Single(IncidentRepository.Load(Path_).Buildings).ApartmentsFor(0));
+    }
+
+    [Fact]
     public void A_Haus_and_a_Wohnung_with_impossible_numbers_keep_the_damaged_Einsatz_opening()
     {
         Save();

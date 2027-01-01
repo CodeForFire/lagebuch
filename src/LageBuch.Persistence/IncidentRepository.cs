@@ -975,9 +975,9 @@ public sealed class IncidentRepository
                 r.GetInt32(3),
                 gasmessung.EntriesByFloor<string>(r.GetString(4)),
                 r.GetInt32(5),
-                gasmessung.Entries<string>(Str(r, 6)), // null on rows written before this column existed
+                gasmessung.Entries<string>(Str(r, 6)),
                 r.GetInt32(7),
-                gasmessung.EntriesByFloor<int>(Str(r, 8)))); // likewise (#265)
+                gasmessung.EntriesByFloor<int>(Str(r, 8))));
 
         // Grouped up front rather than queried per Wohnung, the same shape as strengthEditsByUnit
         // above. Ordered by dwelling_id as well as ordinal: grouping alone would survive a bare
