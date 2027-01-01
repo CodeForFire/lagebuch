@@ -492,6 +492,31 @@
             </Grid>
           </Border>
 
+          <!-- Damaged Einsatzdatei (#1106): it opened, but something in it did not read. The text can
+               be long, so the button sits below it and never takes its width on a phone. -->
+          <Border x:Name="DamageBanner" Classes="meldung due"
+                  IsVisible="{Binding DamageNotice, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="MeldungTile" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Border Grid.Column="0" Classes="meldung-tile">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <PathIcon Classes="meldung-icon" Data="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
+                  <TextBlock Classes="meldung-label" Text="DATEI BESCHÄDIGT" />
+                </StackPanel>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="0,10" Spacing="8">
+                <TextBlock x:Name="DamageNoticeText" Classes="meldung-text"
+                           TextWrapping="Wrap" TextTrimming="None"
+                           Text="{Binding DamageNotice}" />
+                <Button x:Name="DismissDamageNoticeButton" Content="VERSTANDEN" HorizontalAlignment="Left" Margin="14,0"
+                        Command="{Binding DismissDamageNoticeCommand}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
           <!-- A rail edit this device refused (Ausblenden, the „+“): the same row as a rejected
                change, because a hide is made from a context menu that is gone by the time it fails,
                and the „+“ may be hidden. Stays until acknowledged or the next edit succeeds. -->

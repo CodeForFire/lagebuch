@@ -829,7 +829,7 @@ public sealed partial class TaskRow : ObservableObject
 
     // German short stamp for completed rows. Empty while open — the view hides the label then.
     private static string CompletedDisplayOf(IncidentTask task) =>
-        task.CompletedAt is { } completedAt ? $"ERLEDIGT · {completedAt:HH:mm}" : string.Empty;
+        task.CompletedAt is { } completedAt ? $"ERLEDIGT · {Formatting.TimeOfDay(completedAt)}" : string.Empty;
 
     public Guid Id { get; }
 

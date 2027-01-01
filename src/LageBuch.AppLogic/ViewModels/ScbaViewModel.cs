@@ -1,8 +1,8 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LageBuch.AppLogic.Services;
+using LageBuch.Domain;
 using LageBuch.Domain.Atemschutz;
 using LageBuch.Domain.Etb;
 using LageBuch.Domain.Time;
@@ -104,14 +104,18 @@ public sealed partial class ScbaTruppRow : ObservableObject
 
     public bool IsControlDue => _trupp.IsControlDue(_clock.Now);
 
-    public string StartTimeDisplay => _trupp.StartTime is { } s ? s.ToString("HH:mm", CultureInfo.InvariantCulture) : "—";
+    public string StartTimeDisplay => _trupp.StartTime is { } s ? Formatting.TimeOfDay(s) : "—";
 
     public string? PressureDisplay => _trupp.LatestPressure is { } p ? $"{p} bar" : null;
 
     /// <summary>Where the Trupp last said it was at a Druckabfrage, or "—".</summary>
     public string LocationDisplay => _trupp.LatestLocation ?? "—";
 
-    public string ElapsedDisplay => _trupp.HasStarted ? Clock(_trupp.Elapsed(_clock.Now)) : "—";
+    public string ElapsedDisplay =>
+        _trupp.StartTime is { } start && !UnreadableTime.IsUnreadable(start)
+        && !(_trupp.ExitTime is { } exit && UnreadableTime.IsUnreadable(exit))
+            ? Clock(_trupp.Elapsed(_clock.Now))
+            : "—";
 
     public string RemainingDisplay
     {

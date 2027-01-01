@@ -83,6 +83,11 @@ public sealed class LocalIncidentSession : IIncidentSession
             throw new InvalidOperationException("Ein offener Einsatz erfordert einen Bearbeiter.");
         }
 
+        if (incident.State == IncidentState.Open)
+        {
+            ThrowIfDamaged(incident);
+        }
+
         var effectiveOperator = incident.State == IncidentState.Closed ? null : op;
         return new LocalIncidentSession(store, clock, incident, path, effectiveOperator);
     }
@@ -109,10 +114,20 @@ public sealed class LocalIncidentSession : IIncidentSession
             return; // already editable
         }
 
+        ThrowIfDamaged(Incident);
         Operator = op;
         Incident.ResumeEditing(_clock, op);
         Save();
         Changed?.Invoke();
+    }
+
+    // A save rewrites the whole file, and with it whatever in it could not be read (#1106).
+    private static void ThrowIfDamaged(Incident incident)
+    {
+        if (incident.DamagedAreas.Count > 0)
+        {
+            throw new InvalidOperationException("Eine beschädigte Einsatzdatei kann nur gelesen werden.");
+        }
     }
 
     // The host's export. The same path a joined client takes (#465): every attachment's bytes come

@@ -1,6 +1,7 @@
 using System.Globalization;
 using LageBuch.Domain.Map;
 using LageBuch.Domain.Tasks;
+using LageBuch.Domain.Time;
 using LageBuch.Domain.ValueObjects;
 
 namespace LageBuch.Domain;
@@ -43,7 +44,7 @@ public static class Formatting
     public static string Millimetres(double value) => value.ToString("0.0", De) + " mm";
 
     /// <summary>Day and clock time without the year, "05.11. 23:00", for something that ends within days.</summary>
-    public static string DayAndTime(DateTimeOffset t) => t.ToString("dd.MM. HH:mm", De);
+    public static string DayAndTime(DateTimeOffset t) => Time(t, "dd.MM. HH:mm");
 
     /// <summary>A height difference in whole metres, signed: "+15 m", "−5 m", "±0 m".</summary>
     public static string HeightDifference(double metres)
@@ -116,14 +117,17 @@ public static class Formatting
         return unit.Length == 0 ? number : $"{number} {unit}";
     }
 
-    public static string Timestamp(DateTimeOffset t) => t.ToString("dd.MM.yyyy HH:mm", De);
+    public static string Timestamp(DateTimeOffset t) => Time(t, "dd.MM.yyyy HH:mm");
 
     /// <summary>A calendar day alone, "27.10.2026", for something dated rather than timed.</summary>
-    public static string Date(DateTimeOffset t) => t.ToString("dd.MM.yyyy", De);
+    public static string Date(DateTimeOffset t) => Time(t, "dd.MM.yyyy");
 
     /// <summary>Clock time alone, for series read within one Einsatz (a CO-Messreihe), where the
     /// date is the same on every line and only the minute carries information.</summary>
-    public static string TimeOfDay(DateTimeOffset t) => t.ToString("HH:mm", De);
+    public static string TimeOfDay(DateTimeOffset t) => Time(t, "HH:mm");
+
+    private static string Time(DateTimeOffset t, string format) =>
+        UnreadableTime.IsUnreadable(t) ? UnreadableTime.Label : t.ToString(format, De);
 
     public static string State(IncidentState state) => state switch
     {

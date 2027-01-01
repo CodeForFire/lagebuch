@@ -88,7 +88,7 @@ internal static class IncidentFileBlobs
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
-            if (Guid.TryParse(reader.GetString(0), out var id))
+            if (!reader.IsDBNull(0) && Guid.TryParse(reader.GetString(0), out var id))
             {
                 names.Add(IncidentFile.StorageFileName(id, IncidentFile.RehydratedFileName(id, reader.GetString(1))));
             }
@@ -103,11 +103,15 @@ internal static class IncidentFileBlobs
     /// the removal of its attachment. Run on open, when no write of this incident is queued, so it
     /// cannot take bytes whose metadata is still on its way. A file with nothing to wipe is only
     /// read, never written.
+    /// <para>
+    /// Wipes nothing while an attachment's id is unreadable (#1106): the bytes no attachment names
+    /// are then most likely that one's, and opening a damaged file must not destroy the photo.
+    /// </para>
     /// </summary>
     public static void DeleteDetached(SqliteConnection cn)
     {
         ArgumentNullException.ThrowIfNull(cn);
-        if (Detached(cn, null).Count == 0)
+        if (HasUnreadableId(cn) || Detached(cn, null).Count == 0)
         {
             // Stryker disable once Statement : without the return an empty transaction commits, which changes nothing in the file.
             return;
@@ -192,6 +196,22 @@ internal static class IncidentFileBlobs
             blob.Write(buffer, 0, read);
             remaining -= read;
         }
+    }
+
+    private static bool HasUnreadableId(SqliteConnection cn)
+    {
+        using var cmd = cn.CreateCommand();
+        cmd.CommandText = "SELECT id FROM incident_files;";
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            if (reader.IsDBNull(0) || !Guid.TryParse(reader.GetString(0), out _))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static List<string> Detached(SqliteConnection cn, SqliteTransaction? tx)

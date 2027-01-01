@@ -119,6 +119,11 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
             _exportStatusDetail = lastExport.Path;
         }
 
+        if (session.Incident.DamagedAreas is { Count: > 0 } areas)
+        {
+            _damageNotice = $"Nicht alles ist lesbar in: {string.Join(", ", areas)}. Der Einsatz kann nur gelesen werden.";
+        }
+
         // Seed the backing fields directly so initialization doesn't trigger a write-back/save.
         _keywordDisplay = _session.Incident.Keyword;
         _incidentNumberInput = _session.Incident.IncidentNumber?.Value ?? string.Empty;
@@ -284,6 +289,16 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
 
     [RelayCommand]
     private void DismissCommandRejected() => CommandRejected = null;
+
+    /// <summary>
+    /// Null = the Einsatzdatei read in full. Otherwise where it is damaged (#1106), until the
+    /// Lagebuchführer dismisses it.
+    /// </summary>
+    [ObservableProperty]
+    private string? _damageNotice;
+
+    [RelayCommand]
+    private void DismissDamageNotice() => DamageNotice = null;
 
     [ObservableProperty]
     private OperatorPromptViewModel? _pendingPrompt;
@@ -1902,9 +1917,11 @@ public sealed partial class IncidentWorkspaceViewModel : ObservableObject, IDisp
         OnPropertyChanged(nameof(StatusDisplay));
     }
 
-    // Editable only when read-only AND not finished — a closed incident stays read-only. Resuming a
-    // file is a local-only concept: a joined client has no local file to reopen (_local is null).
-    public bool CanContinueEditing => _local is not null && IsReadOnly && _session.Incident.State == IncidentState.Open;
+    // Editable only when read-only AND not finished — a closed incident stays read-only, and so does
+    // a damaged one (#1106). Resuming a file is a local-only concept: a joined client has no local
+    // file to reopen (_local is null).
+    public bool CanContinueEditing => _local is not null && IsReadOnly
+        && _session.Incident is { State: IncidentState.Open, DamagedAreas.Count: 0 };
 
     [RelayCommand(CanExecute = nameof(CanContinueEditing))]
     private void ContinueEditing() =>
