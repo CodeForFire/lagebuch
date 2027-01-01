@@ -1,11 +1,12 @@
 using System.Globalization;
+using System.Text.Json;
 using LageBuch.Domain.Time;
 
 namespace LageBuch.Persistence;
 
 /// <summary>
-/// Reads the dates and ids of one Einsatzdatei without ever refusing one, and notes where one did
-/// not read (#1106). A handed-over file is untrusted: one damaged value must not hide the rest.
+/// Reads the dates, ids and JSON of one Einsatzdatei without ever refusing one, and notes where one
+/// did not read (#1106, #1110). A handed-over file is untrusted: one damaged value must not hide the rest.
 /// </summary>
 internal sealed class DamageLog
 {
@@ -49,6 +50,59 @@ internal sealed class DamageLog
             stored is null ? null
             : Guid.TryParse(stored, out var id) ? id
             : Damaged<Guid?>(null);
+
+        /// <summary>
+        /// The entries of a stored JSON object. One that does not read is left out, and a text that is no
+        /// JSON object has none. Null, in the column or as JSON, says there are none and is not damage.
+        /// </summary>
+        public Dictionary<string, T?> Entries<T>(string? json)
+        {
+            var entries = new Dictionary<string, T?>(StringComparer.Ordinal);
+            foreach (var (key, stored) in Object(json))
+            {
+                try
+                {
+                    entries[key] = stored.Deserialize<T>();
+                }
+                catch (JsonException)
+                {
+                    Damaged(key);
+                }
+            }
+
+            return entries;
+        }
+
+        /// <summary><see cref="Entries{T}"/> keyed by floor. An entry whose key is no number is left out too.</summary>
+        public Dictionary<int, T?> EntriesByFloor<T>(string? json)
+        {
+            var entries = new Dictionary<int, T?>();
+            foreach (var (key, value) in Entries<T>(json))
+            {
+                if (int.TryParse(key, NumberStyles.Integer, CultureInfo.InvariantCulture, out var floor))
+                {
+                    entries[floor] = value;
+                }
+                else
+                {
+                    Damaged(key);
+                }
+            }
+
+            return entries;
+        }
+
+        private Dictionary<string, JsonElement> Object(string? json)
+        {
+            try
+            {
+                return json is null ? [] : JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json) ?? [];
+            }
+            catch (JsonException)
+            {
+                return Damaged<Dictionary<string, JsonElement>>([]);
+            }
+        }
 
         private static bool TryParse(string? stored, out DateTimeOffset time) =>
             DateTimeOffset.TryParse(stored, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out time);
