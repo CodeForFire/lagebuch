@@ -46,8 +46,9 @@ jobs:
     name: mutate (${{ matrix.project }})
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    # Locally (12 cores) the slowest project, Persistence, takes ~6 minutes.
-    timeout-minutes: 60
+    # The run grows with the code: in October 2026 Persistence took 12 minutes
+    # here, in December more than 60. Nobody waits for it, so leave it room.
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
